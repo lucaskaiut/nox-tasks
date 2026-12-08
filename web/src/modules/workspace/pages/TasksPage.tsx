@@ -17,7 +17,7 @@ const STATES = [
   { value: 'publishing', label: 'Aguardando publicação' },
   { value: 'done', label: 'Concluídas' },
   { value: 'closed', label: 'Encerradas' },
-  { value: '', label: 'Todas' },
+  { value: 'all', label: 'Todas' },
 ]
 
 export default function TasksPage() {
@@ -34,7 +34,7 @@ export default function TasksPage() {
     client: params.get('client') || undefined,
     assignee: params.get('assignee') || undefined,
     priority: params.get('priority')?.split(',').filter(Boolean),
-    state: state || undefined,
+    state: state === 'all' ? undefined : state,
     overdue: params.get('overdue') === '1' ? 1 : undefined,
     visibility: params.get('visibility') || undefined,
     sort: params.get('sort') || 'due_at',
@@ -48,16 +48,20 @@ export default function TasksPage() {
   const clients = useClients({ per_page: 100 }, !isClient)
   const members = useMembers(!isClient)
 
-  const set = (key: string, value: string) => {
+  const set = (key: string, value: string) => setMany({ [key]: value })
+
+  const setMany = (values: Record<string, string>) => {
     const next = new URLSearchParams(params)
-    if (value) next.set(key, value)
-    else next.delete(key)
+    for (const [key, value] of Object.entries(values)) {
+      if (value) next.set(key, value)
+      else next.delete(key)
+    }
     next.delete('page')
     setParams(next, { replace: true })
   }
 
   const quick = [
-    { label: 'Todas', active: !filters.assignee && !filters.overdue, apply: () => { set('assignee', ''); set('overdue', '') } },
+    { label: 'Todas', active: !filters.assignee && !filters.overdue, apply: () => setMany({ assignee: '', overdue: '' }) },
     ...(isClient ? [] : [{ label: 'Comigo', active: filters.assignee === 'me', apply: () => set('assignee', 'me') }]),
     { label: 'Atrasadas', active: Boolean(filters.overdue), apply: () => set('overdue', '1') },
   ]
