@@ -52,26 +52,26 @@ class FinanceTransaction extends Model
 
     public function account(): BelongsTo
     {
-        return $this->belongsTo(FinanceAccount::class, 'account_id');
+        return $this->belongsTo(FinanceAccount::class, 'account_id')->withTrashed();
     }
 
     public function category(): BelongsTo
     {
-        return $this->belongsTo(FinanceCategory::class, 'category_id');
+        return $this->belongsTo(FinanceCategory::class, 'category_id')->withTrashed();
     }
 
     public function client(): BelongsTo
     {
-        return $this->belongsTo(Client::class, 'client_id');
+        return $this->belongsTo(Client::class, 'client_id')->withTrashed();
     }
 
     public function project(): BelongsTo
     {
-        return $this->belongsTo(Project::class, 'project_id');
+        return $this->belongsTo(Project::class, 'project_id')->withTrashed();
     }
 
     public function creator(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'created_by');
+        return $this->belongsTo(User::class, 'created_by')->withTrashed();
     }
 }

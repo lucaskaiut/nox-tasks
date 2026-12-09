@@ -19,8 +19,17 @@ class FinanceReportController extends ApiController
             'end_date' => ['nullable', 'date', 'after_or_equal:start_date'],
         ]);
 
-        $startDate = $filters['start_date'] ?? Carbon::today()->startOfMonth()->toDateString();
-        $endDate = $filters['end_date'] ?? Carbon::today()->endOfMonth()->toDateString();
+        $startDate = $filters['start_date'] ?? null;
+        $endDate = $filters['end_date'] ?? null;
+
+        if ($startDate === null && $endDate === null) {
+            $startDate = Carbon::today()->startOfMonth()->toDateString();
+            $endDate = Carbon::today()->endOfMonth()->toDateString();
+        } elseif ($startDate !== null && $endDate === null) {
+            $endDate = Carbon::parse($startDate)->endOfMonth()->toDateString();
+        } elseif ($startDate === null && $endDate !== null) {
+            $startDate = Carbon::parse($endDate)->startOfMonth()->toDateString();
+        }
 
         return $this->success($this->service->cashFlow($startDate, $endDate));
     }

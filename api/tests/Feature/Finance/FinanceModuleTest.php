@@ -388,4 +388,56 @@ class FinanceModuleTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.current_balance', 100);
     }
+
+    public function test_prevents_double_payment_and_preserves_soft_deleted_relations_and_report_period(): void
+    {
+        $accountId = $this->postJson('/api/finance/accounts', [
+            'name' => 'Conta Principal',
+            'initial_balance' => 0,
+        ])->assertCreated()->json('data.id');
+
+        $categoryId = $this->postJson('/api/finance/categories', [
+            'name' => 'Consultoria Legada',
+            'type' => 'income',
+        ])->assertCreated()->json('data.id');
+
+        $txId = $this->postJson('/api/finance/transactions', [
+            'type' => 'income',
+            'status' => 'pending',
+            'description' => 'Consultoria mensal',
+            'amount' => 3000.00,
+            'due_date' => '2026-11-10',
+            'account_id' => $accountId,
+            'category_id' => $categoryId,
+            'project_id' => $this->projectA->uuid,
+        ])->assertCreated()->json('data.id');
+
+        // Liquida uma vez e rejeita segunda liquidação
+        $this->postJson("/api/finance/transactions/{$txId}/pay", [
+            'paid_at' => '2026-11-12',
+        ])->assertOk()->assertJsonPath('data.status', 'paid');
+
+        $this->postJson("/api/finance/transactions/{$txId}/pay", [
+            'paid_at' => '2026-11-15',
+        ])->assertUnprocessable()->assertJsonValidationErrors(['status']);
+
+        // Soft delete da categoria não pode apagar vínculo histórico ao editar notas nem quebrar relatório
+        $this->deleteJson("/api/finance/categories/{$categoryId}")->assertOk();
+
+        $this->patchJson("/api/finance/transactions/{$txId}", [
+            'notes' => 'Observação adicionada após arquivar categoria',
+        ])
+            ->assertOk()
+            ->assertJsonPath('data.category.id', $categoryId)
+            ->assertJsonPath('data.category.name', 'Consultoria Legada');
+
+        // cash-flow com apenas end_date deriva start_date do início do mesmo mês (2026-11-01..2026-11-20)
+        $this->getJson('/api/finance/reports/cash-flow?end_date=2026-11-20')
+            ->assertOk()
+            ->assertJsonPath('data.period.start_date', '2026-11-01')
+            ->assertJsonPath('data.period.end_date', '2026-11-20')
+            ->assertJsonPath('data.realized.income', 3000)
+            ->assertJsonPath('data.by_category.0.category_id', $categoryId)
+            ->assertJsonPath('data.by_category.0.category_name', 'Consultoria Legada');
+    }
 }

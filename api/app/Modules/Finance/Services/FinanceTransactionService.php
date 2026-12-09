@@ -105,14 +105,7 @@ class FinanceTransactionService
     public function update(FinanceTransaction $transaction, array $data): FinanceTransaction
     {
         $type = (string) ($data['type'] ?? $transaction->type->value);
-        $mergedRelations = [
-            'account_id' => array_key_exists('account_id', $data) ? $data['account_id'] : $transaction->account?->uuid,
-            'category_id' => array_key_exists('category_id', $data) ? $data['category_id'] : $transaction->category?->uuid,
-            'client_id' => array_key_exists('client_id', $data) ? $data['client_id'] : $transaction->client?->uuid,
-            'project_id' => array_key_exists('project_id', $data) ? $data['project_id'] : $transaction->project?->uuid,
-        ];
-
-        $resolved = $this->resolveRelations($mergedRelations, $type);
+        $resolved = $this->resolveRelationsForUpdate($transaction, $data, $type);
 
         $status = (string) ($data['status'] ?? $transaction->status->value);
         $paidAt = array_key_exists('paid_at', $data) ? $data['paid_at'] : $transaction->paid_at?->toDateString();
@@ -124,7 +117,7 @@ class FinanceTransactionService
                 ]);
             }
             $paidAt ??= Carbon::today()->toDateString();
-        } elseif ($status !== TransactionStatus::PAID->value) {
+        } else {
             $paidAt = null;
         }
 
@@ -160,6 +153,12 @@ class FinanceTransactionService
         if ($transaction->status === TransactionStatus::CANCELLED) {
             throw ValidationException::withMessages([
                 'status' => ['Não é possível liquidar um lançamento cancelado.'],
+            ]);
+        }
+
+        if ($transaction->status === TransactionStatus::PAID) {
+            throw ValidationException::withMessages([
+                'status' => ['Este lançamento já está liquidado.'],
             ]);
         }
 
@@ -203,6 +202,112 @@ class FinanceTransactionService
     public function delete(FinanceTransaction $transaction): void
     {
         $transaction->delete();
+    }
+
+    /**
+     * Resolve relacionamentos em atualização preservando vínculos históricos
+     * (inclusive soft-deleted) quando o campo não é enviado no payload.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array{account_id: ?int, category_id: ?int, client_id: ?int, project_id: ?int}
+     *
+     * @throws ValidationException
+     */
+    private function resolveRelationsForUpdate(
+        FinanceTransaction $transaction,
+        array $data,
+        string $transactionType,
+    ): array {
+        $accountId = $transaction->account_id;
+        if (array_key_exists('account_id', $data)) {
+            $accountId = null;
+            if (filled($data['account_id'])) {
+                $account = FinanceAccount::query()->where('uuid', $data['account_id'])->first();
+                if (! $account) {
+                    throw ValidationException::withMessages([
+                        'account_id' => ['Conta financeira não encontrada neste tenant.'],
+                    ]);
+                }
+                $accountId = $account->getKey();
+            }
+        }
+
+        $categoryId = $transaction->category_id;
+        if (array_key_exists('category_id', $data)) {
+            $categoryId = null;
+            if (filled($data['category_id'])) {
+                $category = FinanceCategory::query()->where('uuid', $data['category_id'])->first();
+                if (! $category) {
+                    throw ValidationException::withMessages([
+                        'category_id' => ['Categoria financeira não encontrada neste tenant.'],
+                    ]);
+                }
+                if ($category->type->value !== $transactionType) {
+                    throw ValidationException::withMessages([
+                        'category_id' => ['A categoria informada não é compatível com o tipo do lançamento.'],
+                    ]);
+                }
+                $categoryId = $category->getKey();
+            }
+        } elseif ($categoryId !== null) {
+            $existingCategory = $transaction->category;
+            if ($existingCategory !== null && $existingCategory->type->value !== $transactionType) {
+                throw ValidationException::withMessages([
+                    'category_id' => ['A categoria vinculada não é compatível com o novo tipo do lançamento.'],
+                ]);
+            }
+        }
+
+        $clientId = $transaction->client_id;
+        $projectId = $transaction->project_id;
+        if (array_key_exists('client_id', $data) || array_key_exists('project_id', $data)) {
+            $client = $transaction->client;
+            if (array_key_exists('client_id', $data)) {
+                $client = null;
+                if (filled($data['client_id'])) {
+                    $client = Client::query()->where('uuid', $data['client_id'])->first();
+                    if (! $client) {
+                        throw ValidationException::withMessages([
+                            'client_id' => ['Cliente não encontrado neste tenant.'],
+                        ]);
+                    }
+                }
+            }
+
+            $project = $transaction->project;
+            if (array_key_exists('project_id', $data)) {
+                $project = null;
+                if (filled($data['project_id'])) {
+                    $project = Project::query()->where('uuid', $data['project_id'])->first();
+                    if (! $project) {
+                        throw ValidationException::withMessages([
+                            'project_id' => ['Projeto não encontrado neste tenant.'],
+                        ]);
+                    }
+                }
+            }
+
+            if ($project !== null) {
+                if ($client !== null && (int) $project->client_id !== (int) $client->getKey()) {
+                    throw ValidationException::withMessages([
+                        'project_id' => ['O projeto selecionado não pertence ao cliente informado.'],
+                    ]);
+                }
+                if ($client === null) {
+                    $client = $project->client;
+                }
+            }
+
+            $clientId = $client?->getKey();
+            $projectId = $project?->getKey();
+        }
+
+        return [
+            'account_id' => $accountId,
+            'category_id' => $categoryId,
+            'client_id' => $clientId,
+            'project_id' => $projectId,
+        ];
     }
 
     /**
