@@ -68,6 +68,12 @@ enum Permission: string
 
     case MCP_USE = 'mcp.use';
 
+    // --- Projeto: Finance (mini ERP financeiro gerencial) ---
+    case FINANCE_READ = 'finance.read';
+    case FINANCE_CREATE = 'finance.create';
+    case FINANCE_UPDATE = 'finance.update';
+    case FINANCE_DELETE = 'finance.delete';
+
     /**
      * @return list<string>
      */
