@@ -10,6 +10,10 @@ use App\Modules\Billing\Http\Controllers\InvoiceController;
 use App\Modules\Billing\Http\Controllers\PaymentMethodController;
 use App\Modules\Billing\Http\Controllers\PlanController;
 use App\Modules\Billing\Http\Controllers\SubscriptionController;
+use App\Modules\Finance\Http\Controllers\FinanceAccountController;
+use App\Modules\Finance\Http\Controllers\FinanceCategoryController;
+use App\Modules\Finance\Http\Controllers\FinanceReportController;
+use App\Modules\Finance\Http\Controllers\FinanceTransactionController;
 use App\Modules\Mcp\Http\Controllers\McpTokenController;
 use App\Modules\Shared\Http\Controllers\FileUploadController;
 use App\Modules\Tenant\Http\Controllers\TenantController;
@@ -114,6 +118,32 @@ Route::middleware(['auth.multi:sanctum', 'tenant', 'subscription.active'])->grou
     Route::match(['put', 'patch'], 'assistant/conversations/{conversation}', [ConversationController::class, 'update'])->middleware('permission:assistant.view');
     Route::delete('assistant/conversations/{conversation}', [ConversationController::class, 'destroy'])->middleware('permission:assistant.view');
     Route::post('assistant/conversations/{conversation}/messages', [ChatController::class, 'send'])->middleware('permission:assistant.view');
+
+    // Financeiro gerencial (mini ERP)
+    Route::prefix('finance')->group(function (): void {
+        Route::get('accounts', [FinanceAccountController::class, 'index'])->middleware('permission:finance.read');
+        Route::post('accounts', [FinanceAccountController::class, 'store'])->middleware('permission:finance.create');
+        Route::get('accounts/{account}', [FinanceAccountController::class, 'show'])->middleware('permission:finance.read');
+        Route::match(['put', 'patch'], 'accounts/{account}', [FinanceAccountController::class, 'update'])->middleware('permission:finance.update');
+        Route::delete('accounts/{account}', [FinanceAccountController::class, 'destroy'])->middleware('permission:finance.delete');
+
+        Route::get('categories', [FinanceCategoryController::class, 'index'])->middleware('permission:finance.read');
+        Route::post('categories', [FinanceCategoryController::class, 'store'])->middleware('permission:finance.create');
+        Route::get('categories/{category}', [FinanceCategoryController::class, 'show'])->middleware('permission:finance.read');
+        Route::match(['put', 'patch'], 'categories/{category}', [FinanceCategoryController::class, 'update'])->middleware('permission:finance.update');
+        Route::delete('categories/{category}', [FinanceCategoryController::class, 'destroy'])->middleware('permission:finance.delete');
+
+        Route::get('transactions', [FinanceTransactionController::class, 'index'])->middleware('permission:finance.read');
+        Route::post('transactions', [FinanceTransactionController::class, 'store'])->middleware('permission:finance.create');
+        Route::get('transactions/{transaction}', [FinanceTransactionController::class, 'show'])->middleware('permission:finance.read');
+        Route::match(['put', 'patch'], 'transactions/{transaction}', [FinanceTransactionController::class, 'update'])->middleware('permission:finance.update');
+        Route::post('transactions/{transaction}/pay', [FinanceTransactionController::class, 'pay'])->middleware('permission:finance.update');
+        Route::post('transactions/{transaction}/cancel', [FinanceTransactionController::class, 'cancel'])->middleware('permission:finance.update');
+        Route::delete('transactions/{transaction}', [FinanceTransactionController::class, 'destroy'])->middleware('permission:finance.delete');
+
+        Route::get('reports/cash-flow', [FinanceReportController::class, 'cashFlow'])->middleware('permission:finance.read');
+        Route::get('reports/profitability', [FinanceReportController::class, 'profitability'])->middleware('permission:finance.read');
+    });
 });
 
 /*
