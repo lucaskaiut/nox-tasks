@@ -74,6 +74,13 @@ enum Permission: string
     case FINANCE_UPDATE = 'finance.update';
     case FINANCE_DELETE = 'finance.delete';
 
+    // --- Projeto: CRM (funil de leads e conversão em clientes/projetos) ---
+    case CRM_READ = 'crm.read';
+    case CRM_CREATE = 'crm.create';
+    case CRM_UPDATE = 'crm.update';
+    case CRM_DELETE = 'crm.delete';
+    case CRM_MANAGE = 'crm.manage';
+
     /**
      * @return list<string>
      */
