@@ -11,6 +11,7 @@ use App\Modules\Billing\Http\Controllers\PaymentMethodController;
 use App\Modules\Billing\Http\Controllers\PlanController;
 use App\Modules\Billing\Http\Controllers\SubscriptionController;
 use App\Modules\Crm\Http\Controllers\CrmFollowUpController;
+use App\Modules\Crm\Http\Controllers\CrmInboundLeadController;
 use App\Modules\Crm\Http\Controllers\CrmLeadController;
 use App\Modules\Crm\Http\Controllers\CrmLeadTagController;
 use App\Modules\Crm\Http\Controllers\CrmPipelineStageController;
@@ -56,6 +57,7 @@ Route::get('billing/plans/catalog', [PlanController::class, 'catalog']);
 Route::get('plans/public', [PlanController::class, 'catalog']);
 Route::get('billing/gateways', [SubscriptionController::class, 'gateways']);
 Route::get('payment-methods', [PaymentMethodController::class, 'index']);
+Route::post('crm/inbound/leads', [CrmInboundLeadController::class, 'store']);
 
 /*
  * Pagamento e regularização ficam acessíveis mesmo com assinatura PAST_DUE/SUSPENDED.
