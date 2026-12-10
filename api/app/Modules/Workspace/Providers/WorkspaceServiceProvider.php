@@ -2,6 +2,7 @@
 
 namespace App\Modules\Workspace\Providers;
 
+use App\Modules\Workspace\Console\Commands\ImportWhatsAppPhoneMappingsCommand;
 use App\Modules\Workspace\Models\Board;
 use App\Modules\Workspace\Models\Client;
 use App\Modules\Workspace\Models\Project;
@@ -30,5 +31,11 @@ class WorkspaceServiceProvider extends ServiceProvider
         Gate::policy(Board::class, BoardPolicy::class);
         Gate::policy(Task::class, TaskPolicy::class);
         Gate::policy(TaskAttachment::class, TaskAttachmentPolicy::class);
+
+        if ($this->app->runningInConsole()) {
+            $this->commands([
+                ImportWhatsAppPhoneMappingsCommand::class,
+            ]);
+        }
     }
 }

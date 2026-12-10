@@ -44,4 +44,13 @@ return [
         'default_tenant_uuid' => env('CRM_INBOUND_DEFAULT_TENANT_UUID'),
     ],
 
+    'whatsapp_inbound' => [
+        'secret' => env('WHATSAPP_INBOUND_WEBHOOK_SECRET'),
+        'default_tenant_uuid' => env('WHATSAPP_INBOUND_DEFAULT_TENANT_UUID'),
+        'triage_assignee_uuid' => env('WHATSAPP_TRIAGE_ASSIGNEE_UUID', '14fafe03-a834-4566-9542-5410245f475b'),
+        'unknown_client_project_uuid' => env('WHATSAPP_UNKNOWN_CLIENT_PROJECT_UUID'),
+        'unknown_client_project_name' => env('WHATSAPP_UNKNOWN_CLIENT_PROJECT_NAME', 'Nox — Operação e Comercial'),
+        'media_download_timeout' => (int) env('WHATSAPP_MEDIA_DOWNLOAD_TIMEOUT', 30),
+    ],
+
 ];
