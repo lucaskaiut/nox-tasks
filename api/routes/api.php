@@ -34,6 +34,7 @@ use App\Modules\Workspace\Http\Controllers\CommentController;
 use App\Modules\Workspace\Http\Controllers\NotificationController;
 use App\Modules\Workspace\Http\Controllers\ProjectController;
 use App\Modules\Workspace\Http\Controllers\SubtaskController;
+use App\Modules\Integrations\Http\Controllers\WhatsAppInboundEventController;
 use App\Modules\Workspace\Http\Controllers\TaskController;
 use App\Modules\Workspace\Http\Controllers\WorkspaceController;
 use App\Modules\Workspace\Models\Board;
@@ -58,6 +59,7 @@ Route::get('plans/public', [PlanController::class, 'catalog']);
 Route::get('billing/gateways', [SubscriptionController::class, 'gateways']);
 Route::get('payment-methods', [PaymentMethodController::class, 'index']);
 Route::post('crm/inbound/leads', [CrmInboundLeadController::class, 'store']);
+Route::post('integrations/whatsapp/events', [WhatsAppInboundEventController::class, 'store']);
 
 /*
  * Pagamento e regularização ficam acessíveis mesmo com assinatura PAST_DUE/SUSPENDED.
