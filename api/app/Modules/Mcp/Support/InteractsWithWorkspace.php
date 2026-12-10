@@ -2,12 +2,14 @@
 
 namespace App\Modules\Mcp\Support;
 
+use App\Modules\ACL\Enums\Permission;
 use App\Modules\User\Models\User;
 use App\Modules\Workspace\Models\Board;
 use App\Modules\Workspace\Models\Client;
 use App\Modules\Workspace\Models\Project;
 use App\Modules\Workspace\Models\Task;
 use App\Modules\Workspace\Services\BoardService;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Model;
@@ -47,6 +49,13 @@ trait InteractsWithWorkspace
     protected function authorizeFor(User $user, string $ability, mixed $arguments): void
     {
         Gate::forUser($user)->authorize($ability, $arguments);
+    }
+
+    protected function authorizePermission(User $user, Permission $permission): void
+    {
+        if (! $user->hasPermission($permission)) {
+            throw new AuthorizationException;
+        }
     }
 
     protected function authorizedTask(User $user, mixed $uuid, string $ability = 'view'): Task
