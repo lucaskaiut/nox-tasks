@@ -12,6 +12,8 @@ use App\Modules\Billing\Http\Controllers\PlanController;
 use App\Modules\Billing\Http\Controllers\SubscriptionController;
 use App\Modules\Finance\Http\Controllers\FinanceAccountController;
 use App\Modules\Finance\Http\Controllers\FinanceCategoryController;
+use App\Modules\Finance\Http\Controllers\FinanceContractController;
+use App\Modules\Finance\Http\Controllers\FinanceRecurrenceController;
 use App\Modules\Finance\Http\Controllers\FinanceReportController;
 use App\Modules\Finance\Http\Controllers\FinanceTransactionController;
 use App\Modules\Mcp\Http\Controllers\McpTokenController;
@@ -139,10 +141,26 @@ Route::middleware(['auth.multi:sanctum', 'tenant', 'subscription.active'])->grou
         Route::match(['put', 'patch'], 'transactions/{transaction}', [FinanceTransactionController::class, 'update'])->middleware('permission:finance.update');
         Route::post('transactions/{transaction}/pay', [FinanceTransactionController::class, 'pay'])->middleware('permission:finance.update');
         Route::post('transactions/{transaction}/cancel', [FinanceTransactionController::class, 'cancel'])->middleware('permission:finance.update');
+        Route::post('transactions/{transaction}/billing-status', [FinanceTransactionController::class, 'updateBillingStatus'])->middleware('permission:finance.update');
         Route::delete('transactions/{transaction}', [FinanceTransactionController::class, 'destroy'])->middleware('permission:finance.delete');
+
+        Route::get('contracts', [FinanceContractController::class, 'index'])->middleware('permission:finance.read');
+        Route::post('contracts', [FinanceContractController::class, 'store'])->middleware('permission:finance.create');
+        Route::get('contracts/{contract}', [FinanceContractController::class, 'show'])->middleware('permission:finance.read');
+        Route::match(['put', 'patch'], 'contracts/{contract}', [FinanceContractController::class, 'update'])->middleware('permission:finance.update');
+        Route::post('contracts/{contract}/cancel', [FinanceContractController::class, 'cancel'])->middleware('permission:finance.update');
+        Route::delete('contracts/{contract}', [FinanceContractController::class, 'destroy'])->middleware('permission:finance.delete');
+
+        Route::get('recurrences', [FinanceRecurrenceController::class, 'index'])->middleware('permission:finance.read');
+        Route::post('recurrences', [FinanceRecurrenceController::class, 'store'])->middleware('permission:finance.create');
+        Route::post('recurrences/generate', [FinanceRecurrenceController::class, 'generate'])->middleware('permission:finance.create');
+        Route::get('recurrences/{recurrence}', [FinanceRecurrenceController::class, 'show'])->middleware('permission:finance.read');
+        Route::match(['put', 'patch'], 'recurrences/{recurrence}', [FinanceRecurrenceController::class, 'update'])->middleware('permission:finance.update');
+        Route::delete('recurrences/{recurrence}', [FinanceRecurrenceController::class, 'destroy'])->middleware('permission:finance.delete');
 
         Route::get('reports/cash-flow', [FinanceReportController::class, 'cashFlow'])->middleware('permission:finance.read');
         Route::get('reports/profitability', [FinanceReportController::class, 'profitability'])->middleware('permission:finance.read');
+        Route::get('reports/mrr', [FinanceReportController::class, 'mrr'])->middleware('permission:finance.read');
     });
 });
 

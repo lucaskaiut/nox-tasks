@@ -2,6 +2,7 @@
 
 namespace App\Modules\Finance\Models;
 
+use App\Modules\Finance\Enums\BillingStatus;
 use App\Modules\Finance\Enums\TransactionStatus;
 use App\Modules\Finance\Enums\TransactionType;
 use App\Modules\Shared\Models\Concerns\HasUuid;
@@ -26,14 +27,19 @@ class FinanceTransaction extends Model
         'category_id',
         'client_id',
         'project_id',
+        'contract_id',
+        'recurrence_id',
         'created_by',
         'type',
         'status',
+        'billing_status',
+        'billing_sent_at',
         'description',
         'amount',
         'due_date',
         'paid_at',
         'competence_date',
+        'competence_key',
         'reference',
         'notes',
     ];
@@ -43,6 +49,8 @@ class FinanceTransaction extends Model
         return [
             'type' => TransactionType::class,
             'status' => TransactionStatus::class,
+            'billing_status' => BillingStatus::class,
+            'billing_sent_at' => 'datetime',
             'amount' => 'decimal:2',
             'due_date' => 'date',
             'paid_at' => 'date',
@@ -70,8 +78,40 @@ class FinanceTransaction extends Model
         return $this->belongsTo(Project::class, 'project_id')->withTrashed();
     }
 
+    public function contract(): BelongsTo
+    {
+        return $this->belongsTo(FinanceContract::class, 'contract_id')->withTrashed();
+    }
+
+    public function recurrence(): BelongsTo
+    {
+        return $this->belongsTo(FinanceRecurrence::class, 'recurrence_id')->withTrashed();
+    }
+
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by')->withTrashed();
+    }
+
+    public function effectiveBillingStatus(): ?BillingStatus
+    {
+        if ($this->status === TransactionStatus::PAID) {
+            return BillingStatus::PAID;
+        }
+
+        if ($this->billing_status === null) {
+            return null;
+        }
+
+        if (
+            $this->status === TransactionStatus::PENDING
+            && $this->due_date !== null
+            && $this->due_date->isBefore(today())
+            && in_array($this->billing_status, [BillingStatus::PENDING, BillingStatus::SENT], true)
+        ) {
+            return BillingStatus::OVERDUE;
+        }
+
+        return $this->billing_status;
     }
 }
