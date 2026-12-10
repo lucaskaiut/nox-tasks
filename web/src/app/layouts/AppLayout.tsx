@@ -1,6 +1,6 @@
 import { Suspense } from 'react'
 import { Navigate, Outlet } from 'react-router'
-import { Building2, CreditCard, FolderKanban, LayoutDashboard, KeyRound, LogOut, Menu, Receipt, ScrollText, ShieldCheck, Sparkles, Users, Webhook, Zap } from 'lucide-react'
+import { BarChart3, Building2, CreditCard, FolderKanban, Landmark, LayoutDashboard, KeyRound, LogOut, Menu, Receipt, ReceiptText, ScrollText, ShieldCheck, Sparkles, Tag, Users, Wallet, Webhook, Zap } from 'lucide-react'
 import { TenantSelector } from '@/modules/auth/components/TenantSelector'
 import { useSessionStore } from '@/shared/stores/session.store'
 import { useTenantContextStore } from '@/shared/stores/tenant.store'
@@ -68,6 +68,36 @@ function SidebarNavigation({ onNavigate }: { onNavigate?: () => void }) {
           <SidebarItem to="/assistant" icon={Sparkles} label="Assistente de IA" onNavigate={onNavigate} />
         )}
       </SidebarGroup>
+
+      {can(Permission.FINANCE_READ) && (
+        <SidebarGroup label="Financeiro">
+          <SidebarItem to="/finance" icon={Wallet} label="Fluxo de caixa" onNavigate={onNavigate} />
+          <SidebarItem
+            to="/finance/transactions"
+            icon={ReceiptText}
+            label="Lançamentos"
+            onNavigate={onNavigate}
+          />
+          <SidebarItem
+            to="/finance/accounts"
+            icon={Landmark}
+            label="Contas"
+            onNavigate={onNavigate}
+          />
+          <SidebarItem
+            to="/finance/categories"
+            icon={Tag}
+            label="Categorias"
+            onNavigate={onNavigate}
+          />
+          <SidebarItem
+            to="/finance/profitability"
+            icon={BarChart3}
+            label="Rentabilidade"
+            onNavigate={onNavigate}
+          />
+        </SidebarGroup>
+      )}
 
       {showBillingGroup && (
         <SidebarGroup label="Assinaturas">

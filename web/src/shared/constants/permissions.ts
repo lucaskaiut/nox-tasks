@@ -56,6 +56,11 @@ export const Permission = {
   BOARD_MANAGE: 'board.manage',
   COMMENT_CREATE: 'comment.create',
   MCP_USE: 'mcp.use',
+
+  FINANCE_READ: 'finance.read',
+  FINANCE_CREATE: 'finance.create',
+  FINANCE_UPDATE: 'finance.update',
+  FINANCE_DELETE: 'finance.delete',
 } as const
 
 export type Permission = (typeof Permission)[keyof typeof Permission]
@@ -162,6 +167,15 @@ export const PERMISSION_GROUPS: PermissionGroup[] = [
       { value: Permission.SUBSCRIPTION_READ, label: 'Visualizar assinatura' },
       { value: Permission.SUBSCRIPTION_UPDATE, label: 'Gerenciar assinatura' },
       { value: Permission.INVOICE_READ, label: 'Visualizar cobranças' },
+    ],
+  },
+  {
+    label: 'Financeiro',
+    permissions: [
+      { value: Permission.FINANCE_READ, label: 'Visualizar financeiro' },
+      { value: Permission.FINANCE_CREATE, label: 'Criar registros financeiros' },
+      { value: Permission.FINANCE_UPDATE, label: 'Editar e liquidar lançamentos' },
+      { value: Permission.FINANCE_DELETE, label: 'Remover registros financeiros' },
     ],
   },
 ]
