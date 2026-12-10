@@ -142,6 +142,51 @@ class NotificationEngineTest extends TestCase
         Mail::assertNothingSent();
         $this->assertSame(1, $assignee->notifications()->count());
     }
+
+    public function test_agent_users_do_not_receive_email_notifications_but_keep_in_app(): void
+    {
+        Mail::fake();
+
+        $agentByEmail = $this->createProfessional($this->tenant);
+        User::withoutTenancy()->whereKey($agentByEmail->getKey())->update([
+            'email' => 'cto.agente@noxtecnologias.com.br',
+        ]);
+
+        $agentByRole = $this->createProfessional($this->tenant);
+        $agentRole = \App\Modules\ACL\Models\Role::withoutTenancy()->forceCreate([
+            'tenant_id' => $this->tenant->getKey(),
+            'name' => 'Agente de IA',
+            'description' => 'Agentes automatizados',
+        ]);
+        $agentByRole->assignRole($agentRole);
+
+        $human = $this->createProfessional($this->tenant);
+
+        $this->postJson("/api/projects/{$this->projectA->uuid}/tasks", [
+            'title' => 'Tarefa para agente por e-mail',
+            'assignee_id' => $agentByEmail->uuid,
+        ])->assertCreated();
+
+        $this->postJson("/api/projects/{$this->projectA->uuid}/tasks", [
+            'title' => 'Tarefa para agente por papel',
+            'assignee_id' => $agentByRole->uuid,
+        ])->assertCreated();
+
+        $this->postJson("/api/projects/{$this->projectA->uuid}/tasks", [
+            'title' => 'Tarefa para humano',
+            'assignee_id' => $human->uuid,
+        ])->assertCreated();
+
+        // Agentes não recebem e-mail, mas mantêm notificações in-app.
+        Mail::assertNotSent(NotificationMail::class, fn (NotificationMail $mail) => $mail->hasTo('cto.agente@noxtecnologias.com.br'));
+        Mail::assertNotSent(NotificationMail::class, fn (NotificationMail $mail) => $mail->hasTo($agentByRole->email));
+        $this->assertSame(1, $agentByEmail->notifications()->count());
+        $this->assertSame(1, $agentByRole->notifications()->count());
+
+        // Humanos continuam recebendo e-mail e notificação in-app.
+        Mail::assertSent(NotificationMail::class, fn (NotificationMail $mail) => $mail->hasTo($human->email));
+        $this->assertSame(1, $human->notifications()->count());
+    }
 }
 
 class RecordingChannel implements NotificationChannel
