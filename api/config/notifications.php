@@ -33,6 +33,8 @@ return [
             'enabled' => (bool) env('NOTIFICATIONS_MAIL_ENABLED', true),
             'queue' => true,
             'kinds' => null,
+            'excluded_roles' => ['Agente de IA'],
+            'excluded_email_patterns' => ['*.agente@noxtecnologias.com.br'],
         ],
 
     ],
