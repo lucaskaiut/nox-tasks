@@ -34,6 +34,12 @@ const AssistantPage = lazy(() => import('@/modules/assistant/pages/AssistantPage
 const TenantsListPage = lazy(() => import('@/modules/tenants/pages/TenantsListPage'))
 const TenantCreatePage = lazy(() => import('@/modules/tenants/pages/TenantCreatePage'))
 
+const FinanceCashFlowPage = lazy(() => import('@/modules/finance/pages/FinanceCashFlowPage'))
+const FinanceTransactionsPage = lazy(() => import('@/modules/finance/pages/FinanceTransactionsPage'))
+const FinanceAccountsPage = lazy(() => import('@/modules/finance/pages/FinanceAccountsPage'))
+const FinanceCategoriesPage = lazy(() => import('@/modules/finance/pages/FinanceCategoriesPage'))
+const FinanceProfitabilityPage = lazy(() => import('@/modules/finance/pages/FinanceProfitabilityPage'))
+
 const WsDashboardPage = lazy(() => import('@/modules/workspace/pages/DashboardPage'))
 const WsProjectsPage = lazy(() => import('@/modules/workspace/pages/ProjectsPage'))
 const WsProjectPage = lazy(() => import('@/modules/workspace/pages/ProjectPage'))
@@ -252,6 +258,46 @@ export const router = createBrowserRouter([
             element: (
               <PermissionGuard permission={Permission.TENANT_CREATE} requiresUmbrella>
                 <TenantCreatePage />
+              </PermissionGuard>
+            ),
+          },
+          {
+            path: '/finance',
+            element: (
+              <PermissionGuard permission={Permission.FINANCE_READ}>
+                <FinanceCashFlowPage />
+              </PermissionGuard>
+            ),
+          },
+          {
+            path: '/finance/transactions',
+            element: (
+              <PermissionGuard permission={Permission.FINANCE_READ}>
+                <FinanceTransactionsPage />
+              </PermissionGuard>
+            ),
+          },
+          {
+            path: '/finance/accounts',
+            element: (
+              <PermissionGuard permission={Permission.FINANCE_READ}>
+                <FinanceAccountsPage />
+              </PermissionGuard>
+            ),
+          },
+          {
+            path: '/finance/categories',
+            element: (
+              <PermissionGuard permission={Permission.FINANCE_READ}>
+                <FinanceCategoriesPage />
+              </PermissionGuard>
+            ),
+          },
+          {
+            path: '/finance/profitability',
+            element: (
+              <PermissionGuard permission={Permission.FINANCE_READ}>
+                <FinanceProfitabilityPage />
               </PermissionGuard>
             ),
           },

@@ -63,4 +63,17 @@ export const queryKeys = {
       detail: (id: string) => ['billing', 'invoices', 'detail', id] as const,
     },
   },
+
+  finance: {
+    all: ['finance'] as const,
+    accounts: () => ['finance', 'accounts'] as const,
+    categories: (type?: string) => ['finance', 'categories', type ?? 'all'] as const,
+    transactions: (params: Record<string, unknown>) => ['finance', 'transactions', params] as const,
+    cashFlow: (params: { start_date?: string; end_date?: string }) =>
+      ['finance', 'cash-flow', params] as const,
+    profitability: (params: { start_date?: string; end_date?: string; scope?: string }) =>
+      ['finance', 'profitability', params] as const,
+    clients: () => ['finance', 'clients'] as const,
+    projects: () => ['finance', 'projects'] as const,
+  },
 } as const
