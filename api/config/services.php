@@ -39,4 +39,9 @@ return [
         'rate_limit' => (int) env('MCP_RATE_LIMIT', 120),
     ],
 
+    'crm_inbound' => [
+        'secret' => env('CRM_INBOUND_WEBHOOK_SECRET'),
+        'default_tenant_uuid' => env('CRM_INBOUND_DEFAULT_TENANT_UUID'),
+    ],
+
 ];

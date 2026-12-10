@@ -23,9 +23,11 @@ class CrmLeadResource extends JsonResource
             'email' => $this->email,
             'phone' => $this->phone,
             'source' => $this->source,
+            'external_ref' => $this->external_ref,
             'status' => $this->status->value,
             'estimated_value' => $this->estimated_value !== null ? (float) $this->estimated_value : null,
             'notes' => $this->notes,
+            'attribution' => $this->attribution,
             'lost_reason' => $this->lost_reason,
             'stage' => $this->whenLoaded('stage', fn () => $this->stage ? [
                 'id' => $this->stage->uuid,
