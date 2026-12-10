@@ -2,9 +2,13 @@
 
 namespace App\Modules\Finance\Services;
 
+use App\Modules\Finance\Enums\BillingStatus;
+use App\Modules\Finance\Enums\ContractStatus;
 use App\Modules\Finance\Enums\TransactionStatus;
 use App\Modules\Finance\Enums\TransactionType;
 use App\Modules\Finance\Models\FinanceAccount;
+use App\Modules\Finance\Models\FinanceContract;
+use App\Modules\Finance\Models\FinanceRecurrence;
 use App\Modules\Finance\Models\FinanceTransaction;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
@@ -148,6 +152,95 @@ class FinanceReportService
                 'payable_count' => $overduePayableCount,
             ],
             'by_category' => $byCategory,
+            'recurring' => $this->mrr(),
+        ];
+    }
+
+    /**
+     * MRR, recorrência contratada (receitas e despesas mensais normalizadas) e
+     * resumo gerencial de cobranças.
+     *
+     * @return array<string, mixed>
+     */
+    public function mrr(): array
+    {
+        $activeContracts = FinanceContract::query()
+            ->where('status', ContractStatus::ACTIVE->value)
+            ->get();
+
+        $mrr = 0.0;
+        $byCycle = [];
+
+        foreach ($activeContracts as $contract) {
+            $cycleKey = $contract->billing_cycle?->value ?? 'unknown';
+            $monthly = $contract->monthlyValue();
+            $mrr += $monthly;
+
+            $byCycle[$cycleKey] ??= [
+                'billing_cycle' => $cycleKey,
+                'count' => 0,
+                'total_amount' => 0.0,
+                'mrr' => 0.0,
+            ];
+            $byCycle[$cycleKey]['count']++;
+            $byCycle[$cycleKey]['total_amount'] = round($byCycle[$cycleKey]['total_amount'] + (float) $contract->amount, 2);
+            $byCycle[$cycleKey]['mrr'] = round($byCycle[$cycleKey]['mrr'] + $monthly, 2);
+        }
+
+        $activeRecurrences = FinanceRecurrence::query()
+            ->with('contract')
+            ->where('is_active', true)
+            ->get();
+
+        $recurringIncomeMonthly = 0.0;
+        $recurringExpenseMonthly = 0.0;
+        foreach ($activeRecurrences as $recurrence) {
+            if ($recurrence->contract !== null && $recurrence->contract->status !== ContractStatus::ACTIVE) {
+                continue;
+            }
+            $monthly = $recurrence->monthlyValue();
+            if ($recurrence->type === TransactionType::INCOME) {
+                $recurringIncomeMonthly += $monthly;
+            } else {
+                $recurringExpenseMonthly += $monthly;
+            }
+        }
+
+        $billingSummary = [
+            BillingStatus::PENDING->value => ['count' => 0, 'total' => 0.0],
+            BillingStatus::SENT->value => ['count' => 0, 'total' => 0.0],
+            BillingStatus::PAID->value => ['count' => 0, 'total' => 0.0],
+            BillingStatus::OVERDUE->value => ['count' => 0, 'total' => 0.0],
+        ];
+
+        $billedTransactions = FinanceTransaction::query()
+            ->where('status', '!=', TransactionStatus::CANCELLED->value)
+            ->whereNotNull('billing_status')
+            ->get();
+
+        foreach ($billedTransactions as $tx) {
+            $effective = $tx->effectiveBillingStatus();
+            if ($effective === null) {
+                continue;
+            }
+            $key = $effective->value;
+            $billingSummary[$key]['count']++;
+            $billingSummary[$key]['total'] = round($billingSummary[$key]['total'] + (float) $tx->amount, 2);
+        }
+
+        $mrr = round($mrr, 2);
+        $recurringIncomeMonthly = round($recurringIncomeMonthly, 2);
+        $recurringExpenseMonthly = round($recurringExpenseMonthly, 2);
+
+        return [
+            'mrr' => $mrr,
+            'arr' => round($mrr * 12, 2),
+            'active_contracts_count' => $activeContracts->count(),
+            'recurring_income_monthly' => $recurringIncomeMonthly,
+            'recurring_expense_monthly' => $recurringExpenseMonthly,
+            'recurring_net_monthly' => round($recurringIncomeMonthly - $recurringExpenseMonthly, 2),
+            'by_cycle' => array_values($byCycle),
+            'billing_summary' => $billingSummary,
         ];
     }
 

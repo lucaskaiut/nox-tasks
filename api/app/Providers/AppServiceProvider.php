@@ -14,6 +14,7 @@ use App\Modules\Billing\Models\Subscription;
 use App\Modules\Billing\Policies\InvoicePolicy;
 use App\Modules\Billing\Policies\PlanPolicy;
 use App\Modules\Billing\Policies\SubscriptionPolicy;
+use App\Modules\Finance\Console\Commands\GenerateFinanceRecurrencesCommand;
 use App\Modules\Tenant\Models\Tenant;
 use App\Modules\Tenant\Policies\TenantPolicy;
 use App\Modules\User\Models\User;
@@ -47,6 +48,12 @@ class AppServiceProvider extends ServiceProvider
         $this->configurePolicies();
         $this->configureUrls();
         $this->configureOAuth();
+
+        if ($this->app->runningInConsole()) {
+            $this->commands([
+                GenerateFinanceRecurrencesCommand::class,
+            ]);
+        }
     }
 
     /**

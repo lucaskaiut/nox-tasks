@@ -2,6 +2,7 @@
 
 namespace App\Modules\Finance\Services;
 
+use App\Modules\Finance\Enums\BillingStatus;
 use App\Modules\Finance\Enums\TransactionStatus;
 use App\Modules\Finance\Models\FinanceAccount;
 use App\Modules\Finance\Models\FinanceCategory;
@@ -181,9 +182,33 @@ class FinanceTransactionService
 
         $transaction->account_id = $accountId;
         $transaction->status = TransactionStatus::PAID;
+        $transaction->billing_status = BillingStatus::PAID;
         $transaction->paid_at = $data['paid_at'] ?? Carbon::today()->toDateString();
         if (array_key_exists('amount', $data) && $data['amount'] !== null) {
             $transaction->amount = $data['amount'];
+        }
+        $transaction->save();
+
+        return $this->load($transaction->refresh());
+    }
+
+    /**
+     * Atualiza o status de cobrança gerencial (pendente, enviada, paga, vencida).
+     *
+     * @throws ValidationException
+     */
+    public function updateBillingStatus(FinanceTransaction $transaction, string $billingStatus): FinanceTransaction
+    {
+        if ($transaction->status === TransactionStatus::CANCELLED) {
+            throw ValidationException::withMessages([
+                'billing_status' => ['Não é possível alterar cobrança de um lançamento cancelado.'],
+            ]);
+        }
+
+        $statusEnum = BillingStatus::from($billingStatus);
+        $transaction->billing_status = $statusEnum;
+        if ($statusEnum === BillingStatus::SENT && $transaction->billing_sent_at === null) {
+            $transaction->billing_sent_at = Carbon::now();
         }
         $transaction->save();
 

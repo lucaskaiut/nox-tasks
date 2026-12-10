@@ -3,6 +3,7 @@
 use App\Modules\Billing\Console\Commands\CheckInvoiceStatusCommand;
 use App\Modules\Billing\Console\Commands\GenerateInvoicesCommand;
 use App\Modules\Billing\Console\Commands\SuspendExpiredSubscriptionsCommand;
+use App\Modules\Finance\Console\Commands\GenerateFinanceRecurrencesCommand;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
@@ -14,3 +15,4 @@ Artisan::command('inspire', function () {
 Schedule::command(GenerateInvoicesCommand::class)->hourly();
 Schedule::command(CheckInvoiceStatusCommand::class)->everyFifteenMinutes();
 Schedule::command(SuspendExpiredSubscriptionsCommand::class)->daily();
+Schedule::command(GenerateFinanceRecurrencesCommand::class)->dailyAt('06:00');

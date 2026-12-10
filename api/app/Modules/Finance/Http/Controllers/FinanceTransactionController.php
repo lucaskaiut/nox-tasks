@@ -2,6 +2,7 @@
 
 namespace App\Modules\Finance\Http\Controllers;
 
+use App\Modules\Finance\Enums\BillingStatus;
 use App\Modules\Finance\Enums\TransactionStatus;
 use App\Modules\Finance\Enums\TransactionType;
 use App\Modules\Finance\Http\Requests\PayFinanceTransactionRequest;
@@ -76,6 +77,18 @@ class FinanceTransactionController extends ApiController
         return $this->success(
             FinanceTransactionResource::make($this->service->cancel($transaction)),
             'Lançamento cancelado.',
+        );
+    }
+
+    public function updateBillingStatus(Request $request, FinanceTransaction $transaction): JsonResponse
+    {
+        $validated = $request->validate([
+            'billing_status' => ['required', 'string', Rule::in(BillingStatus::values())],
+        ]);
+
+        return $this->success(
+            FinanceTransactionResource::make($this->service->updateBillingStatus($transaction, $validated['billing_status'])),
+            'Status de cobrança atualizado.',
         );
     }
 

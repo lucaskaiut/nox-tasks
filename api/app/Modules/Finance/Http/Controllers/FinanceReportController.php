@@ -48,4 +48,9 @@ class FinanceReportController extends ApiController
             $filters['scope'] ?? 'paid',
         ));
     }
+
+    public function mrr(): JsonResponse
+    {
+        return $this->success($this->service->mrr());
+    }
 }
