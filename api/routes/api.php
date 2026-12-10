@@ -10,6 +10,11 @@ use App\Modules\Billing\Http\Controllers\InvoiceController;
 use App\Modules\Billing\Http\Controllers\PaymentMethodController;
 use App\Modules\Billing\Http\Controllers\PlanController;
 use App\Modules\Billing\Http\Controllers\SubscriptionController;
+use App\Modules\Crm\Http\Controllers\CrmFollowUpController;
+use App\Modules\Crm\Http\Controllers\CrmLeadController;
+use App\Modules\Crm\Http\Controllers\CrmLeadTagController;
+use App\Modules\Crm\Http\Controllers\CrmPipelineStageController;
+use App\Modules\Crm\Http\Controllers\CrmReportController;
 use App\Modules\Finance\Http\Controllers\FinanceAccountController;
 use App\Modules\Finance\Http\Controllers\FinanceCategoryController;
 use App\Modules\Finance\Http\Controllers\FinanceContractController;
@@ -161,6 +166,34 @@ Route::middleware(['auth.multi:sanctum', 'tenant', 'subscription.active'])->grou
         Route::get('reports/cash-flow', [FinanceReportController::class, 'cashFlow'])->middleware('permission:finance.read');
         Route::get('reports/profitability', [FinanceReportController::class, 'profitability'])->middleware('permission:finance.read');
         Route::get('reports/mrr', [FinanceReportController::class, 'mrr'])->middleware('permission:finance.read');
+    });
+
+    // CRM (funil de leads, atividades, tags, follow-ups e conversão)
+    Route::prefix('crm')->group(function (): void {
+        Route::get('stages', [CrmPipelineStageController::class, 'index'])->middleware('permission:crm.read');
+        Route::post('stages', [CrmPipelineStageController::class, 'store'])->middleware('permission:crm.manage');
+        Route::match(['put', 'patch'], 'stages/{stage}', [CrmPipelineStageController::class, 'update'])->middleware('permission:crm.manage');
+        Route::delete('stages/{stage}', [CrmPipelineStageController::class, 'destroy'])->middleware('permission:crm.manage');
+
+        Route::get('tags', [CrmLeadTagController::class, 'index'])->middleware('permission:crm.read');
+        Route::post('tags', [CrmLeadTagController::class, 'store'])->middleware('permission:crm.manage');
+        Route::match(['put', 'patch'], 'tags/{tag}', [CrmLeadTagController::class, 'update'])->middleware('permission:crm.manage');
+        Route::delete('tags/{tag}', [CrmLeadTagController::class, 'destroy'])->middleware('permission:crm.manage');
+
+        Route::get('leads', [CrmLeadController::class, 'index'])->middleware('permission:crm.read');
+        Route::post('leads', [CrmLeadController::class, 'store'])->middleware('permission:crm.create');
+        Route::get('leads/{lead}', [CrmLeadController::class, 'show'])->middleware('permission:crm.read');
+        Route::match(['put', 'patch'], 'leads/{lead}', [CrmLeadController::class, 'update'])->middleware('permission:crm.update');
+        Route::delete('leads/{lead}', [CrmLeadController::class, 'destroy'])->middleware('permission:crm.delete');
+        Route::post('leads/{lead}/activities', [CrmLeadController::class, 'storeActivity'])->middleware('permission:crm.update');
+        Route::post('leads/{lead}/convert', [CrmLeadController::class, 'convert'])->middleware('permission:crm.manage');
+
+        Route::get('follow-ups', [CrmFollowUpController::class, 'index'])->middleware('permission:crm.read');
+        Route::post('follow-ups', [CrmFollowUpController::class, 'store'])->middleware('permission:crm.create');
+        Route::match(['put', 'patch'], 'follow-ups/{followUp}', [CrmFollowUpController::class, 'update'])->middleware('permission:crm.update');
+        Route::delete('follow-ups/{followUp}', [CrmFollowUpController::class, 'destroy'])->middleware('permission:crm.delete');
+
+        Route::get('reports/funnel', [CrmReportController::class, 'funnel'])->middleware('permission:crm.read');
     });
 });
 
