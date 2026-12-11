@@ -45,6 +45,7 @@ const CrmLeadDetailPage = lazy(() => import('@/modules/crm/pages/CrmLeadDetailPa
 const CrmTagsPage = lazy(() => import('@/modules/crm/pages/CrmTagsPage'))
 const CrmStagesPage = lazy(() => import('@/modules/crm/pages/CrmStagesPage'))
 const CrmFunnelReportPage = lazy(() => import('@/modules/crm/pages/CrmFunnelReportPage'))
+const OwnerPanelPage = lazy(() => import('@/modules/owner-panel/pages/OwnerPanelPage'))
 
 const WsDashboardPage = lazy(() => import('@/modules/workspace/pages/DashboardPage'))
 const WsProjectsPage = lazy(() => import('@/modules/workspace/pages/ProjectsPage'))
@@ -114,6 +115,7 @@ export const router = createBrowserRouter([
         element: <AppLayout />,
         children: [
           { path: '/', element: <Navigate to="/w" replace /> },
+          { path: '/painel', element: <OwnerPanelPage /> },
           { path: '/dashboard', element: <DashboardPage /> },
           {
             path: '/users',

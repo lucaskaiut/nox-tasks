@@ -6,6 +6,7 @@ import {
   Building2,
   Columns3,
   FolderKanban,
+  Gauge,
   LayoutGrid,
   ListChecks,
   LogOut,
@@ -23,6 +24,7 @@ import { resolveTheme, useThemeStore } from '@/shared/stores/theme.store'
 import { useLogout } from '@/modules/auth/hooks/useAuth'
 import { Initials, LoadingBlock, Menu, MenuItem, WsToaster } from '../ui'
 import { useProfile, useUnreadCount } from '../hooks/useWorkspace'
+import { useIsOwnerOrAdmin } from '@/modules/owner-panel/hooks/useOwnerPanel'
 
 interface NavEntry {
   to: string
@@ -34,8 +36,10 @@ interface NavEntry {
 
 function useNavigation(): NavEntry[] {
   const { isClient, canManage, can } = useProfile()
+  const isOwnerOrAdmin = useIsOwnerOrAdmin()
 
   return [
+    { to: '/painel', label: 'Painel', icon: Gauge, show: isOwnerOrAdmin },
     { to: '/w', label: isClient ? 'Início' : 'Visão geral', icon: LayoutGrid, end: true, show: true },
     { to: '/w/projects', label: 'Projetos', icon: FolderKanban, show: can(Permission.PROJECT_READ) },
     { to: '/w/tasks', label: 'Tarefas', icon: ListChecks, show: can(Permission.TASK_READ) },

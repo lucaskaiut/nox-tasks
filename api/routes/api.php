@@ -34,7 +34,9 @@ use App\Modules\Workspace\Http\Controllers\CommentController;
 use App\Modules\Workspace\Http\Controllers\NotificationController;
 use App\Modules\Workspace\Http\Controllers\ProjectController;
 use App\Modules\Workspace\Http\Controllers\SubtaskController;
+use App\Modules\Integrations\Http\Controllers\PaperclipActivityController;
 use App\Modules\Integrations\Http\Controllers\WhatsAppInboundEventController;
+use App\Modules\OwnerPanel\Http\Controllers\OwnerPanelController;
 use App\Modules\Workspace\Http\Controllers\TaskController;
 use App\Modules\Workspace\Http\Controllers\WorkspaceController;
 use App\Modules\Workspace\Models\Board;
@@ -60,6 +62,7 @@ Route::get('billing/gateways', [SubscriptionController::class, 'gateways']);
 Route::get('payment-methods', [PaymentMethodController::class, 'index']);
 Route::post('crm/inbound/leads', [CrmInboundLeadController::class, 'store']);
 Route::post('integrations/whatsapp/events', [WhatsAppInboundEventController::class, 'store']);
+Route::post('integrations/paperclip/activity', [PaperclipActivityController::class, 'store']);
 
 /*
  * Pagamento e regularização ficam acessíveis mesmo com assinatura PAST_DUE/SUSPENDED.
@@ -210,6 +213,7 @@ Route::middleware(['auth.multi:sanctum', 'tenant', 'subscription.active'])->grou
  * respondam 404 sem revelar nada.
  */
 Route::middleware(['auth:sanctum', 'tenant', 'subscription.active'])->group(function (): void {
+    Route::get('owner-panel', [OwnerPanelController::class, 'show']);
     Route::get('workspace/dashboard', [WorkspaceController::class, 'dashboard'])->can('viewAny', Project::class);
     Route::get('workspace/members', [WorkspaceController::class, 'members'])->can('assignOnCreate', Task::class);
     Route::get('workspace/tags', [WorkspaceController::class, 'tags'])->can('viewAny', Task::class);

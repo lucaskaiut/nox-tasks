@@ -1,7 +1,8 @@
 import { Suspense } from 'react'
 import { Navigate, Outlet } from 'react-router'
-import { BarChart3, Building2, Columns3, CreditCard, FolderKanban, Kanban, Landmark, LayoutDashboard, KeyRound, LogOut, Menu, Receipt, ReceiptText, ScrollText, ShieldCheck, Sparkles, Tag, TrendingUp, Users, Wallet, Webhook, Zap } from 'lucide-react'
+import { BarChart3, Building2, Columns3, CreditCard, FolderKanban, Gauge, Kanban, Landmark, LayoutDashboard, KeyRound, LogOut, Menu, Receipt, ReceiptText, ScrollText, ShieldCheck, Sparkles, Tag, TrendingUp, Users, Wallet, Webhook, Zap } from 'lucide-react'
 import { TenantSelector } from '@/modules/auth/components/TenantSelector'
+import { useIsOwnerOrAdmin } from '@/modules/owner-panel/hooks/useOwnerPanel'
 import { useSessionStore } from '@/shared/stores/session.store'
 import { useTenantContextStore } from '@/shared/stores/tenant.store'
 import { useUiStore } from '@/shared/stores/ui.store'
@@ -50,6 +51,7 @@ function Brand() {
 
 function SidebarNavigation({ onNavigate }: { onNavigate?: () => void }) {
   const { can } = usePermissions()
+  const isOwnerOrAdmin = useIsOwnerOrAdmin()
   const isUmbrella = useIsUmbrellaTenant()
   /** Funcionalidades de uso final só no tenant filho (empresa operacional). */
   const isOperatingTenant = !isUmbrella
@@ -62,6 +64,9 @@ function SidebarNavigation({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <Sidebar header={<Brand />}>
       <SidebarGroup label="Geral">
+        {isOwnerOrAdmin && (
+          <SidebarItem to="/painel" icon={Gauge} label="Painel" onNavigate={onNavigate} />
+        )}
         <SidebarItem to="/w" icon={FolderKanban} label="Workspace" onNavigate={onNavigate} />
         <SidebarItem to="/dashboard" icon={LayoutDashboard} label="Dashboard" onNavigate={onNavigate} />
         {can(Permission.ASSISTANT_VIEW) && (
