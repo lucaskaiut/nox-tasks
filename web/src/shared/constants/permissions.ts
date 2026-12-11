@@ -61,6 +61,12 @@ export const Permission = {
   FINANCE_CREATE: 'finance.create',
   FINANCE_UPDATE: 'finance.update',
   FINANCE_DELETE: 'finance.delete',
+
+  CRM_READ: 'crm.read',
+  CRM_CREATE: 'crm.create',
+  CRM_UPDATE: 'crm.update',
+  CRM_DELETE: 'crm.delete',
+  CRM_MANAGE: 'crm.manage',
 } as const
 
 export type Permission = (typeof Permission)[keyof typeof Permission]
@@ -176,6 +182,16 @@ export const PERMISSION_GROUPS: PermissionGroup[] = [
       { value: Permission.FINANCE_CREATE, label: 'Criar registros financeiros' },
       { value: Permission.FINANCE_UPDATE, label: 'Editar e liquidar lançamentos' },
       { value: Permission.FINANCE_DELETE, label: 'Remover registros financeiros' },
+    ],
+  },
+  {
+    label: 'CRM',
+    permissions: [
+      { value: Permission.CRM_READ, label: 'Visualizar CRM' },
+      { value: Permission.CRM_CREATE, label: 'Criar leads e follow-ups' },
+      { value: Permission.CRM_UPDATE, label: 'Editar leads e registrar atividades' },
+      { value: Permission.CRM_DELETE, label: 'Remover leads e follow-ups' },
+      { value: Permission.CRM_MANAGE, label: 'Gerenciar etapas, tags e conversões' },
     ],
   },
 ]

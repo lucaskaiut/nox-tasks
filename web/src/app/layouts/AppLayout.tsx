@@ -1,6 +1,6 @@
 import { Suspense } from 'react'
 import { Navigate, Outlet } from 'react-router'
-import { BarChart3, Building2, CreditCard, FolderKanban, Landmark, LayoutDashboard, KeyRound, LogOut, Menu, Receipt, ReceiptText, ScrollText, ShieldCheck, Sparkles, Tag, Users, Wallet, Webhook, Zap } from 'lucide-react'
+import { BarChart3, Building2, Columns3, CreditCard, FolderKanban, Kanban, Landmark, LayoutDashboard, KeyRound, LogOut, Menu, Receipt, ReceiptText, ScrollText, ShieldCheck, Sparkles, Tag, TrendingUp, Users, Wallet, Webhook, Zap } from 'lucide-react'
 import { TenantSelector } from '@/modules/auth/components/TenantSelector'
 import { useSessionStore } from '@/shared/stores/session.store'
 import { useTenantContextStore } from '@/shared/stores/tenant.store'
@@ -68,6 +68,27 @@ function SidebarNavigation({ onNavigate }: { onNavigate?: () => void }) {
           <SidebarItem to="/assistant" icon={Sparkles} label="Assistente de IA" onNavigate={onNavigate} />
         )}
       </SidebarGroup>
+
+      {can(Permission.CRM_READ) && (
+        <SidebarGroup label="CRM">
+          <SidebarItem to="/crm" icon={Kanban} label="Funil" onNavigate={onNavigate} />
+          <SidebarItem
+            to="/crm/reports/funnel"
+            icon={TrendingUp}
+            label="Relatório de funil"
+            onNavigate={onNavigate}
+          />
+          <SidebarItem to="/crm/tags" icon={Tag} label="Tags" onNavigate={onNavigate} />
+          {can(Permission.CRM_MANAGE) && (
+            <SidebarItem
+              to="/crm/stages"
+              icon={Columns3}
+              label="Etapas"
+              onNavigate={onNavigate}
+            />
+          )}
+        </SidebarGroup>
+      )}
 
       {can(Permission.FINANCE_READ) && (
         <SidebarGroup label="Financeiro">
