@@ -388,4 +388,151 @@ class FinanceContractsAndRecurrencesTest extends TestCase
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['contract_id']);
     }
+
+    public function test_supports_weekly_contracts_recurrences_and_mrr_calculation(): void
+    {
+        $client = $this->createClient($this->tenant, 'Nuvemax');
+
+        $contractId = $this->postJson('/api/finance/contracts', [
+            'client_id' => $client->uuid,
+            'title' => 'Retainer semanal Nuvemax',
+            'amount' => 500.00,
+            'billing_cycle' => 'weekly',
+            'status' => 'active',
+            'start_date' => '2026-12-01',
+            'auto_create_recurrence' => true,
+        ])
+            ->assertCreated()
+            ->assertJsonPath('data.billing_cycle', 'weekly')
+            ->assertJsonPath('data.billing_cycle_label', 'Semanal')
+            ->assertJsonPath('data.monthly_value', 2166.67)
+            ->json('data.id');
+
+        $recurrence = FinanceRecurrence::query()->firstOrFail();
+        $this->assertSame('weekly', $recurrence->frequency->value);
+        $this->assertSame(2166.67, $recurrence->monthlyValue());
+
+        $this->getJson('/api/finance/reports/mrr')
+            ->assertOk()
+            ->assertJsonPath('data.mrr', 2166.67)
+            ->assertJsonPath('data.recurring_income_monthly', 2166.67)
+            ->assertJsonPath('data.by_cycle.0.billing_cycle', 'weekly')
+            ->assertJsonPath('data.by_cycle.0.mrr', 2166.67);
+
+        // PATCH contrato alterando valor e mantendo weekly
+        $this->patchJson("/api/finance/contracts/{$contractId}", [
+            'billing_cycle' => 'weekly',
+            'amount' => 600.00,
+        ])
+            ->assertOk()
+            ->assertJsonPath('data.billing_cycle', 'weekly')
+            ->assertJsonPath('data.monthly_value', 2600);
+
+        // Criação e edição de recorrência avulsa weekly
+        $standaloneId = $this->postJson('/api/finance/recurrences', [
+            'type' => 'expense',
+            'description' => 'Fornecedor semanal',
+            'amount' => 250.00,
+            'frequency' => 'weekly',
+            'start_date' => '2026-12-01',
+        ])
+            ->assertCreated()
+            ->assertJsonPath('data.frequency', 'weekly')
+            ->assertJsonPath('data.frequency_label', 'Semanal')
+            ->assertJsonPath('data.monthly_value', 1083.33)
+            ->json('data.id');
+
+        $this->patchJson("/api/finance/recurrences/{$standaloneId}", [
+            'frequency' => 'weekly',
+            'amount' => 300.00,
+        ])
+            ->assertOk()
+            ->assertJsonPath('data.frequency', 'weekly')
+            ->assertJsonPath('data.monthly_value', 1300);
+    }
+
+    public function test_generates_weekly_transactions_idempotently_respecting_date_bounds(): void
+    {
+        $client = $this->createClient($this->tenant, 'Nuvemax');
+
+        // Sem data de término, começando em 2026-12-01 (terça-feira)
+        // Dezembro/2026: 01, 08, 15, 22, 29 (5 ocorrências)
+        // Janeiro/2027: 05, 12, 19, 26 (4 ocorrências)
+        $this->postJson('/api/finance/recurrences', [
+            'type' => 'income',
+            'description' => 'Mensalidade semanal Nuvemax',
+            'amount' => 500.00,
+            'frequency' => 'weekly',
+            'start_date' => '2026-12-01',
+            'client_id' => $client->uuid,
+        ])->assertCreated();
+
+        // Recorrência com start_date e end_date dentro de dezembro/2026: 10 e 17 (2 ocorrências)
+        $this->postJson('/api/finance/recurrences', [
+            'type' => 'expense',
+            'description' => 'Consultoria pontual semanal',
+            'amount' => 200.00,
+            'frequency' => 'weekly',
+            'start_date' => '2026-12-10',
+            'end_date' => '2026-12-20',
+        ])->assertCreated();
+
+        // Competência anterior ao start_date não gera nada
+        $this->postJson('/api/finance/recurrences/generate', ['competence' => '2026-11'])
+            ->assertOk()
+            ->assertJsonPath('data.created', 0)
+            ->assertJsonPath('data.skipped', 2);
+
+        // Dezembro/2026 gera 5 + 2 = 7 lançamentos
+        $this->postJson('/api/finance/recurrences/generate', ['competence' => '2026-12'])
+            ->assertOk()
+            ->assertJsonPath('data.competence', '2026-12')
+            ->assertJsonPath('data.created', 7)
+            ->assertJsonPath('data.skipped', 0);
+
+        $nuvemaxRecurrence = FinanceRecurrence::query()
+            ->where('description', 'Mensalidade semanal Nuvemax')
+            ->firstOrFail();
+        $this->assertSame('2026-12', $nuvemaxRecurrence->last_generated_competence);
+
+        $nuvemaxKeys = FinanceTransaction::query()
+            ->where('recurrence_id', $nuvemaxRecurrence->getKey())
+            ->orderBy('competence_key')
+            ->pluck('competence_key')
+            ->all();
+        $this->assertSame(
+            ['2026-12-01', '2026-12-08', '2026-12-15', '2026-12-22', '2026-12-29'],
+            $nuvemaxKeys
+        );
+
+        $boundedRecurrence = FinanceRecurrence::query()
+            ->where('description', 'Consultoria pontual semanal')
+            ->firstOrFail();
+        $boundedKeys = FinanceTransaction::query()
+            ->where('recurrence_id', $boundedRecurrence->getKey())
+            ->orderBy('competence_key')
+            ->pluck('competence_key')
+            ->all();
+        $this->assertSame(['2026-12-10', '2026-12-17'], $boundedKeys);
+
+        // Idempotência: rodar novamente para 2026-12 não duplica
+        $this->postJson('/api/finance/recurrences/generate', ['competence' => '2026-12'])
+            ->assertOk()
+            ->assertJsonPath('data.created', 0)
+            ->assertJsonPath('data.skipped', 7);
+
+        // Janeiro/2027: Nuvemax gera 4 ocorrências (05, 12, 19, 26); a limitada por end_date é ignorada
+        $this->postJson('/api/finance/recurrences/generate', ['competence' => '2027-01'])
+            ->assertOk()
+            ->assertJsonPath('data.created', 4)
+            ->assertJsonPath('data.skipped', 1);
+
+        $janKeys = FinanceTransaction::query()
+            ->where('recurrence_id', $nuvemaxRecurrence->getKey())
+            ->where('competence_key', 'like', '2027-01-%')
+            ->orderBy('competence_key')
+            ->pluck('competence_key')
+            ->all();
+        $this->assertSame(['2027-01-05', '2027-01-12', '2027-01-19', '2027-01-26'], $janKeys);
+    }
 }

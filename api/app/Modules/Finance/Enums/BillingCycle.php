@@ -4,6 +4,7 @@ namespace App\Modules\Finance\Enums;
 
 enum BillingCycle: string
 {
+    case WEEKLY = 'weekly';
     case MONTHLY = 'monthly';
     case QUARTERLY = 'quarterly';
     case SEMIANNUAL = 'semiannual';
@@ -13,6 +14,7 @@ enum BillingCycle: string
     public function label(): string
     {
         return match ($this) {
+            self::WEEKLY => 'Semanal',
             self::MONTHLY => 'Mensal',
             self::QUARTERLY => 'Trimestral',
             self::SEMIANNUAL => 'Semestral',
@@ -24,6 +26,7 @@ enum BillingCycle: string
     public function monthlyFactor(): float
     {
         return match ($this) {
+            self::WEEKLY => 52.0 / 12.0,
             self::MONTHLY => 1.0,
             self::QUARTERLY => 1.0 / 3.0,
             self::SEMIANNUAL => 1.0 / 6.0,
@@ -35,6 +38,7 @@ enum BillingCycle: string
     public function toRecurrenceFrequency(): ?RecurrenceFrequency
     {
         return match ($this) {
+            self::WEEKLY => RecurrenceFrequency::WEEKLY,
             self::MONTHLY => RecurrenceFrequency::MONTHLY,
             self::QUARTERLY => RecurrenceFrequency::QUARTERLY,
             self::SEMIANNUAL => RecurrenceFrequency::SEMIANNUAL,
