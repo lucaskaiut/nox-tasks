@@ -1,0 +1,218 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { queryKeys } from '@/shared/constants/query-keys'
+import { toast } from '@/shared/stores/toast.store'
+import { crmApi } from '../api/crm.api'
+import type { CrmLeadsParams } from '../types/crm.types'
+
+// Stages
+export function useCrmStages() {
+  return useQuery({
+    queryKey: queryKeys.crm.stages(),
+    queryFn: crmApi.listStages,
+  })
+}
+
+export function useCreateCrmStage() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (payload: Record<string, unknown>) => crmApi.createStage(payload),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: queryKeys.crm.all })
+      toast.success('Etapa criada', 'A etapa do funil foi cadastrada.')
+    },
+  })
+}
+
+export function useUpdateCrmStage() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, payload }: { id: string; payload: Record<string, unknown> }) =>
+      crmApi.updateStage(id, payload),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: queryKeys.crm.all })
+      toast.success('Etapa atualizada', 'As alterações foram salvas.')
+    },
+  })
+}
+
+export function useDeleteCrmStage() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) => crmApi.deleteStage(id),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: queryKeys.crm.all })
+      toast.success('Etapa removida', 'A etapa foi removida do funil.')
+    },
+  })
+}
+
+// Tags
+export function useCrmTags() {
+  return useQuery({
+    queryKey: queryKeys.crm.tags(),
+    queryFn: crmApi.listTags,
+  })
+}
+
+export function useCreateCrmTag() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (payload: Record<string, unknown>) => crmApi.createTag(payload),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: queryKeys.crm.all })
+      toast.success('Tag criada', 'A tag foi cadastrada com sucesso.')
+    },
+  })
+}
+
+export function useUpdateCrmTag() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, payload }: { id: string; payload: Record<string, unknown> }) =>
+      crmApi.updateTag(id, payload),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: queryKeys.crm.all })
+      toast.success('Tag atualizada', 'As alterações foram salvas.')
+    },
+  })
+}
+
+export function useDeleteCrmTag() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) => crmApi.deleteTag(id),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: queryKeys.crm.all })
+      toast.success('Tag removida', 'A tag foi removida.')
+    },
+  })
+}
+
+// Leads
+export function useCrmLeads(params: CrmLeadsParams = {}) {
+  return useQuery({
+    queryKey: queryKeys.crm.leads(params as Record<string, unknown>),
+    queryFn: () => crmApi.listLeads(params),
+  })
+}
+
+export function useCrmLead(id: string | undefined) {
+  return useQuery({
+    queryKey: queryKeys.crm.lead(id ?? ''),
+    queryFn: () => crmApi.getLead(id!),
+    enabled: Boolean(id),
+  })
+}
+
+export function useCreateCrmLead() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (payload: Record<string, unknown>) => crmApi.createLead(payload),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: queryKeys.crm.all })
+      toast.success('Lead criado', 'O lead foi adicionado ao funil.')
+    },
+  })
+}
+
+export function useUpdateCrmLead(options?: { silent?: boolean }) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, payload }: { id: string; payload: Record<string, unknown> }) =>
+      crmApi.updateLead(id, payload),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: queryKeys.crm.all })
+      if (!options?.silent) {
+        toast.success('Lead atualizado', 'As alterações foram salvas.')
+      }
+    },
+  })
+}
+
+export function useDeleteCrmLead() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) => crmApi.deleteLead(id),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: queryKeys.crm.all })
+      toast.success('Lead removido', 'O lead foi removido do CRM.')
+    },
+  })
+}
+
+export function useCreateCrmLeadActivity() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ leadId, payload }: { leadId: string; payload: Record<string, unknown> }) =>
+      crmApi.createLeadActivity(leadId, payload),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: queryKeys.crm.all })
+      toast.success('Atividade registrada', 'O histórico do lead foi atualizado.')
+    },
+  })
+}
+
+export function useConvertCrmLead() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ leadId, payload }: { leadId: string; payload: Record<string, unknown> }) =>
+      crmApi.convertLead(leadId, payload),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: queryKeys.crm.all })
+      toast.success('Lead convertido', 'Cliente e projeto foram criados com sucesso.')
+    },
+  })
+}
+
+// Follow-ups
+export function useCreateCrmFollowUp() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (payload: Record<string, unknown>) => crmApi.createFollowUp(payload),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: queryKeys.crm.all })
+      toast.success('Follow-up agendado', 'O lembrete foi adicionado ao lead.')
+    },
+  })
+}
+
+export function useUpdateCrmFollowUp() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, payload }: { id: string; payload: Record<string, unknown> }) =>
+      crmApi.updateFollowUp(id, payload),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: queryKeys.crm.all })
+      toast.success('Follow-up atualizado', 'As alterações foram salvas.')
+    },
+  })
+}
+
+export function useDeleteCrmFollowUp() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) => crmApi.deleteFollowUp(id),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: queryKeys.crm.all })
+      toast.success('Follow-up removido', 'O follow-up foi excluído.')
+    },
+  })
+}
+
+// Reports
+export function useCrmFunnelReport() {
+  return useQuery({
+    queryKey: queryKeys.crm.funnelReport(),
+    queryFn: crmApi.funnelReport,
+  })
+}
+
+// Assignees
+export function useCrmAssignees(enabled = true) {
+  return useQuery({
+    queryKey: queryKeys.crm.assignees(),
+    queryFn: crmApi.listAssignees,
+    enabled,
+    staleTime: 60_000,
+  })
+}

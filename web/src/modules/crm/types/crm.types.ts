@@ -1,0 +1,204 @@
+export type CrmStageOutcome = 'open' | 'qualified' | 'won' | 'lost'
+
+export type CrmActivityType =
+  | 'note'
+  | 'call'
+  | 'email'
+  | 'meeting'
+  | 'stage_changed'
+  | 'converted'
+  | 'follow_up'
+  | 'system'
+
+export type CrmManualActivityType = 'note' | 'call' | 'email' | 'meeting'
+
+export interface CrmPipelineStage {
+  id: string
+  name: string
+  color: string
+  outcome: CrmStageOutcome
+  position: number
+  leads_count?: number
+  created_at?: string | null
+  updated_at?: string | null
+}
+
+export interface CrmLeadTag {
+  id: string
+  name: string
+  color: string
+  created_at?: string | null
+}
+
+export interface CrmLeadActivity {
+  id: string
+  type: CrmActivityType
+  body: string
+  meta: Record<string, unknown> | null
+  user: { id: string; name: string } | null
+  created_at: string | null
+}
+
+export interface CrmFollowUp {
+  id: string
+  lead_id: string | null
+  title: string
+  notes: string | null
+  due_at: string | null
+  completed_at: string | null
+  is_completed: boolean
+  assignee: { id: string; name: string } | null
+  created_at?: string | null
+  updated_at?: string | null
+}
+
+export interface CrmLead {
+  id: string
+  name: string
+  company_name: string | null
+  email: string | null
+  phone: string | null
+  source: string | null
+  external_ref: string | null
+  status: CrmStageOutcome
+  estimated_value: number | null
+  notes: string | null
+  attribution: Record<string, unknown> | null
+  lost_reason: string | null
+  stage: {
+    id: string
+    name: string
+    color: string
+    outcome: CrmStageOutcome
+  } | null
+  assignee: {
+    id: string
+    name: string
+  } | null
+  client_id: string | null
+  project_id: string | null
+  tags?: CrmLeadTag[]
+  activities?: CrmLeadActivity[]
+  follow_ups?: CrmFollowUp[]
+  stage_changed_at: string | null
+  last_activity_at: string | null
+  converted_at: string | null
+  created_at: string | null
+  updated_at: string | null
+}
+
+export interface CrmLeadsParams {
+  stage_id?: string
+  status?: CrmStageOutcome | ''
+  assigned_to?: string
+  tag_id?: string
+  converted?: boolean
+  search?: string
+  per_page?: number
+  page?: number
+}
+
+export interface CrmFunnelStageStat {
+  stage_id: string
+  name: string
+  color: string
+  outcome: CrmStageOutcome
+  position: number
+  leads_count: number
+  total_value: number
+  share_rate: number
+}
+
+export interface CrmFunnelReport {
+  summary: {
+    total_leads: number
+    open_leads: number
+    won_leads: number
+    lost_leads: number
+    converted_leads: number
+    pipeline_value: number
+    won_value: number
+    conversion_rate: number
+  }
+  stages: CrmFunnelStageStat[]
+}
+
+export interface CrmAssigneeOption {
+  id: string
+  name: string
+  email?: string
+}
+
+export interface CrmLeadConvertResult {
+  lead: CrmLead
+  client: { id: string; name: string }
+  project: { id: string; name: string }
+}
+
+export const CRM_STAGE_OUTCOME_OPTIONS: Array<{ value: CrmStageOutcome; label: string }> = [
+  { value: 'open', label: 'Em aberto' },
+  { value: 'qualified', label: 'Qualificado' },
+  { value: 'won', label: 'Ganho' },
+  { value: 'lost', label: 'Perdido' },
+]
+
+export const CRM_STAGE_OUTCOME_LABEL: Record<CrmStageOutcome, string> = {
+  open: 'Em aberto',
+  qualified: 'Qualificado',
+  won: 'Ganho',
+  lost: 'Perdido',
+}
+
+export const CRM_MANUAL_ACTIVITY_OPTIONS: Array<{ value: CrmManualActivityType; label: string }> = [
+  { value: 'note', label: 'Nota' },
+  { value: 'call', label: 'Ligação' },
+  { value: 'email', label: 'E-mail' },
+  { value: 'meeting', label: 'Reunião' },
+]
+
+export const CRM_ACTIVITY_LABEL: Record<CrmActivityType, string> = {
+  note: 'Nota',
+  call: 'Ligação',
+  email: 'E-mail',
+  meeting: 'Reunião',
+  stage_changed: 'Mudança de etapa',
+  converted: 'Conversão',
+  follow_up: 'Follow-up',
+  system: 'Sistema',
+}
+
+export const CRM_COLOR_OPTIONS: Array<{ value: string; label: string; dot: string }> = [
+  { value: 'slate', label: 'Cinza', dot: '#64748b' },
+  { value: 'blue', label: 'Azul', dot: '#3b82f6' },
+  { value: 'indigo', label: 'Índigo', dot: '#6366f1' },
+  { value: 'violet', label: 'Violeta', dot: '#8b5cf6' },
+  { value: 'emerald', label: 'Verde', dot: '#10b981' },
+  { value: 'amber', label: 'Âmbar', dot: '#f59e0b' },
+  { value: 'rose', label: 'Rosa', dot: '#f43f5e' },
+  { value: 'red', label: 'Vermelho', dot: '#ef4444' },
+  { value: 'cyan', label: 'Ciano', dot: '#06b6d4' },
+]
+
+export function getCrmColorHex(color: string | null | undefined): string {
+  if (!color) return '#64748b'
+  if (color.startsWith('#')) return color
+  return CRM_COLOR_OPTIONS.find((item) => item.value === color)?.dot ?? '#64748b'
+}
+
+export function formatTimeInStage(stageChangedAt: string | null | undefined, createdAt?: string | null): string {
+  const ref = stageChangedAt ?? createdAt
+  if (!ref) return '—'
+
+  const diffMs = Math.max(0, Date.now() - new Date(ref).getTime())
+  const minutes = Math.floor(diffMs / 60_000)
+  if (minutes < 60) return minutes <= 1 ? 'agora' : `${minutes} min`
+
+  const hours = Math.floor(minutes / 60)
+  if (hours < 24) return `${hours}h`
+
+  const days = Math.floor(hours / 24)
+  if (days < 30) return `${days}d`
+
+  const months = Math.floor(days / 30)
+  return `${months}m`
+}

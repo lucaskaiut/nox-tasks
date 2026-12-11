@@ -76,4 +76,15 @@ export const queryKeys = {
     clients: () => ['finance', 'clients'] as const,
     projects: () => ['finance', 'projects'] as const,
   },
+
+  crm: {
+    all: ['crm'] as const,
+    stages: () => ['crm', 'stages'] as const,
+    tags: () => ['crm', 'tags'] as const,
+    leads: (params: Record<string, unknown>) => ['crm', 'leads', params] as const,
+    lead: (id: string) => ['crm', 'lead', id] as const,
+    followUps: (params: Record<string, unknown>) => ['crm', 'follow-ups', params] as const,
+    funnelReport: () => ['crm', 'reports', 'funnel'] as const,
+    assignees: () => ['crm', 'assignees'] as const,
+  },
 } as const

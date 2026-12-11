@@ -40,6 +40,12 @@ const FinanceAccountsPage = lazy(() => import('@/modules/finance/pages/FinanceAc
 const FinanceCategoriesPage = lazy(() => import('@/modules/finance/pages/FinanceCategoriesPage'))
 const FinanceProfitabilityPage = lazy(() => import('@/modules/finance/pages/FinanceProfitabilityPage'))
 
+const CrmFunnelPage = lazy(() => import('@/modules/crm/pages/CrmFunnelPage'))
+const CrmLeadDetailPage = lazy(() => import('@/modules/crm/pages/CrmLeadDetailPage'))
+const CrmTagsPage = lazy(() => import('@/modules/crm/pages/CrmTagsPage'))
+const CrmStagesPage = lazy(() => import('@/modules/crm/pages/CrmStagesPage'))
+const CrmFunnelReportPage = lazy(() => import('@/modules/crm/pages/CrmFunnelReportPage'))
+
 const WsDashboardPage = lazy(() => import('@/modules/workspace/pages/DashboardPage'))
 const WsProjectsPage = lazy(() => import('@/modules/workspace/pages/ProjectsPage'))
 const WsProjectPage = lazy(() => import('@/modules/workspace/pages/ProjectPage'))
@@ -298,6 +304,46 @@ export const router = createBrowserRouter([
             element: (
               <PermissionGuard permission={Permission.FINANCE_READ}>
                 <FinanceProfitabilityPage />
+              </PermissionGuard>
+            ),
+          },
+          {
+            path: '/crm',
+            element: (
+              <PermissionGuard permission={Permission.CRM_READ}>
+                <CrmFunnelPage />
+              </PermissionGuard>
+            ),
+          },
+          {
+            path: '/crm/leads/:id',
+            element: (
+              <PermissionGuard permission={Permission.CRM_READ}>
+                <CrmLeadDetailPage />
+              </PermissionGuard>
+            ),
+          },
+          {
+            path: '/crm/tags',
+            element: (
+              <PermissionGuard permission={Permission.CRM_READ}>
+                <CrmTagsPage />
+              </PermissionGuard>
+            ),
+          },
+          {
+            path: '/crm/stages',
+            element: (
+              <PermissionGuard permission={Permission.CRM_MANAGE}>
+                <CrmStagesPage />
+              </PermissionGuard>
+            ),
+          },
+          {
+            path: '/crm/reports/funnel',
+            element: (
+              <PermissionGuard permission={Permission.CRM_READ}>
+                <CrmFunnelReportPage />
               </PermissionGuard>
             ),
           },
