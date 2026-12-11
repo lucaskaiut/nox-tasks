@@ -4,6 +4,7 @@ namespace App\Modules\Finance\Services;
 
 use App\Modules\Finance\Enums\BillingStatus;
 use App\Modules\Finance\Enums\ContractStatus;
+use App\Modules\Finance\Enums\RecurrenceFrequency;
 use App\Modules\Finance\Enums\TransactionStatus;
 use App\Modules\Finance\Models\FinanceRecurrence;
 use App\Modules\Finance\Models\FinanceTransaction;
@@ -42,6 +43,71 @@ class FinanceRecurrenceGenerationService
         $transactionIds = [];
 
         foreach ($recurrences as $recurrence) {
+            if ($recurrence->contract !== null && $recurrence->contract->status !== ContractStatus::ACTIVE) {
+                $skipped++;
+
+                continue;
+            }
+
+            if ($recurrence->frequency === RecurrenceFrequency::WEEKLY) {
+                $occurrences = $this->weeklyOccurrencesForMonth($recurrence, $targetMonth);
+                if ($occurrences === []) {
+                    $skipped++;
+
+                    continue;
+                }
+
+                $createdForRecurrence = false;
+
+                foreach ($occurrences as $occurrence) {
+                    $occurrenceKey = $occurrence->toDateString();
+
+                    $exists = FinanceTransaction::withoutGlobalScope(TenantScope::class)
+                        ->withTrashed()
+                        ->where('tenant_id', $recurrence->tenant_id)
+                        ->where('recurrence_id', $recurrence->getKey())
+                        ->where('competence_key', $occurrenceKey)
+                        ->exists();
+
+                    if ($exists) {
+                        $skipped++;
+
+                        continue;
+                    }
+
+                    $transaction = new FinanceTransaction([
+                        'account_id' => $recurrence->account_id,
+                        'category_id' => $recurrence->category_id,
+                        'client_id' => $recurrence->client_id,
+                        'project_id' => $recurrence->project_id,
+                        'contract_id' => $recurrence->contract_id,
+                        'recurrence_id' => $recurrence->getKey(),
+                        'created_by' => $recurrence->created_by,
+                        'type' => $recurrence->type->value,
+                        'status' => TransactionStatus::PENDING->value,
+                        'billing_status' => BillingStatus::PENDING->value,
+                        'description' => sprintf('%s (%s)', $recurrence->description, $occurrenceKey),
+                        'amount' => $recurrence->amount,
+                        'due_date' => $occurrenceKey,
+                        'competence_date' => $occurrenceKey,
+                        'competence_key' => $occurrenceKey,
+                    ]);
+                    $transaction->tenant_id = $recurrence->tenant_id;
+                    $transaction->save();
+
+                    $created++;
+                    $transactionIds[] = $transaction->uuid;
+                    $createdForRecurrence = true;
+                }
+
+                if ($createdForRecurrence) {
+                    $recurrence->last_generated_competence = $competenceKey;
+                    $recurrence->save();
+                }
+
+                continue;
+            }
+
             if (! $this->isDueForCompetence($recurrence, $targetMonth)) {
                 $skipped++;
 
@@ -99,12 +165,47 @@ class FinanceRecurrenceGenerationService
         ];
     }
 
-    private function isDueForCompetence(FinanceRecurrence $recurrence, Carbon $targetMonth): bool
+    /**
+     * @return list<Carbon>
+     */
+    private function weeklyOccurrencesForMonth(FinanceRecurrence $recurrence, Carbon $targetMonth): array
     {
-        if ($recurrence->contract !== null && $recurrence->contract->status !== ContractStatus::ACTIVE) {
-            return false;
+        $monthStart = $targetMonth->copy()->startOfMonth()->startOfDay();
+        $monthEnd = $targetMonth->copy()->endOfMonth()->startOfDay();
+        $startDate = $recurrence->start_date->copy()->startOfDay();
+        $endDate = $recurrence->end_date?->copy()->startOfDay();
+
+        if ($monthEnd->lt($startDate)) {
+            return [];
         }
 
+        if ($endDate !== null && $monthStart->gt($endDate)) {
+            return [];
+        }
+
+        if ($startDate->gte($monthStart)) {
+            $cursor = $startDate->copy();
+        } else {
+            $daysDiff = (int) $startDate->diffInDays($monthStart);
+            $remainder = $daysDiff % 7;
+            $cursor = $remainder === 0
+                ? $monthStart->copy()
+                : $monthStart->copy()->addDays(7 - $remainder);
+        }
+
+        $upperBound = $endDate !== null && $endDate->lt($monthEnd) ? $endDate : $monthEnd;
+        $occurrences = [];
+
+        while ($cursor->lte($upperBound)) {
+            $occurrences[] = $cursor->copy();
+            $cursor->addDays(7);
+        }
+
+        return $occurrences;
+    }
+
+    private function isDueForCompetence(FinanceRecurrence $recurrence, Carbon $targetMonth): bool
+    {
         $startMonth = $recurrence->start_date->copy()->startOfMonth();
         if ($targetMonth->lt($startMonth)) {
             return false;
@@ -120,6 +221,6 @@ class FinanceRecurrenceGenerationService
         $monthsDiff = ($targetMonth->year - $startMonth->year) * 12 + ($targetMonth->month - $startMonth->month);
         $interval = $recurrence->frequency->intervalMonths();
 
-        return $monthsDiff >= 0 && ($monthsDiff % $interval) === 0;
+        return $interval !== null && $monthsDiff >= 0 && ($monthsDiff % $interval) === 0;
     }
 }
