@@ -55,4 +55,9 @@ return [
         'media_download_timeout' => (int) env('WHATSAPP_MEDIA_DOWNLOAD_TIMEOUT', 30),
     ],
 
+    'paperclip' => [
+        'activity_hmac_secret' => env('PAPERCLIP_ACTIVITY_HMAC_SECRET'),
+        'default_tenant_uuid' => env('PAPERCLIP_DEFAULT_TENANT_UUID'),
+    ],
+
 ];
