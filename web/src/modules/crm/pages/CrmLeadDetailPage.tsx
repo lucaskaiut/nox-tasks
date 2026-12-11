@@ -410,7 +410,7 @@ export default function CrmLeadDetailPage() {
                 </div>
 
                 {(lead.tags ?? []).length > 0 && (
-                  <div className="mt-4 border-t border-border pt-4">
+                  <div className="mt-4 border-t border-surface-3 pt-4">
                     <p className="mb-2 text-xs font-medium text-muted">Tags</p>
                     <div className="flex flex-wrap gap-1.5">
                       {(lead.tags ?? []).map((tag) => (
@@ -430,7 +430,7 @@ export default function CrmLeadDetailPage() {
                 )}
 
                 {lead.notes && (
-                  <div className="mt-4 border-t border-border pt-4">
+                  <div className="mt-4 border-t border-surface-3 pt-4">
                     <p className="mb-1 text-xs font-medium text-muted">Observações</p>
                     <p className="whitespace-pre-wrap text-sm text-foreground">{lead.notes}</p>
                   </div>
@@ -486,7 +486,7 @@ export default function CrmLeadDetailPage() {
                       return (
                         <div
                           key={activity.id}
-                          className="rounded-xl border border-border bg-surface-2/40 p-3.5"
+                          className="rounded-xl border border-surface-3 bg-surface-2/40 p-3.5"
                         >
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <div className="flex items-center gap-2">
@@ -557,7 +557,7 @@ export default function CrmLeadDetailPage() {
                       return (
                         <div
                           key={item.id}
-                          className="rounded-xl border border-border bg-surface-2/40 p-3"
+                          className="rounded-xl border border-surface-3 bg-surface-2/40 p-3"
                         >
                           <div className="flex items-start justify-between gap-2">
                             <button

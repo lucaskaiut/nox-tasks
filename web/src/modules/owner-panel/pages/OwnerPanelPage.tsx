@@ -141,7 +141,7 @@ function RunRow({ run }: { run: OwnerPanelAgentRun }) {
   const hasSummary = Boolean(run.summary && run.summary.trim().length > 0)
 
   return (
-    <div className="rounded-lg border border-border bg-surface/60 p-3">
+    <div className="rounded-lg border border-surface-3 bg-surface/60 p-3">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-1.5">
@@ -163,7 +163,7 @@ function RunRow({ run }: { run: OwnerPanelAgentRun }) {
           <button
             type="button"
             onClick={() => setExpanded((prev) => !prev)}
-            className="inline-flex items-center gap-1 rounded-md border border-border px-2 py-1 text-xs font-medium text-muted hover:bg-surface hover:text-foreground"
+            className="inline-flex items-center gap-1 rounded-md border border-surface-3 px-2 py-1 text-xs font-medium text-muted hover:bg-surface hover:text-foreground"
           >
             {expanded ? (
               <>
@@ -179,7 +179,7 @@ function RunRow({ run }: { run: OwnerPanelAgentRun }) {
       </div>
 
       {expanded && hasSummary && (
-        <pre className="mt-2.5 max-h-80 overflow-auto rounded-md bg-background p-3 text-xs leading-relaxed whitespace-pre-wrap text-foreground border border-border">
+        <pre className="mt-2.5 max-h-80 overflow-auto rounded-md bg-background p-3 text-xs leading-relaxed whitespace-pre-wrap text-foreground border border-surface-3">
           {run.summary}
         </pre>
       )}
@@ -219,13 +219,13 @@ function AgentCard({ agent }: { agent: OwnerPanelAgent }) {
           </div>
 
           <div className="grid grid-cols-2 gap-2 text-right text-xs">
-            <div className="rounded-md bg-background px-2.5 py-1.5 border border-border">
+            <div className="rounded-md bg-background px-2.5 py-1.5 border border-surface-3">
               <div className="text-muted">Hoje</div>
               <div className="font-semibold text-foreground">
                 {agent.usage.today.runs} exec · {formatNumber(agent.usage.today.total_tokens)} tok
               </div>
             </div>
-            <div className="rounded-md bg-background px-2.5 py-1.5 border border-border">
+            <div className="rounded-md bg-background px-2.5 py-1.5 border border-surface-3">
               <div className="text-muted">7 dias</div>
               <div className="font-semibold text-foreground">
                 {agent.usage.week.runs} exec · {formatNumber(agent.usage.week.total_tokens)} tok
@@ -250,7 +250,7 @@ function AgentCard({ agent }: { agent: OwnerPanelAgent }) {
                 <Link
                   key={task.id}
                   to={`/w/tasks/${task.id}`}
-                  className="inline-flex items-center gap-1 rounded-md border border-border bg-background px-2 py-1 text-xs text-foreground hover:border-primary hover:text-primary"
+                  className="inline-flex items-center gap-1 rounded-md border border-surface-3 bg-background px-2 py-1 text-xs text-foreground hover:border-primary hover:text-primary"
                 >
                   <span className="max-w-[200px] truncate">{task.title}</span>
                   <ExternalLink className="size-3 shrink-0 text-muted" />
@@ -265,7 +265,7 @@ function AgentCard({ agent }: { agent: OwnerPanelAgent }) {
           <button
             type="button"
             onClick={() => setShowRuns((prev) => !prev)}
-            className="flex w-full items-center justify-between rounded-md bg-background px-3 py-2 text-xs font-medium text-foreground border border-border hover:bg-surface"
+            className="flex w-full items-center justify-between rounded-md bg-background px-3 py-2 text-xs font-medium text-foreground border border-surface-3 hover:bg-surface"
           >
             <span>Execuções no período ({agent.runs.length})</span>
             {showRuns ? <ChevronUp className="size-4" /> : <ChevronDown className="size-4" />}
@@ -302,7 +302,7 @@ export default function OwnerPanelPage() {
         description="Visão executiva da empresa, diretoria, agentes e atividade recente."
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex rounded-lg border border-border bg-surface p-0.5">
+            <div className="inline-flex rounded-lg border border-surface-3 bg-surface p-0.5">
               {PERIOD_OPTIONS.map((opt) => (
                 <button
                   key={opt.value}
@@ -370,7 +370,7 @@ export default function OwnerPanelPage() {
                     description="Nenhum card aberto ou aguardando está atribuído a você."
                   />
                 ) : (
-                  <div className="divide-y divide-border">
+                  <div className="divide-y divide-surface-3">
                     {data.company.needs_attention.map((task) => (
                       <Link
                         key={task.id}
@@ -411,31 +411,31 @@ export default function OwnerPanelPage() {
                 />
                 <CardContent className="space-y-4">
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                    <div className="rounded-lg bg-background p-3 border border-border">
+                    <div className="rounded-lg bg-background p-3 border border-surface-3">
                       <div className="text-xs text-muted">Saldo consolidado</div>
                       <div className="mt-1 text-base font-semibold text-foreground">
                         {formatCurrency(data.company.cash.consolidated_balance)}
                       </div>
                     </div>
-                    <div className="rounded-lg bg-background p-3 border border-border">
+                    <div className="rounded-lg bg-background p-3 border border-surface-3">
                       <div className="text-xs text-muted">Recebido no mês</div>
                       <div className="mt-1 text-base font-semibold text-success">
                         {formatCurrency(data.company.cash.received_this_month)}
                       </div>
                     </div>
-                    <div className="rounded-lg bg-background p-3 border border-border">
+                    <div className="rounded-lg bg-background p-3 border border-surface-3">
                       <div className="text-xs text-muted">MRR</div>
                       <div className="mt-1 text-base font-semibold text-foreground">
                         {formatCurrency(data.company.cash.mrr)}
                       </div>
                     </div>
-                    <div className="rounded-lg bg-background p-3 border border-border">
+                    <div className="rounded-lg bg-background p-3 border border-surface-3">
                       <div className="text-xs text-muted">A receber (30d)</div>
                       <div className="mt-1 text-sm font-semibold text-foreground">
                         {formatCurrency(data.company.cash.receivable_next_30d)}
                       </div>
                     </div>
-                    <div className="rounded-lg bg-background p-3 border border-border col-span-2">
+                    <div className="rounded-lg bg-background p-3 border border-surface-3 col-span-2">
                       <div className="text-xs text-muted">Atrasado</div>
                       <div className="mt-1 text-sm font-semibold text-danger">
                         Receber: {formatCurrency(data.company.cash.overdue_receivable)} ({data.company.cash.overdue_receivable_count})
@@ -448,7 +448,7 @@ export default function OwnerPanelPage() {
                   {data.company.cash.accounts.length > 0 && (
                     <div className="space-y-1.5">
                       <div className="text-xs font-medium text-muted">Saldo por conta</div>
-                      <div className="divide-y divide-border rounded-lg border border-border">
+                      <div className="divide-y divide-surface-3 rounded-lg border border-surface-3">
                         {data.company.cash.accounts.map((acc) => (
                           <div key={acc.id} className="flex items-center justify-between px-3 py-2 text-sm">
                             <span className="truncate text-foreground">{acc.name}</span>
@@ -471,25 +471,25 @@ export default function OwnerPanelPage() {
                 />
                 <CardContent className="space-y-4">
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                    <div className="rounded-lg bg-background p-3 border border-border">
+                    <div className="rounded-lg bg-background p-3 border border-surface-3">
                       <div className="text-xs text-muted">Em aberto</div>
                       <div className="mt-1 text-base font-semibold text-foreground">
                         {data.company.commercial.summary.open_leads}
                       </div>
                     </div>
-                    <div className="rounded-lg bg-background p-3 border border-border">
+                    <div className="rounded-lg bg-background p-3 border border-surface-3">
                       <div className="text-xs text-muted">Novos (7d)</div>
                       <div className="mt-1 text-base font-semibold text-foreground">
                         {data.company.commercial.new_this_week}
                       </div>
                     </div>
-                    <div className="rounded-lg bg-background p-3 border border-border">
+                    <div className="rounded-lg bg-background p-3 border border-surface-3">
                       <div className="text-xs text-muted">Respostas (7d)</div>
                       <div className="mt-1 text-base font-semibold text-foreground">
                         {data.company.commercial.responses_this_week}
                       </div>
                     </div>
-                    <div className="rounded-lg bg-background p-3 border border-border">
+                    <div className="rounded-lg bg-background p-3 border border-surface-3">
                       <div className="text-xs text-muted">Conversões</div>
                       <div className="mt-1 text-base font-semibold text-success">
                         {data.company.commercial.summary.converted_leads} ({data.company.commercial.summary.conversion_rate}%)
@@ -500,7 +500,7 @@ export default function OwnerPanelPage() {
                   {data.company.commercial.stages.length > 0 && (
                     <div className="space-y-1.5">
                       <div className="text-xs font-medium text-muted">Leads por etapa</div>
-                      <div className="divide-y divide-border rounded-lg border border-border">
+                      <div className="divide-y divide-surface-3 rounded-lg border border-surface-3">
                         {data.company.commercial.stages.map((stage) => (
                           <div key={stage.stage_id} className="flex items-center justify-between px-3 py-2 text-sm">
                             <span className="truncate text-foreground">{stage.name}</span>
@@ -528,7 +528,7 @@ export default function OwnerPanelPage() {
                   {data.company.clients.length === 0 ? (
                     <p className="text-sm text-muted">Nenhum projeto ativo.</p>
                   ) : (
-                    <div className="divide-y divide-border">
+                    <div className="divide-y divide-surface-3">
                       {data.company.clients.map((proj) => (
                         <Link
                           key={proj.id}
@@ -577,7 +577,7 @@ export default function OwnerPanelPage() {
                               <Link
                                 key={task.id}
                                 to={`/w/tasks/${task.id}`}
-                                className="inline-flex items-center gap-1 rounded border border-border bg-background px-2 py-0.5 text-xs text-muted hover:text-foreground"
+                                className="inline-flex items-center gap-1 rounded border border-surface-3 bg-background px-2 py-0.5 text-xs text-muted hover:text-foreground"
                               >
                                 <span className="max-w-[200px] truncate">{task.title}</span>
                               </Link>
@@ -639,7 +639,7 @@ export default function OwnerPanelPage() {
                     description="Nenhuma movimentação registrada no período selecionado."
                   />
                 ) : (
-                  <div className="divide-y divide-border">
+                  <div className="divide-y divide-surface-3">
                     {data.recent_activity.map((item) => (
                       <div key={item.id} className="flex flex-col gap-1 py-2.5 first:pt-0 last:pb-0 sm:flex-row sm:items-start sm:justify-between">
                         <div className="min-w-0">

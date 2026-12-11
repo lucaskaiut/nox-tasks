@@ -231,7 +231,7 @@ export function LeadFormModal({
                     className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors ${
                       selected
                         ? 'border-primary bg-primary/10 text-foreground'
-                        : 'border-border bg-surface text-muted hover:text-foreground'
+                        : 'border-surface-3 bg-surface text-muted hover:text-foreground'
                     }`}
                   >
                     <span

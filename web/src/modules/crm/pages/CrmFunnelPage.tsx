@@ -59,7 +59,7 @@ import {
 function LeadCardContent({ lead, dragging = false }: { lead: CrmLead; dragging?: boolean }) {
   return (
     <div
-      className={`rounded-xl border border-border bg-surface p-3.5 shadow-xs transition-shadow ${
+      className={`rounded-xl border border-surface-3 bg-surface p-3.5 shadow-xs transition-shadow ${
         dragging ? 'rotate-1 shadow-pop ring-2 ring-primary/40' : 'hover:border-primary/40 hover:shadow-card'
       }`}
     >
@@ -102,7 +102,7 @@ function LeadCardContent({ lead, dragging = false }: { lead: CrmLead; dragging?:
         ))}
       </div>
 
-      <div className="mt-3 flex items-center justify-between gap-2 border-t border-border/60 pt-2.5 text-xs">
+      <div className="mt-3 flex items-center justify-between gap-2 border-t border-surface-3/60 pt-2.5 text-xs">
         <span className="font-semibold tabular-nums text-foreground">
           {lead.estimated_value !== null ? formatCurrency(lead.estimated_value) : '—'}
         </span>
@@ -169,10 +169,10 @@ function KanbanColumn({
     <div
       ref={setNodeRef}
       className={`flex w-76 shrink-0 flex-col rounded-2xl border bg-surface-2/60 transition-colors ${
-        isOver ? 'border-primary bg-primary/5' : 'border-border'
+        isOver ? 'border-primary bg-primary/5' : 'border-surface-3'
       }`}
     >
-      <div className="flex items-center justify-between gap-2 border-b border-border px-3.5 py-3">
+      <div className="flex items-center justify-between gap-2 border-b border-surface-3 px-3.5 py-3">
         <div className="flex min-w-0 items-center gap-2">
           <span
             className="size-2.5 shrink-0 rounded-full"
@@ -200,7 +200,7 @@ function KanbanColumn({
 
       <div className="flex min-h-36 flex-1 flex-col gap-2.5 p-2.5">
         {leads.length === 0 ? (
-          <div className="flex flex-1 items-center justify-center rounded-xl border border-dashed border-border/80 px-3 py-6 text-center text-xs text-muted">
+          <div className="flex flex-1 items-center justify-center rounded-xl border border-dashed border-surface-3/80 px-3 py-6 text-center text-xs text-muted">
             Arraste um lead para cá
           </div>
         ) : (
@@ -341,7 +341,7 @@ export default function CrmFunnelPage() {
 
       <PageContent>
         {/* Filtros */}
-        <div className="mb-5 grid gap-3 rounded-2xl border border-border bg-surface p-3.5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mb-5 grid gap-3 rounded-2xl border border-surface-3 bg-surface p-3.5 sm:grid-cols-2 lg:grid-cols-4">
           <div className="relative">
             <Search
               className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted"
@@ -453,7 +453,7 @@ export default function CrmFunnelPage() {
         )}
 
         {unstagedLeads.length > 0 && (
-          <div className="mt-6 rounded-2xl border border-border bg-surface p-4">
+          <div className="mt-6 rounded-2xl border border-surface-3 bg-surface p-4">
             <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-foreground">
               <TagIcon className="size-4 text-muted" aria-hidden="true" />
               Leads sem etapa ({unstagedLeads.length})
