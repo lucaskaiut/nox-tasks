@@ -8,6 +8,7 @@ use App\Modules\Crm\Http\Resources\CrmLeadResource;
 use App\Modules\Crm\Models\CrmLead;
 use App\Modules\Crm\Models\CrmLeadActivity;
 use App\Modules\Crm\Models\CrmPipelineStage;
+use App\Modules\Crm\Services\CrmInboundLeadNotificationService;
 use App\Modules\Shared\Http\Controllers\ApiController;
 use App\Modules\Tenant\Models\Tenant;
 use App\Modules\Tenant\Support\Facades\TenantContext;
@@ -23,6 +24,10 @@ use Illuminate\Support\Facades\DB;
  */
 class CrmInboundLeadController extends ApiController
 {
+    public function __construct(
+        private readonly CrmInboundLeadNotificationService $notificationService,
+    ) {}
+
     public function store(Request $request): JsonResponse
     {
         if (! $this->hasValidSignature($request)) {
@@ -156,6 +161,8 @@ class CrmInboundLeadController extends ApiController
                 'meta' => ['idempotent' => true],
             ], 200);
         }
+
+        $this->notificationService->notifyLeadCreated($lead);
 
         return $this->created(
             (new CrmLeadResource($lead))->resolve(),

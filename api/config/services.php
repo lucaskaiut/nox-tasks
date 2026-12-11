@@ -42,6 +42,8 @@ return [
     'crm_inbound' => [
         'secret' => env('CRM_INBOUND_WEBHOOK_SECRET'),
         'default_tenant_uuid' => env('CRM_INBOUND_DEFAULT_TENANT_UUID'),
+        'notify_project_id' => env('CRM_INBOUND_NOTIFY_PROJECT_ID'),
+        'notify_assignee_id' => env('CRM_INBOUND_NOTIFY_ASSIGNEE_ID'),
     ],
 
     'whatsapp_inbound' => [

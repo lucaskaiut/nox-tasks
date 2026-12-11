@@ -8,6 +8,15 @@ use App\Modules\Crm\Models\CrmLeadActivity;
 use App\Modules\Crm\Models\CrmPipelineStage;
 use App\Modules\Tenant\Models\Tenant;
 use App\Modules\Tenant\Support\Facades\TenantContext;
+use App\Modules\User\Models\User;
+use App\Modules\Workspace\Enums\ColumnKind;
+use App\Modules\Workspace\Enums\TaskPriority;
+use App\Modules\Workspace\Enums\Visibility;
+use App\Modules\Workspace\Models\Board;
+use App\Modules\Workspace\Models\BoardColumn;
+use App\Modules\Workspace\Models\Client;
+use App\Modules\Workspace\Models\Project;
+use App\Modules\Workspace\Models\Task;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -22,6 +31,8 @@ class CrmInboundLeadTest extends TestCase
         parent::setUp();
 
         config()->set('services.crm_inbound.secret', $this->secret);
+        config()->set('services.crm_inbound.notify_project_id', null);
+        config()->set('services.crm_inbound.notify_assignee_id', null);
     }
 
     /**
@@ -196,5 +207,137 @@ class CrmInboundLeadTest extends TestCase
         $resB->assertCreated();
         $this->assertNotSame($resA->json('data.id'), $resB->json('data.id'));
         $this->assertSame(2, CrmLead::withoutTenancy()->count());
+    }
+
+    public function test_new_inbound_lead_creates_notification_card_when_project_and_assignee_are_configured(): void
+    {
+        $tenant = Tenant::factory()->create();
+        TenantContext::set($tenant);
+
+        $board = Board::query()->create(['name' => 'Board Comercial']);
+        $firstOpenColumn = new BoardColumn([
+            'name' => 'A fazer',
+            'color' => '#71717a',
+            'kind' => ColumnKind::OPEN,
+            'position' => 0,
+        ]);
+        $firstOpenColumn->board()->associate($board);
+        $firstOpenColumn->save();
+
+        $secondOpenColumn = new BoardColumn([
+            'name' => 'Em andamento',
+            'color' => '#2563eb',
+            'kind' => ColumnKind::OPEN,
+            'position' => 1,
+        ]);
+        $secondOpenColumn->board()->associate($board);
+        $secondOpenColumn->save();
+
+        $client = Client::factory()->create();
+        $project = Project::factory()->create(['client_id' => $client->id, 'name' => 'Nox — Operação e Comercial']);
+        $assignee = User::factory()->create(['tenant_id' => $tenant->id, 'name' => 'Selene · CEO']);
+        TenantContext::forget();
+
+        config()->set('notifications.frontend_url', 'https://tasks.noxtecnologias.com.br');
+        config()->set('services.crm_inbound.notify_project_id', $project->uuid);
+        config()->set('services.crm_inbound.notify_assignee_id', $assignee->uuid);
+
+        $response = $this->postInbound([
+            'external_ref' => 'NX-CARD-001',
+            'name' => 'Maria Silva',
+            'company_name' => 'Silva Ltda',
+            'email' => 'maria@silva.com.br',
+            'phone' => '+55 11 99999-0000',
+            'source' => 'site',
+            'notes' => 'Quer orçamento para sistema sob medida.',
+        ], null, $tenant);
+
+        $response->assertCreated();
+        $leadUuid = $response->json('data.id');
+
+        $tasks = Task::withoutTenancy()->where('tenant_id', $tenant->id)->get();
+        $this->assertCount(1, $tasks);
+
+        /** @var Task $task */
+        $task = $tasks->first();
+        $this->assertSame('[Lead] Maria Silva (Silva Ltda)', $task->title);
+        $this->assertSame($project->id, $task->project_id);
+        $this->assertSame($firstOpenColumn->id, $task->board_column_id);
+        $this->assertSame($assignee->id, $task->assignee_id);
+        $this->assertSame(TaskPriority::HIGH, $task->priority);
+        $this->assertSame(Visibility::INTERNAL, $task->visibility);
+        $this->assertStringContainsString("https://tasks.noxtecnologias.com.br/crm?lead={$leadUuid}", (string) $task->description);
+        $this->assertStringContainsString('maria@silva.com.br', (string) $task->description);
+        $this->assertStringContainsString('Quer orçamento para sistema sob medida.', (string) $task->description);
+    }
+
+    public function test_idempotent_inbound_request_does_not_create_duplicate_card(): void
+    {
+        $tenant = Tenant::factory()->create();
+        TenantContext::set($tenant);
+
+        $board = Board::query()->create(['name' => 'Board Comercial']);
+        $openColumn = new BoardColumn([
+            'name' => 'A fazer',
+            'color' => '#71717a',
+            'kind' => ColumnKind::OPEN,
+            'position' => 0,
+        ]);
+        $openColumn->board()->associate($board);
+        $openColumn->save();
+
+        $client = Client::factory()->create();
+        $project = Project::factory()->create(['client_id' => $client->id]);
+        $assignee = User::factory()->create(['tenant_id' => $tenant->id]);
+        TenantContext::forget();
+
+        config()->set('services.crm_inbound.notify_project_id', $project->uuid);
+        config()->set('services.crm_inbound.notify_assignee_id', $assignee->uuid);
+
+        $payload = [
+            'external_ref' => 'NX-CARD-IDEMP-01',
+            'name' => 'João Santos',
+            'email' => 'joao@santos.com.br',
+        ];
+
+        $this->postInbound($payload, null, $tenant)->assertCreated();
+        $this->postInbound($payload, null, $tenant)->assertOk();
+
+        $this->assertSame(1, Task::withoutTenancy()->where('tenant_id', $tenant->id)->count());
+    }
+
+    public function test_without_notify_project_id_configured_creates_lead_without_card(): void
+    {
+        $tenant = Tenant::factory()->create();
+
+        config()->set('services.crm_inbound.notify_project_id', null);
+        config()->set('services.crm_inbound.notify_assignee_id', null);
+
+        $response = $this->postInbound([
+            'external_ref' => 'NX-NO-CARD-01',
+            'name' => 'Lead Sem Card',
+            'email' => 'semcard@exemplo.com',
+        ], null, $tenant);
+
+        $response->assertCreated();
+        $this->assertSame(1, CrmLead::withoutTenancy()->where('tenant_id', $tenant->id)->count());
+        $this->assertSame(0, Task::withoutTenancy()->where('tenant_id', $tenant->id)->count());
+    }
+
+    public function test_invalid_notify_project_id_does_not_block_lead_creation(): void
+    {
+        $tenant = Tenant::factory()->create();
+
+        config()->set('services.crm_inbound.notify_project_id', '00000000-0000-0000-0000-000000000000');
+
+        $response = $this->postInbound([
+            'external_ref' => 'NX-RESILIENT-01',
+            'name' => 'Lead Resiliente',
+            'email' => 'resiliente@exemplo.com',
+        ], null, $tenant);
+
+        $response->assertCreated();
+        $this->assertSame(1, CrmLead::withoutTenancy()->where('tenant_id', $tenant->id)->count());
+        $this->assertSame(0, Task::withoutTenancy()->where('tenant_id', $tenant->id)->count());
     }
 }
