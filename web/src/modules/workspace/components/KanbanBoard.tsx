@@ -21,6 +21,7 @@ import { cn } from '@/shared/utils/cn'
 import { toast } from '@/shared/stores/toast.store'
 import { Dot, IconButton, Initials } from '../ui'
 import type { BoardColumn, Task } from '../lib/types'
+import { columnEmptyCopy } from '../lib/boardVisual'
 import { DueMark, PriorityMark, Tags, TaskSignals } from './TaskBits'
 
 type Lanes = Record<string, string[]>
@@ -72,12 +73,17 @@ export function KanbanBoard({
   const [lanes, setLanes] = useState<Lanes>(() => buildLanes(columns, tasks))
   const [activeId, setActiveId] = useState<string | null>(null)
   const origin = useRef<{ lane: string; index: number } | null>(null)
+  const scrollerRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     if (!activeId) setLanes(buildLanes(columns, tasks))
   }, [columns, tasks, activeId])
 
   const byId = useMemo(() => new Map(tasks.map((task) => [task.id, task])), [tasks])
+  const counts = useMemo(
+    () => Object.fromEntries(columns.map((column) => [column.id, (lanes[column.id] ?? []).length])),
+    [columns, lanes],
+  )
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
@@ -137,7 +143,13 @@ export function KanbanBoard({
     }
   }
 
+  const jumpToColumn = (columnId: string) => {
+    const lane = scrollerRef.current?.querySelector<HTMLElement>(`[data-column-id="${columnId}"]`)
+    lane?.scrollIntoView({ behavior: 'smooth', inline: 'start', block: 'nearest' })
+  }
+
   const active = activeId ? byId.get(activeId) : undefined
+  const allowAdd = Boolean(onAdd) && canMove
 
   return (
     <DndContext
@@ -151,10 +163,41 @@ export function KanbanBoard({
         setLanes(buildLanes(columns, tasks))
       }}
     >
-      <div className={cn('ws-scroll-x -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-4 md:mx-0 md:snap-none md:px-0', className)}>
-        {columns.map((column) => (
-          <Lane key={column.id} column={column} ids={lanes[column.id] ?? []} byId={byId} canMove={canMove} onAdd={onAdd} showProject={showProject} />
-        ))}
+      <div className={cn('flex min-h-0 flex-1 flex-col', className)}>
+        <nav
+          aria-label="Colunas do quadro"
+          className="sticky top-0 z-10 -mx-4 mb-2 flex gap-1.5 overflow-x-auto bg-ws-canvas/95 px-4 py-1.5 backdrop-blur-sm md:hidden"
+        >
+          {columns.map((column) => (
+            <button
+              key={column.id}
+              type="button"
+              onClick={() => jumpToColumn(column.id)}
+              className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-ws-sm bg-ws-panel px-2.5 text-[12px] text-ws-ink-2 shadow-ws-xs transition-colors hover:text-ws-ink"
+            >
+              <Dot color={column.color} />
+              <span className="max-w-[9rem] truncate">{column.name}</span>
+              <span className="ws-mono text-[11px] text-ws-ink-3">{counts[column.id] ?? 0}</span>
+            </button>
+          ))}
+        </nav>
+
+        <div
+          ref={scrollerRef}
+          className="ws-scroll-x -mx-4 flex min-h-0 flex-1 snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-4 md:mx-0 md:snap-none md:px-0"
+        >
+          {columns.map((column) => (
+            <Lane
+              key={column.id}
+              column={column}
+              ids={lanes[column.id] ?? []}
+              byId={byId}
+              canMove={canMove}
+              onAdd={allowAdd ? onAdd : undefined}
+              showProject={showProject}
+            />
+          ))}
+        </div>
       </div>
       <DragOverlay dropAnimation={{ duration: 160, easing: 'ease-out' }}>
         {active ? <Card task={active} dragging showProject={showProject} /> : null}
@@ -180,21 +223,28 @@ function Lane({
 }) {
   const { setNodeRef, isOver } = useDroppable({ id: column.id })
   const closed = column.kind === 'done' || column.kind === 'cancelled'
+  const empty = columnEmptyCopy(canMove)
 
   return (
     <section
       aria-label={`Coluna ${column.name}`}
+      data-column-id={column.id}
       className={cn(
-        'flex min-h-0 w-[84vw] shrink-0 snap-start flex-col rounded-ws-lg bg-ws-hover/70 transition-colors sm:w-[300px]',
+        'relative flex min-h-0 w-[84vw] shrink-0 snap-start flex-col overflow-hidden rounded-ws-lg bg-ws-sunken transition-colors duration-100 sm:w-[300px]',
         isOver && 'bg-ws-accent-tint',
+        closed && 'opacity-90',
       )}
     >
-      <header className="flex items-center gap-2 px-3 pt-3 pb-1">
+      <span aria-hidden="true" className="absolute inset-y-0 left-0 w-[3px]" style={{ background: column.color }} />
+      <header className="flex items-center gap-2 py-3 pr-3 pl-3.5">
         <Dot color={column.color} />
-        <h3 className="flex-1 truncate text-[12.5px] font-semibold tracking-wide text-ws-ink uppercase" title={`${column.name} · ${column.kind_label}`}>
+        <h3
+          className={cn('flex-1 truncate text-[12.5px] font-medium text-ws-ink', closed && 'text-ws-ink-2')}
+          title={`${column.name} · ${column.kind_label}`}
+        >
           {column.name}
         </h3>
-        <span className="tabular-nums text-[11px] text-ws-ink-3">{ids.length}</span>
+        <span className="ws-mono text-[11px] text-ws-ink-3">{ids.length}</span>
         {onAdd && !closed && (
           <IconButton label={`Nova tarefa em ${column.name}`} className="size-6" onClick={() => onAdd(column.id)}>
             <Plus className="size-3.5" />
@@ -202,13 +252,18 @@ function Lane({
         )}
       </header>
       <SortableContext id={column.id} items={ids} strategy={verticalListSortingStrategy}>
-        <div ref={setNodeRef} className="ws-scroll-y flex min-h-24 flex-1 flex-col gap-2 overflow-y-auto p-2">
+        <div ref={setNodeRef} className="ws-scroll-y flex min-h-24 flex-1 flex-col gap-2 overflow-y-auto p-2 pl-2.5 touch-pan-y">
           {ids.map((id) => {
             const task = byId.get(id)
 
             return task ? <SortableCard key={id} task={task} disabled={!canMove} showProject={showProject} /> : null
           })}
-          {ids.length === 0 && <p className="px-1 py-6 text-center text-[12px] text-ws-ink-3">Arraste tarefas para cá</p>}
+          {ids.length === 0 && (
+            <div className="px-1 py-6 text-center">
+              <p className="text-[12px] text-ws-ink-3">{empty.title}</p>
+              {empty.hint && <p className="mt-0.5 text-[11.5px] text-ws-ink-3/80">{empty.hint}</p>}
+            </div>
+          )}
         </div>
       </SortableContext>
     </section>
@@ -222,9 +277,9 @@ function SortableCard({ task, disabled, showProject }: { task: Task; disabled: b
     <div
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
-      className={cn(isDragging && 'opacity-30')}
+      className={cn(isDragging && 'opacity-30', disabled ? 'cursor-default' : 'cursor-grab')}
       {...attributes}
-      {...listeners}
+      {...(disabled ? {} : listeners)}
     >
       <Card task={task} showProject={showProject} />
     </div>
@@ -238,11 +293,18 @@ function Card({ task, dragging, showProject }: { task: Task; dragging?: boolean;
   return (
     <article
       role="button"
-      tabIndex={-1}
+      tabIndex={0}
       onClick={() => !dragging && navigate(`/w/tasks/${task.id}`)}
+      onKeyDown={(event) => {
+        if (dragging) return
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault()
+          navigate(`/w/tasks/${task.id}`)
+        }
+      }}
       className={cn(
-        'cursor-pointer rounded-ws bg-ws-panel p-3 text-left shadow-ws-sm transition-shadow hover:shadow-ws',
-        dragging && 'rotate-[1.5deg] cursor-grabbing shadow-ws-pop',
+        'min-h-11 cursor-pointer rounded-ws bg-ws-panel p-3 text-left shadow-ws-sm transition-shadow hover:shadow-ws',
+        dragging && 'rotate-[1deg] cursor-grabbing shadow-ws-pop',
       )}
     >
       {showProject && task.project && (
@@ -252,15 +314,15 @@ function Card({ task, dragging, showProject }: { task: Task; dragging?: boolean;
       )}
       <div className="flex items-start gap-2">
         <PriorityMark priority={task.priority} />
-        <p className={cn('flex-1 text-[13px] leading-snug text-ws-ink', closed && 'text-ws-ink-3 line-through')}>{task.title}</p>
+        <p className={cn('flex-1 text-[13px] leading-snug font-medium text-ws-ink', closed && 'text-ws-ink-3 line-through')}>{task.title}</p>
         {task.visibility === 'internal' && <Lock className="mt-0.5 size-3 shrink-0 text-ws-ink-3" aria-label="Interna" />}
       </div>
       {task.tags && task.tags.length > 0 && (
         <div className="mt-2">
-          <Tags tags={task.tags} />
+          <Tags tags={task.tags} maxVisible={2} />
         </div>
       )}
-      <div className="mt-2.5 flex items-center gap-2">
+      <div className="mt-2.5 flex min-h-5 items-center gap-2">
         {task.assignee ? <Initials name={task.assignee.name} size="xs" /> : <span className="size-5" />}
         <TaskSignals task={task} />
         <span className="ml-auto">
@@ -268,5 +330,31 @@ function Card({ task, dragging, showProject }: { task: Task; dragging?: boolean;
         </span>
       </div>
     </article>
+  )
+}
+
+/** Esqueleto de 4 colunas — loading do quadro (não lista genérica). */
+export function BoardColumnSkeleton({ columns = 4 }: { columns?: number }) {
+  return (
+    <div className="ws-scroll-x -mx-4 flex gap-3 overflow-x-auto px-4 pb-4 md:mx-0 md:px-0" aria-busy="true" aria-label="Carregando quadro">
+      {Array.from({ length: columns }, (_, index) => (
+        <div key={index} className="relative flex w-[84vw] shrink-0 flex-col overflow-hidden rounded-ws-lg bg-ws-sunken sm:w-[300px]">
+          <span aria-hidden="true" className="absolute inset-y-0 left-0 w-[3px] bg-ws-line-strong" />
+          <div className="flex items-center gap-2 py-3 pr-3 pl-3.5">
+            <span className="size-2 animate-pulse rounded-full bg-ws-line" />
+            <span className="h-3 w-24 animate-pulse rounded bg-ws-line" />
+            <span className="ml-auto h-3 w-5 animate-pulse rounded bg-ws-line" />
+          </div>
+          <div className="flex flex-col gap-2 p-2 pl-2.5">
+            {Array.from({ length: 3 }, (_, card) => (
+              <div key={card} className="min-h-11 animate-pulse rounded-ws bg-ws-panel p-3 shadow-ws-sm">
+                <div className="h-3.5 w-[80%] rounded bg-ws-hover" />
+                <div className="mt-3 h-2.5 w-1/2 rounded bg-ws-hover" />
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
   )
 }

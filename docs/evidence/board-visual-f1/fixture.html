@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Board visual F1 evidence</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --ws-canvas:#e7e9ec; --ws-panel:#f7f8f9; --ws-sunken:#eef0f3; --ws-hover:#e4e6ea;
+    --ws-ink:#17191c; --ws-ink-2:#5a6068; --ws-ink-3:#8b919a; --ws-accent:#1a5f4a;
+    --ws-accent-tint:#dceae4;
+    --font-ws:'Source Sans 3',sans-serif; --font-mono:'IBM Plex Mono',monospace;
+    --shadow-sm:0 1px 2px rgb(23 25 28 / 0.05), 0 2px 6px rgb(23 25 28 / 0.05);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--font-ws);background:var(--ws-canvas);color:var(--ws-ink)}
+  .page{padding:20px 24px;min-height:100vh}
+  .toolbar{display:flex;align-items:center;gap:12px;height:36px;flex-wrap:wrap;margin-bottom:14px}
+  h1{margin:0;font-size:18px;font-weight:600;letter-spacing:-0.01em}
+  .mono{font-family:var(--font-mono);font-variant-numeric:tabular-nums;font-size:12px;color:var(--ws-ink-3)}
+  .filters{margin-left:auto;display:flex;gap:8px;align-items:center}
+  .chip, .selectish{height:32px;border:0;border-radius:6px;background:var(--ws-hover);padding:0 10px;font:inherit;font-size:12.5px;color:var(--ws-ink-2)}
+  .seg{display:inline-flex;background:var(--ws-hover);border-radius:6px;padding:2px}
+  .seg span{padding:4px 10px;border-radius:5px;font-size:12.5px}
+  .seg .on{background:var(--ws-panel);color:var(--ws-ink);font-weight:500;box-shadow:var(--shadow-sm)}
+  .link{font-size:12.5px;color:var(--ws-ink-2);text-decoration:none}
+  .chips{display:none;gap:6px;overflow:auto;margin-bottom:10px}
+  .board{display:flex;gap:12px;overflow:auto}
+  .col{position:relative;width:300px;flex:0 0 300px;background:var(--ws-sunken);border-radius:12px;overflow:hidden;min-height:420px}
+  .rail{position:absolute;left:0;top:0;bottom:0;width:3px}
+  .col h3{margin:0;font-size:12.5px;font-weight:500;display:flex;align-items:center;gap:8px;padding:12px 12px 8px 14px}
+  .dot{width:8px;height:8px;border-radius:50%}
+  .count{margin-left:auto;font-family:var(--font-mono);font-size:11px;color:var(--ws-ink-3)}
+  .cards{padding:8px 8px 12px 10px;display:flex;flex-direction:column;gap:8px}
+  .card{background:var(--ws-panel);border-radius:8px;padding:12px;box-shadow:var(--shadow-sm);min-height:44px}
+  .proj{font-size:11px;color:var(--ws-ink-3);margin:0 0 6px;font-weight:500}
+  .title{display:flex;gap:8px;align-items:flex-start;font-size:13px;font-weight:500;margin:0}
+  .prio{color:#a15c07;font-size:12px}
+  .tags{display:flex;gap:4px;margin-top:8px;flex-wrap:wrap}
+  .tag{background:var(--ws-hover);border-radius:5px;padding:1px 6px;font-size:10.5px;color:var(--ws-ink-2)}
+  .foot{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:11px;color:var(--ws-ink-3)}
+  .av{width:20px;height:20px;border-radius:6px;background:var(--ws-hover);display:grid;place-items:center;font-size:9.5px;font-weight:500}
+  .empty{text-align:center;padding:24px 8px;color:var(--ws-ink-3);font-size:12px}
+  .empty small{display:block;margin-top:2px;font-size:11.5px;opacity:.8}
+  .drop{background:var(--ws-accent-tint)}
+  @media (max-width:767px){
+    .page{padding:12px}
+    .chips{display:flex}
+    .col{width:84vw;flex-basis:84vw}
+    .filters{width:100%;margin-left:0}
+    .toolbar{height:auto}
+  }
+</style>
+</head>
+<body>
+  <div class="page" id="frame">
+    <div class="toolbar">
+      <h1>Nuvemax Tracker</h1>
+      <span class="mono">42 tarefa(s)</span>
+      <div class="filters">
+        <span class="selectish">Todos os projetos</span>
+        <div class="seg"><span class="on">Todas</span><span>Minhas</span></div>
+        <a class="link" href="#">Configurar</a>
+      </div>
+    </div>
+    <div class="chips">
+      <button class="chip"><span class="dot" style="background:#71717a;display:inline-block"></span> A fazer <span class="mono">12</span></button>
+      <button class="chip"><span class="dot" style="background:#2563eb;display:inline-block"></span> Em andamento <span class="mono">5</span></button>
+      <button class="chip"><span class="dot" style="background:#d97706;display:inline-block"></span> Aguardando… <span class="mono">2</span></button>
+    </div>
+    <div class="board">
+      <section class="col">
+        <span class="rail" style="background:#71717a"></span>
+        <h3><span class="dot" style="background:#71717a"></span>A fazer<span class="count">12</span></h3>
+        <div class="cards">
+          <article class="card">
+            <p class="proj">Plataforma NOX OS</p>
+            <p class="title"><span class="prio">▲</span>Fatia 1 visual: Quadro Kanban</p>
+            <div class="tags"><span class="tag">#ui</span><span class="tag">#board</span><span class="tag">+#2</span></div>
+            <div class="foot"><span class="av">AT</span><span>💬2</span><span style="margin-left:auto">amanhã</span></div>
+          </article>
+          <article class="card">
+            <p class="title"><span class="prio" style="color:var(--ws-ink-3)">=</span>Atualizar AGENTS.md do workspace</p>
+            <div class="foot"><span class="av">HÉ</span><span style="margin-left:auto">sex</span></div>
+          </article>
+        </div>
+      </section>
+      <section class="col drop">
+        <span class="rail" style="background:#2563eb"></span>
+        <h3><span class="dot" style="background:#2563eb"></span>Em andamento<span class="count">5</span></h3>
+        <div class="cards">
+          <article class="card" style="transform:rotate(1deg);box-shadow:0 2px 6px rgb(23 25 28 / 0.06),0 18px 40px -8px rgb(23 25 28 / 0.22)">
+            <p class="title"><span class="prio" style="color:#b42318">⚠</span>Corrigir empty de filtro<span style="margin-left:auto;opacity:.6">🔒</span></p>
+            <div class="tags"><span class="tag">#bug</span></div>
+            <div class="foot"><span class="av">AT</span><span>2/3</span><span style="margin-left:auto">ontem</span></div>
+          </article>
+        </div>
+      </section>
+      <section class="col">
+        <span class="rail" style="background:#d97706"></span>
+        <h3><span class="dot" style="background:#d97706"></span>Aguardando retorno<span class="count">0</span></h3>
+        <div class="cards"><div class="empty">Nenhuma tarefa<small>Solte aqui para mover</small></div></div>
+      </section>
+    </div>
+  </div>
+</body>
+</html>
