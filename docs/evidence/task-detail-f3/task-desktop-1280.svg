@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="800" viewBox="0 0 1280 800" role="img" aria-label="Task detail desktop Fatia 3">
+  <rect width="1280" height="800" fill="#e7e9ec"/>
+  <!-- topbar out of scope -->
+  <rect x="0" y="0" width="1280" height="52" fill="#f7f8f9"/>
+  <text x="24" y="32" font-family="Source Sans 3, sans-serif" font-size="13" font-weight="600" fill="#17191c">nox tasks</text>
+  <!-- breadcrumb -->
+  <text x="48" y="88" font-family="Source Sans 3, sans-serif" font-size="12.5" fill="#6d788e">Projetos / Nox — Plataforma de Gestão</text>
+  <!-- marks -->
+  <circle cx="56" cy="118" r="4" fill="#2563eb"/>
+  <text x="66" y="122" font-family="Source Sans 3, sans-serif" font-size="12.5" fill="#4a5568">Em andamento</text>
+  <text x="176" y="122" font-family="Source Sans 3, sans-serif" font-size="12" font-weight="500" fill="#c9862a">▲ Alta</text>
+  <rect x="236" y="108" width="68" height="20" rx="5" fill="#eef0f3"/>
+  <text x="248" y="122" font-family="Source Sans 3, sans-serif" font-size="11.5" font-weight="500" fill="#4a5568">Interna</text>
+  <!-- title + actions -->
+  <text x="48" y="164" font-family="Source Sans 3, sans-serif" font-size="24" font-weight="600" fill="#17191c">Fatia 3 visual: detalhe de tarefa</text>
+  <rect x="1080" y="140" width="72" height="40" rx="6" fill="#f7f8f9"/>
+  <text x="1098" y="165" font-family="Source Sans 3, sans-serif" font-size="13.5" font-weight="500" fill="#17191c">Editar</text>
+  <rect x="1160" y="140" width="72" height="40" rx="6" fill="#fceceb"/>
+  <text x="1176" y="165" font-family="Source Sans 3, sans-serif" font-size="13.5" font-weight="500" fill="#c44b3f">Excluir</text>
+  <text x="48" y="188" font-family="Source Sans 3, sans-serif" font-size="12.5" fill="#6d788e">Aberta por Hélio · </text>
+  <text x="168" y="188" font-family="IBM Plex Mono, monospace" font-size="12" fill="#6d788e">13 de dez. 04:04</text>
+  <!-- left description -->
+  <rect x="48" y="220" width="820" height="140" rx="8" fill="#f7f8f9"/>
+  <text x="64" y="248" font-family="Source Sans 3, sans-serif" font-size="13.5" font-weight="600" fill="#17191c">Descrição</text>
+  <text x="64" y="278" font-family="Source Sans 3, sans-serif" font-size="14" fill="#17191c">Layout 2 colunas, painéis quietos, sem eyebrow ALL-CAPS.</text>
+  <rect x="64" y="300" width="48" height="18" rx="5" fill="#eef0f3"/>
+  <text x="72" y="313" font-family="Source Sans 3, sans-serif" font-size="10.5" fill="#4a5568">#visual</text>
+  <rect x="118" y="300" width="40" height="18" rx="5" fill="#eef0f3"/>
+  <text x="126" y="313" font-family="Source Sans 3, sans-serif" font-size="10.5" fill="#4a5568">#ws</text>
+  <rect x="164" y="300" width="52" height="18" rx="5" fill="#eef0f3"/>
+  <text x="172" y="313" font-family="Source Sans 3, sans-serif" font-size="10.5" fill="#4a5568">#fatia3</text>
+  <!-- subtarefas -->
+  <rect x="48" y="376" width="820" height="120" rx="8" fill="#f7f8f9"/>
+  <text x="64" y="404" font-family="Source Sans 3, sans-serif" font-size="13.5" font-weight="600" fill="#17191c">Subtarefas · 2/5</text>
+  <text x="820" y="404" font-family="IBM Plex Mono, monospace" font-size="12" fill="#4a5568" text-anchor="end">40%</text>
+  <rect x="64" y="420" width="780" height="6" rx="3" fill="#eef0f3"/>
+  <rect x="64" y="420" width="312" height="6" rx="3" fill="#1a5f4a"/>
+  <text x="64" y="456" font-family="Source Sans 3, sans-serif" font-size="13" fill="#17191c">☑ Critério desktop</text>
+  <text x="64" y="480" font-family="Source Sans 3, sans-serif" font-size="13" fill="#17191c">☐ Critério mobile</text>
+  <!-- comments -->
+  <rect x="48" y="512" width="820" height="240" rx="8" fill="#f7f8f9"/>
+  <text x="64" y="540" font-family="Source Sans 3, sans-serif" font-size="13.5" font-weight="600" fill="#17191c">Comentários</text>
+  <circle cx="76" cy="578" r="12" fill="#eef0f3"/>
+  <text x="98" y="574" font-family="Source Sans 3, sans-serif" font-size="12.5" font-weight="500" fill="#17191c">Áglaia</text>
+  <rect x="150" y="560" width="62" height="18" rx="5" fill="#eef0f3"/>
+  <text x="158" y="573" font-family="Source Sans 3, sans-serif" font-size="11" font-weight="500" fill="#4a5568">interno</text>
+  <text x="224" y="573" font-family="IBM Plex Mono, monospace" font-size="11" fill="#6d788e">há 2 h</text>
+  <rect x="98" y="586" width="420" height="36" rx="6" fill="#eef0f3"/>
+  <text x="110" y="608" font-family="Source Sans 3, sans-serif" font-size="13.5" fill="#17191c">Spec aceita — pronta para o Atlas.</text>
+  <rect x="64" y="640" width="788" height="88" rx="8" fill="#eef0f3"/>
+  <text x="80" y="668" font-family="Source Sans 3, sans-serif" font-size="13" fill="#6d788e">Escreva um comentário…</text>
+  <rect x="760" y="696" width="76" height="22" rx="5" fill="#1a5f4a"/>
+  <text x="774" y="711" font-family="Source Sans 3, sans-serif" font-size="12" font-weight="500" fill="#f4f7f5">Comentar</text>
+  <!-- aside properties -->
+  <rect x="892" y="220" width="340" height="280" rx="8" fill="#f7f8f9"/>
+  <text x="908" y="248" font-family="Source Sans 3, sans-serif" font-size="13.5" font-weight="600" fill="#17191c">Propriedades</text>
+  <text x="908" y="280" font-family="Source Sans 3, sans-serif" font-size="13" fill="#6d788e">Status</text>
+  <rect x="1020" y="262" width="180" height="28" rx="6" fill="#ffffff"/>
+  <text x="1032" y="281" font-family="Source Sans 3, sans-serif" font-size="13" fill="#17191c">Em andamento</text>
+  <text x="908" y="320" font-family="Source Sans 3, sans-serif" font-size="13" fill="#6d788e">Prioridade</text>
+  <rect x="1020" y="302" width="180" height="28" rx="6" fill="#ffffff"/>
+  <text x="1032" y="321" font-family="Source Sans 3, sans-serif" font-size="13" fill="#17191c">Alta</text>
+  <text x="908" y="360" font-family="Source Sans 3, sans-serif" font-size="13" fill="#6d788e">Prazo</text>
+  <text x="1020" y="360" font-family="IBM Plex Mono, monospace" font-size="13" fill="#17191c">20 de dez. 2026</text>
+  <text x="908" y="400" font-family="Source Sans 3, sans-serif" font-size="13" fill="#6d788e">Cliente</text>
+  <text x="1020" y="400" font-family="Source Sans 3, sans-serif" font-size="13" fill="#17191c">Nox Tecnologias</text>
+  <!-- anexos -->
+  <rect x="892" y="516" width="340" height="100" rx="8" fill="#f7f8f9"/>
+  <text x="908" y="544" font-family="Source Sans 3, sans-serif" font-size="13.5" font-weight="600" fill="#17191c">Anexos</text>
+  <text x="908" y="576" font-family="Source Sans 3, sans-serif" font-size="13" fill="#6d788e">Nenhum arquivo anexado.</text>
+  <!-- historico -->
+  <rect x="892" y="632" width="340" height="120" rx="8" fill="#f7f8f9"/>
+  <text x="908" y="660" font-family="Source Sans 3, sans-serif" font-size="13.5" font-weight="600" fill="#17191c">Histórico</text>
+  <text x="908" y="692" font-family="Source Sans 3, sans-serif" font-size="13" fill="#4a5568">Hélio moveu o status</text>
+  <text x="908" y="716" font-family="IBM Plex Mono, monospace" font-size="11" fill="#6d788e">há 1 h</text>
+</svg>
