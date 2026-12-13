@@ -155,7 +155,6 @@ export function TaskFormSheet({
     <Sheet
       open={open}
       onClose={onClose}
-      eyebrow={task ? 'Editar tarefa' : 'Nova tarefa'}
       title={task ? task.title : isClient ? 'Abrir uma solicitação' : 'Criar tarefa'}
       footer={
         <>

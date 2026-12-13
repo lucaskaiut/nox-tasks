@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844" role="img" aria-label="Task detail mobile Fatia 3">
+  <rect width="390" height="844" fill="#e7e9ec"/>
+  <rect x="0" y="0" width="390" height="52" fill="#f7f8f9"/>
+  <text x="16" y="32" font-family="Source Sans 3, sans-serif" font-size="13" font-weight="600" fill="#17191c">nox tasks</text>
+  <text x="16" y="80" font-family="Source Sans 3, sans-serif" font-size="12.5" fill="#6d788e">Projetos / Nox — Plataforma…</text>
+  <circle cx="24" cy="108" r="4" fill="#2563eb"/>
+  <text x="34" y="112" font-family="Source Sans 3, sans-serif" font-size="12.5" fill="#4a5568">Em andamento</text>
+  <text x="140" y="112" font-family="Source Sans 3, sans-serif" font-size="12" font-weight="500" fill="#c9862a">▲ Alta</text>
+  <rect x="196" y="98" width="68" height="20" rx="5" fill="#eef0f3"/>
+  <text x="208" y="112" font-family="Source Sans 3, sans-serif" font-size="11.5" font-weight="500" fill="#4a5568">Interna</text>
+  <text x="16" y="152" font-family="Source Sans 3, sans-serif" font-size="22" font-weight="600" fill="#17191c">Fatia 3 visual:</text>
+  <text x="16" y="180" font-family="Source Sans 3, sans-serif" font-size="22" font-weight="600" fill="#17191c">detalhe de tarefa</text>
+  <text x="16" y="206" font-family="Source Sans 3, sans-serif" font-size="12.5" fill="#6d788e">Aberta por Hélio · </text>
+  <text x="128" y="206" font-family="IBM Plex Mono, monospace" font-size="12" fill="#6d788e">13/12 04:04</text>
+  <rect x="16" y="224" width="168" height="40" rx="6" fill="#f7f8f9"/>
+  <text x="68" y="249" font-family="Source Sans 3, sans-serif" font-size="13.5" font-weight="500" fill="#17191c">Editar</text>
+  <rect x="196" y="224" width="178" height="40" rx="6" fill="#fceceb"/>
+  <text x="252" y="249" font-family="Source Sans 3, sans-serif" font-size="13.5" font-weight="500" fill="#c44b3f">Excluir</text>
+  <!-- properties first on mobile -->
+  <rect x="16" y="284" width="358" height="180" rx="8" fill="#f7f8f9"/>
+  <text x="32" y="312" font-family="Source Sans 3, sans-serif" font-size="13.5" font-weight="600" fill="#17191c">Propriedades</text>
+  <text x="32" y="344" font-family="Source Sans 3, sans-serif" font-size="13" fill="#6d788e">Status</text>
+  <text x="150" y="344" font-family="Source Sans 3, sans-serif" font-size="13" fill="#17191c">Em andamento</text>
+  <text x="32" y="376" font-family="Source Sans 3, sans-serif" font-size="13" fill="#6d788e">Prioridade</text>
+  <text x="150" y="376" font-family="Source Sans 3, sans-serif" font-size="13" fill="#17191c">Alta</text>
+  <text x="32" y="408" font-family="Source Sans 3, sans-serif" font-size="13" fill="#6d788e">Prazo</text>
+  <text x="150" y="408" font-family="IBM Plex Mono, monospace" font-size="13" fill="#17191c">20 de dez. 2026</text>
+  <text x="32" y="440" font-family="Source Sans 3, sans-serif" font-size="13" fill="#6d788e">Cliente</text>
+  <text x="150" y="440" font-family="Source Sans 3, sans-serif" font-size="13" fill="#17191c">Nox Tecnologias</text>
+  <!-- description -->
+  <rect x="16" y="480" width="358" height="120" rx="8" fill="#f7f8f9"/>
+  <text x="32" y="508" font-family="Source Sans 3, sans-serif" font-size="13.5" font-weight="600" fill="#17191c">Descrição</text>
+  <text x="32" y="536" font-family="Source Sans 3, sans-serif" font-size="14" fill="#17191c">Propriedades acessíveis antes</text>
+  <text x="32" y="556" font-family="Source Sans 3, sans-serif" font-size="14" fill="#17191c">dos comentários no mobile.</text>
+  <!-- comments later -->
+  <rect x="16" y="616" width="358" height="200" rx="8" fill="#f7f8f9"/>
+  <text x="32" y="644" font-family="Source Sans 3, sans-serif" font-size="13.5" font-weight="600" fill="#17191c">Comentários</text>
+  <text x="32" y="676" font-family="Source Sans 3, sans-serif" font-size="13" fill="#6d788e">Nenhum comentário ainda.</text>
+  <rect x="32" y="700" width="326" height="96" rx="8" fill="#eef0f3"/>
+  <text x="48" y="728" font-family="Source Sans 3, sans-serif" font-size="13" fill="#6d788e">Escreva um comentário…</text>
+  <rect x="278" y="752" width="68" height="28" rx="5" fill="#1a5f4a"/>
+  <text x="288" y="771" font-family="Source Sans 3, sans-serif" font-size="12" font-weight="500" fill="#f4f7f5">Comentar</text>
+</svg>

@@ -26,6 +26,8 @@ Exemplos inválidos:
 - Auth: `--ws-auth-stage: #13211c` no stage de `AuthLayout` — superfície plana **sem** blur/orb; o theme toggle **não** recolore o stage.
 - Quadro (`BoardPage` + `KanbanBoard`): colunas em sentence case + rail 3px; card ≤2 tags; loading = `BoardColumnSkeleton`; empty de filtro ≠ empty de coluna.
 - Login (`LoginPage`): sem eyebrow ALL-CAPS; CTA `h-10` full-width; seta só fora de loading; erro geral `role="alert"` vs erro de Field.
-- Testes: `npm run test:board-visual` e `npm run test:login-visual` em `web/`.
+- Detalhe (`TaskPage`): painéis `shadow-ws-sm` sem eyebrow; header com `StatusTag` + chip somente leitura; título riscado se `done`/`completed_at`; tags todas visíveis; loading = esqueleto 2 colunas; mobile: Propriedades antes dos comentários (`order-*` + grid `lg`).
+- Testes: `npm run test:board-visual`, `npm run test:login-visual` e `npm run test:task-detail-visual` em `web/`.
 - Escopo visual do quadro **não** redesenha AppLayout/DS admin, login, task detail, CRM ou Finance.
 - Escopo visual do login **não** redesenha Register/checkout, Quadro, Task detail, CRM ou Finance.
+- Escopo visual do detalhe **não** redesenha Quadro, Login/Auth, lista `TasksPage`, CRM, Finance ou AppLayout/sidebar.
