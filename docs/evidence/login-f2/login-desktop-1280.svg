@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="800" viewBox="0 0 1280 800" role="img" aria-label="Login desktop Fatia 2">
+  <rect width="1280" height="800" fill="#e7e9ec"/>
+  <!-- stage -->
+  <rect x="0" y="0" width="588" height="800" fill="#13211c"/>
+  <rect x="40" y="40" width="32" height="32" rx="8" fill="#f4f7f5"/>
+  <text x="48" y="61" font-family="Source Sans 3, sans-serif" font-size="13" font-weight="500" fill="#13211c">n/</text>
+  <text x="82" y="61" font-family="Source Sans 3, sans-serif" font-size="13" font-weight="600" fill="#f4f7f5">nox tasks</text>
+  <text x="40" y="280" font-family="Source Sans 3, sans-serif" font-size="26" font-weight="600" fill="#f4f7f5">Projetos, tarefas e clientes</text>
+  <text x="40" y="312" font-family="Source Sans 3, sans-serif" font-size="26" font-weight="600" fill="#f4f7f5">no mesmo fluxo.</text>
+  <text x="40" y="348" font-family="Source Sans 3, sans-serif" font-size="14" fill="#f4f7f5" opacity="0.6">Acompanhe o andamento de cada entrega, organize</text>
+  <text x="40" y="368" font-family="Source Sans 3, sans-serif" font-size="14" fill="#f4f7f5" opacity="0.6">quadros e mantenha seus clientes por dentro.</text>
+  <!-- board preview columns -->
+  <g transform="translate(40,420)">
+    <rect width="160" height="150" rx="12" fill="#ffffff" fill-opacity="0.06"/>
+    <rect x="10" y="14" width="3" height="12" rx="1.5" fill="#e7a94b"/>
+    <text x="20" y="24" font-family="Source Sans 3, sans-serif" font-size="11" font-weight="500" fill="#ffffff" fill-opacity="0.55">A fazer</text>
+    <rect x="10" y="40" width="140" height="40" rx="8" fill="#ffffff" fill-opacity="0.08"/>
+    <rect x="22" y="52" width="90" height="6" rx="3" fill="#ffffff" fill-opacity="0.3"/>
+    <rect x="22" y="64" width="50" height="6" rx="3" fill="#ffffff" fill-opacity="0.15"/>
+    <rect x="10" y="90" width="140" height="40" rx="8" fill="#ffffff" fill-opacity="0.08"/>
+    <rect x="22" y="102" width="70" height="6" rx="3" fill="#ffffff" fill-opacity="0.3"/>
+    <rect x="22" y="114" width="50" height="6" rx="3" fill="#ffffff" fill-opacity="0.15"/>
+
+    <rect x="172" width="160" height="150" rx="12" fill="#ffffff" fill-opacity="0.06"/>
+    <rect x="182" y="14" width="3" height="12" rx="1.5" fill="#86a9e0"/>
+    <text x="192" y="24" font-family="Source Sans 3, sans-serif" font-size="11" font-weight="500" fill="#ffffff" fill-opacity="0.55">Em andamento</text>
+    <rect x="182" y="40" width="140" height="40" rx="8" fill="#ffffff" fill-opacity="0.08"/>
+    <rect x="194" y="52" width="80" height="6" rx="3" fill="#ffffff" fill-opacity="0.3"/>
+    <rect x="194" y="64" width="50" height="6" rx="3" fill="#ffffff" fill-opacity="0.15"/>
+    <rect x="182" y="90" width="140" height="40" rx="8" fill="#ffffff" fill-opacity="0.08"/>
+    <rect x="194" y="102" width="100" height="6" rx="3" fill="#ffffff" fill-opacity="0.3"/>
+    <rect x="194" y="114" width="50" height="6" rx="3" fill="#ffffff" fill-opacity="0.15"/>
+
+    <rect x="344" width="160" height="150" rx="12" fill="#ffffff" fill-opacity="0.06"/>
+    <rect x="354" y="14" width="3" height="12" rx="1.5" fill="#6cc3a0"/>
+    <text x="364" y="24" font-family="Source Sans 3, sans-serif" font-size="11" font-weight="500" fill="#ffffff" fill-opacity="0.55">Concluído</text>
+    <rect x="354" y="40" width="140" height="40" rx="8" fill="#ffffff" fill-opacity="0.08"/>
+    <rect x="366" y="52" width="60" height="6" rx="3" fill="#ffffff" fill-opacity="0.3"/>
+    <rect x="366" y="64" width="50" height="6" rx="3" fill="#ffffff" fill-opacity="0.15"/>
+    <rect x="354" y="90" width="140" height="40" rx="8" fill="#ffffff" fill-opacity="0.08"/>
+    <rect x="366" y="102" width="85" height="6" rx="3" fill="#ffffff" fill-opacity="0.3"/>
+    <rect x="366" y="114" width="50" height="6" rx="3" fill="#ffffff" fill-opacity="0.15"/>
+  </g>
+  <text x="40" y="760" font-family="Source Sans 3, sans-serif" font-size="12" fill="#f4f7f5" opacity="0.4">© 2026 Nox</text>
+  <!-- form column -->
+  <text x="1200" y="56" font-family="Source Sans 3, sans-serif" font-size="12" fill="#5a6068" text-anchor="end">tema</text>
+  <circle cx="1228" cy="52" r="12" fill="none" stroke="#8b919a" stroke-width="1.5"/>
+  <text x="760" y="280" font-family="Source Sans 3, sans-serif" font-size="22" font-weight="600" fill="#17191c">Entre na sua conta</text>
+  <text x="760" y="306" font-family="Source Sans 3, sans-serif" font-size="13.5" fill="#5a6068">Use o e-mail e a senha cadastrados pela sua equipe.</text>
+  <text x="760" y="350" font-family="Source Sans 3, sans-serif" font-size="13" font-weight="500" fill="#17191c">E-mail</text>
+  <rect x="760" y="360" width="360" height="40" rx="6" fill="#f7f8f9" stroke="#d8dce1"/>
+  <text x="772" y="385" font-family="Source Sans 3, sans-serif" font-size="13.5" fill="#8b919a">voce@empresa.com</text>
+  <text x="760" y="430" font-family="Source Sans 3, sans-serif" font-size="13" font-weight="500" fill="#17191c">Senha</text>
+  <rect x="760" y="440" width="360" height="40" rx="6" fill="#f7f8f9" stroke="#d8dce1"/>
+  <text x="772" y="465" font-family="Source Sans 3, sans-serif" font-size="13.5" fill="#8b919a">••••••••</text>
+  <circle cx="1092" cy="460" r="8" fill="none" stroke="#8b919a"/>
+  <rect x="760" y="508" width="360" height="40" rx="6" fill="#1a5f4a"/>
+  <text x="920" y="533" font-family="Source Sans 3, sans-serif" font-size="14" font-weight="500" fill="#f4f7f5" text-anchor="middle">Entrar  →</text>
+  <text x="760" y="580" font-family="Source Sans 3, sans-serif" font-size="12.5" fill="#8b919a">Não tem acesso? Peça um convite ao administrador</text>
+  <text x="760" y="598" font-family="Source Sans 3, sans-serif" font-size="12.5" fill="#8b919a">da sua organização.</text>
+</svg>

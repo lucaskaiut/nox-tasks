@@ -23,6 +23,9 @@ Exemplos inválidos:
 ## Workspace visual (Nox Workspace Guide v1)
 
 - Tokens `.ws` em `web/src/index.css`: canvas pedra fria `#e7e9ec` (nunca creme `#eeece7`), UI **Source Sans 3**, contagens **IBM Plex Mono** (`.ws-mono`).
+- Auth: `--ws-auth-stage: #13211c` no stage de `AuthLayout` — superfície plana **sem** blur/orb; o theme toggle **não** recolore o stage.
 - Quadro (`BoardPage` + `KanbanBoard`): colunas em sentence case + rail 3px; card ≤2 tags; loading = `BoardColumnSkeleton`; empty de filtro ≠ empty de coluna.
-- Testes da fatia: `npm run test:board-visual` em `web/`.
+- Login (`LoginPage`): sem eyebrow ALL-CAPS; CTA `h-10` full-width; seta só fora de loading; erro geral `role="alert"` vs erro de Field.
+- Testes: `npm run test:board-visual` e `npm run test:login-visual` em `web/`.
 - Escopo visual do quadro **não** redesenha AppLayout/DS admin, login, task detail, CRM ou Finance.
+- Escopo visual do login **não** redesenha Register/checkout, Quadro, Task detail, CRM ou Finance.

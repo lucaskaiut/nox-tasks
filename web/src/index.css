@@ -250,6 +250,8 @@ body {
   --ws-shadow: 0 1px 3px rgb(23 25 28 / 0.05), 0 6px 18px -4px rgb(23 25 28 / 0.08);
   --ws-shadow-pop: 0 2px 6px rgb(23 25 28 / 0.06), 0 18px 40px -8px rgb(23 25 28 / 0.22);
   --ws-shadow-up: 0 -2px 12px rgb(23 25 28 / 0.07);
+  /* Auth stage: floresta profunda; independente do tema claro/escuro do formulário */
+  --ws-auth-stage: #13211c;
 
   font-family: var(--font-ws);
   color: var(--ws-ink);

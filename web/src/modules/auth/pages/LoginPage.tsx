@@ -11,6 +11,7 @@ import { useLogin } from '../hooks/useAuth'
 export default function LoginPage() {
   const login = useLogin()
   const [showPassword, setShowPassword] = useState(false)
+  const busy = login.isPending
 
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -33,8 +34,7 @@ export default function LoginPage() {
   return (
     <div className="ws-rise w-full max-w-[360px]">
       <div className="mb-8">
-        <p className="ws-eyebrow">Acesso</p>
-        <h1 className="mt-2 text-[22px] font-semibold tracking-tight text-ws-ink">Entre na sua conta</h1>
+        <h1 className="text-[22px] font-semibold tracking-tight text-ws-ink">Entre na sua conta</h1>
         <p className="mt-1.5 text-[13.5px] text-ws-ink-2">Use o e-mail e a senha cadastrados pela sua equipe.</p>
       </div>
 
@@ -45,7 +45,12 @@ export default function LoginPage() {
         </div>
       )}
 
-      <form noValidate onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-4">
+      <form
+        noValidate
+        onSubmit={form.handleSubmit(onSubmit)}
+        className="flex flex-col gap-4"
+        aria-busy={busy || undefined}
+      >
         <Field label="E-mail" htmlFor="login-email" error={errors.email?.message}>
           <TextInput
             id="login-email"
@@ -53,6 +58,7 @@ export default function LoginPage() {
             placeholder="voce@empresa.com"
             autoComplete="email"
             autoFocus
+            disabled={busy}
             className="h-10"
             aria-invalid={!!errors.email}
             {...form.register('email')}
@@ -66,6 +72,7 @@ export default function LoginPage() {
               type={showPassword ? 'text' : 'password'}
               placeholder="••••••••"
               autoComplete="current-password"
+              disabled={busy}
               className="h-10 pr-10"
               aria-invalid={!!errors.password}
               {...form.register('password')}
@@ -73,17 +80,18 @@ export default function LoginPage() {
             <button
               type="button"
               onClick={() => setShowPassword((value) => !value)}
+              disabled={busy}
               aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
-              className="absolute inset-y-0 right-0 flex w-10 items-center justify-center text-ws-ink-3 hover:text-ws-ink"
+              className="absolute inset-y-0 right-0 flex min-h-10 w-10 items-center justify-center text-ws-ink-3 hover:text-ws-ink disabled:opacity-50"
             >
               {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
             </button>
           </div>
         </Field>
 
-        <Button type="submit" variant="primary" className="mt-2 h-10 w-full" loading={login.isPending}>
+        <Button type="submit" variant="primary" className="mt-2 h-10 w-full" loading={busy}>
           Entrar
-          {!login.isPending && <ArrowRight className="size-4" aria-hidden="true" />}
+          {!busy && <ArrowRight className="size-4" aria-hidden="true" />}
         </Button>
       </form>
 
