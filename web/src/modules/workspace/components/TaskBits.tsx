@@ -3,6 +3,7 @@ import { cn } from '@/shared/utils/cn'
 import { Dot, Initials, Pill } from '../ui'
 import { daysUntil, dueLabel, shortDate } from '../lib/format'
 import type { BoardColumn, Member, Priority, Task, Visibility } from '../lib/types'
+import { visibleTags } from '../lib/boardVisual'
 
 const PRIORITY: Record<Priority, { label: string; icon: typeof ChevronsUp; className: string }> = {
   urgent: { label: 'Urgente', icon: TriangleAlert, className: 'text-ws-danger' },
@@ -103,16 +104,22 @@ export function TaskSignals({ task }: { task: Task }) {
   )
 }
 
-export function Tags({ tags }: { tags?: Array<{ name: string }> }) {
-  if (!tags?.length) return null
+export function Tags({ tags, maxVisible = 2 }: { tags?: Array<{ name: string }>; maxVisible?: number }) {
+  const { visible, extra } = visibleTags(tags, maxVisible)
+  if (!visible.length) return null
 
   return (
     <span className="flex flex-wrap gap-1">
-      {tags.map((tag) => (
+      {visible.map((tag) => (
         <span key={tag.name} className="rounded-[5px] bg-ws-hover px-1.5 tabular-nums text-[10.5px] text-ws-ink-2">
           #{tag.name}
         </span>
       ))}
+      {extra > 0 && (
+        <span className="rounded-[5px] bg-ws-hover px-1.5 ws-mono text-[10.5px] text-ws-ink-3" title={`${extra} tag(s) adicional(is)`}>
+          +#{extra}
+        </span>
+      )}
     </span>
   )
 }
