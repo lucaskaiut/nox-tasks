@@ -31,27 +31,25 @@ function BrandMark({ className }: { className?: string }) {
   )
 }
 
-/** Miniatura decorativa de um quadro Kanban, usada no painel de apresentação. */
+/** Miniatura decorativa de um quadro Kanban, alinhada à Fatia 1 (sentence case + rail). */
 function BoardPreview() {
   const columns = [
-    { title: 'A fazer', cards: [72, 54, 64] },
+    { title: 'A fazer', cards: [72, 54] },
     { title: 'Em andamento', cards: [60, 80] },
-    { title: 'Concluído', cards: [48, 66, 40] },
+    { title: 'Concluído', cards: [48, 66] },
   ]
+  const rails = ['#e7a94b', '#86a9e0', '#6cc3a0']
 
   return (
     <div aria-hidden="true" className="grid grid-cols-3 gap-3">
       {columns.map((column, columnIndex) => (
-        <div key={column.title} className="flex flex-col gap-2 rounded-ws-lg bg-white/[0.04] p-2.5">
+        <div key={column.title} className="flex flex-col gap-2 rounded-ws-lg bg-white/[0.06] p-2.5">
           <div className="flex items-center gap-1.5 px-0.5">
-            <span
-              className="size-1.5 rounded-full"
-              style={{ background: ['#e7a94b', '#86a9e0', '#6cc3a0'][columnIndex] }}
-            />
-            <span className="text-[10.5px] tracking-wide text-white/50 uppercase">{column.title}</span>
+            <span className="h-3 w-[3px] shrink-0 rounded-full" style={{ background: rails[columnIndex] }} />
+            <span className="text-[10.5px] font-medium text-white/55">{column.title}</span>
           </div>
           {column.cards.map((width, cardIndex) => (
-            <div key={cardIndex} className="flex flex-col gap-1.5 rounded-ws bg-white/[0.07] p-2.5">
+            <div key={cardIndex} className="flex flex-col gap-1.5 rounded-ws bg-white/[0.08] p-2.5">
               <span className="h-1.5 rounded-full bg-white/30" style={{ width: `${width}%` }} />
               <span className="h-1.5 w-2/5 rounded-full bg-white/15" />
             </div>
@@ -65,13 +63,15 @@ function BoardPreview() {
 export function AuthLayout() {
   return (
     <div className="ws flex min-h-dvh">
-      <aside className="relative hidden w-[46%] max-w-[640px] flex-col justify-between overflow-hidden bg-[#13211c] p-10 text-white lg:flex">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-32 -right-32 size-[420px] rounded-full bg-[#6cc3a0]/15 blur-3xl"
-        />
+      <aside
+        className="relative hidden w-[46%] max-w-[640px] flex-col justify-between overflow-hidden p-10 lg:flex"
+        style={{ background: 'var(--ws-auth-stage)', color: 'var(--ws-accent-ink)' }}
+      >
         <div className="relative flex items-center gap-2.5">
-          <span className="flex size-8 items-center justify-center rounded-ws bg-white tabular-nums text-[13px] font-medium text-[#13211c]">
+          <span
+            className="flex size-8 items-center justify-center rounded-ws tabular-nums text-[13px] font-medium"
+            style={{ background: 'var(--ws-accent-ink)', color: 'var(--ws-auth-stage)' }}
+          >
             n/
           </span>
           <span className="text-[13px] font-semibold tracking-tight">nox tasks</span>
@@ -82,17 +82,17 @@ export function AuthLayout() {
             <h2 className="text-[26px] leading-tight font-semibold tracking-tight">
               Projetos, tarefas e clientes no mesmo fluxo.
             </h2>
-            <p className="mt-3 text-[14px] leading-relaxed text-white/60">
+            <p className="mt-3 text-[14px] leading-relaxed opacity-60">
               Acompanhe o andamento de cada entrega, organize quadros e mantenha seus clientes por dentro.
             </p>
           </div>
           <BoardPreview />
         </div>
 
-        <p className="relative text-[12px] text-white/40">© {new Date().getFullYear()} Nox</p>
+        <p className="relative text-[12px] opacity-40">© {new Date().getFullYear()} Nox</p>
       </aside>
 
-      <main className="relative flex flex-1 flex-col px-4 py-6 sm:px-8">
+      <main className="relative flex flex-1 flex-col bg-ws-canvas px-4 py-6 sm:px-8">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5 lg:invisible">
             <BrandMark />
