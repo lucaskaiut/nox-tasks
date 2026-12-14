@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
 import { Bot, Eye, Lock, Pencil, Plus, Trash2, X } from 'lucide-react'
+import { Markdown } from '@/shared/components/Markdown'
 import { Permission, type Permission as PermissionName } from '@/shared/constants/permissions'
 import { cn } from '@/shared/utils/cn'
 import { Bar, Button, Confirm, ErrorBlock, IconButton, Initials, Panel, Pill, Segmented, SelectInput, Skeleton, TextArea, TextInput } from '../ui'
@@ -180,9 +181,14 @@ function Comments({ task }: { task: Task }) {
                 </span>
               </p>
               {comment.body && (
-                <p className={cn('mt-1 text-[13.5px] leading-relaxed whitespace-pre-wrap text-ws-ink', comment.visibility === 'internal' && !isClient && 'rounded-ws-sm bg-ws-sunken px-2.5 py-1.5')}>
-                  {comment.body}
-                </p>
+                <div
+                  className={cn(
+                    'mt-1 text-[13.5px] leading-relaxed text-ws-ink',
+                    comment.visibility === 'internal' && !isClient && 'rounded-ws-sm bg-ws-sunken px-2.5 py-1.5',
+                  )}
+                >
+                  <Markdown content={comment.body} className="text-[13.5px] leading-relaxed text-ws-ink [&_strong]:text-ws-ink [&_code]:bg-ws-sunken [&_pre]:border-ws-line [&_pre]:bg-ws-sunken" />
+                </div>
               )}
               {comment.attachments && comment.attachments.length > 0 && (
                 <div className="mt-2">
@@ -495,7 +501,10 @@ export default function TaskPage() {
         <div className="order-2 lg:col-start-1 lg:row-start-1">
           <DetailPanel title="Descrição">
             {t.description ? (
-              <p className="text-[14px] leading-relaxed whitespace-pre-wrap text-ws-ink">{t.description}</p>
+              <Markdown
+                content={t.description}
+                className="text-[14px] leading-relaxed text-ws-ink [&_strong]:text-ws-ink [&_code]:bg-ws-sunken [&_pre]:border-ws-line [&_pre]:bg-ws-sunken"
+              />
             ) : (
               <p className="text-[13px] text-ws-ink-3">Sem descrição.</p>
             )}
