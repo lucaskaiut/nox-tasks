@@ -1,7 +1,7 @@
 import { Sparkles } from 'lucide-react'
 import type { AssistantMessage } from '@/shared/types/models'
 import { cn } from '@/shared/utils/cn'
-import { Markdown } from './Markdown'
+import { Markdown } from '@/shared/components/Markdown'
 
 export function AssistantAvatar({ size = 'md' }: { size?: 'md' | 'sm' }) {
   return (

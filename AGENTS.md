@@ -31,3 +31,12 @@ Exemplos inválidos:
 - Escopo visual do quadro **não** redesenha AppLayout/DS admin, login, task detail, CRM ou Finance.
 - Escopo visual do login **não** redesenha Register/checkout, Quadro, Task detail, CRM ou Finance.
 - Escopo visual do detalhe **não** redesenha Quadro, Login/Auth, lista `TasksPage`, CRM, Finance ou AppLayout/sidebar.
+
+## Markdown em tarefas
+
+- Descrição e comentários da `TaskPage` renderizam Markdown via `@/shared/components/Markdown` (parser em `@/shared/lib/markdownParse`).
+- O assistant reutiliza o mesmo componente; não duplicar o parser.
+- Conteúdo permanece Markdown em texto (textarea na edição) — **não** TipTap/HTML nas tarefas.
+- Renderer só em React nodes (sem `dangerouslySetInnerHTML`); links passam por `sanitizeHref`.
+- Checklists: `- [ ]` / `- [x]` (também `- [X]`).
+- Teste: `npm run test:markdown` em `web/`.
