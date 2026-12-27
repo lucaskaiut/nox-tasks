@@ -15,6 +15,7 @@ use App\Modules\Crm\Http\Controllers\CrmInboundLeadController;
 use App\Modules\Crm\Http\Controllers\CrmLeadController;
 use App\Modules\Crm\Http\Controllers\CrmLeadTagController;
 use App\Modules\Crm\Http\Controllers\CrmPipelineStageController;
+use App\Modules\Crm\Http\Controllers\CrmProspectController;
 use App\Modules\Crm\Http\Controllers\CrmReportController;
 use App\Modules\Finance\Http\Controllers\FinanceAccountController;
 use App\Modules\Finance\Http\Controllers\FinanceCategoryController;
@@ -186,6 +187,14 @@ Route::middleware(['auth.multi:sanctum', 'tenant', 'subscription.active'])->grou
         Route::post('tags', [CrmLeadTagController::class, 'store'])->middleware('permission:crm.manage');
         Route::match(['put', 'patch'], 'tags/{tag}', [CrmLeadTagController::class, 'update'])->middleware('permission:crm.manage');
         Route::delete('tags/{tag}', [CrmLeadTagController::class, 'destroy'])->middleware('permission:crm.manage');
+
+        // Lista de prospecção por WhatsApp
+        Route::get('prospects', [CrmProspectController::class, 'index'])->middleware('permission:crm.read');
+        Route::get('prospects/summary', [CrmProspectController::class, 'summary'])->middleware('permission:crm.read');
+        Route::post('prospects', [CrmProspectController::class, 'store'])->middleware('permission:crm.create');
+        Route::post('prospects/{lead}/sent', [CrmProspectController::class, 'markSent'])->middleware('permission:crm.update');
+        Route::delete('prospects/{lead}/sent', [CrmProspectController::class, 'undoSent'])->middleware('permission:crm.update');
+        Route::post('prospects/{lead}/discard', [CrmProspectController::class, 'discard'])->middleware('permission:crm.update');
 
         Route::get('leads', [CrmLeadController::class, 'index'])->middleware('permission:crm.read');
         Route::post('leads', [CrmLeadController::class, 'store'])->middleware('permission:crm.create');

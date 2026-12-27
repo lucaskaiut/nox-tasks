@@ -6,6 +6,7 @@ use App\Modules\ACL\Enums\Permission;
 use App\Modules\Crm\Enums\CrmStageOutcome;
 use App\Modules\Crm\Http\Resources\CrmLeadResource;
 use App\Modules\Crm\Models\CrmLead;
+use App\Modules\Crm\Support\BrazilianPhone;
 use App\Modules\Mcp\Support\WorkspaceTool;
 use App\Modules\User\Models\User;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -78,11 +79,14 @@ class ListCrmLeads extends WorkspaceTool
         }
         if (! empty($filters['search'])) {
             $term = '%'.trim($filters['search']).'%';
-            $query->where(function ($q) use ($term): void {
+            // Acha pelo número em qualquer formato (com ou sem +55, traço e nono dígito).
+            $phoneKey = BrazilianPhone::key($filters['search']);
+            $query->where(function ($q) use ($term, $phoneKey): void {
                 $q->where('name', 'like', $term)
                     ->orWhere('company_name', 'like', $term)
                     ->orWhere('email', 'like', $term)
-                    ->orWhere('phone', 'like', $term);
+                    ->orWhere('phone', 'like', $term)
+                    ->when($phoneKey, fn ($q) => $q->orWhere('phone_key', $phoneKey));
             });
         }
 

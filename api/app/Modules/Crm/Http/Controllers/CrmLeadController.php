@@ -11,6 +11,7 @@ use App\Modules\Crm\Models\CrmLeadActivity;
 use App\Modules\Crm\Models\CrmLeadTag;
 use App\Modules\Crm\Models\CrmPipelineStage;
 use App\Modules\Crm\Services\CrmLeadConversionService;
+use App\Modules\Crm\Support\BrazilianPhone;
 use App\Modules\Shared\Http\Controllers\ApiController;
 use App\Modules\User\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -61,11 +62,14 @@ class CrmLeadController extends ApiController
         }
         if (! empty($filters['search'])) {
             $term = '%'.trim($filters['search']).'%';
-            $query->where(function ($q) use ($term): void {
+            // Acha pelo número em qualquer formato (com ou sem +55, traço e nono dígito).
+            $phoneKey = BrazilianPhone::key($filters['search']);
+            $query->where(function ($q) use ($term, $phoneKey): void {
                 $q->where('name', 'like', $term)
                     ->orWhere('company_name', 'like', $term)
                     ->orWhere('email', 'like', $term)
-                    ->orWhere('phone', 'like', $term);
+                    ->orWhere('phone', 'like', $term)
+                    ->when($phoneKey, fn ($q) => $q->orWhere('phone_key', $phoneKey));
             });
         }
 
@@ -148,6 +152,7 @@ class CrmLeadController extends ApiController
             'status' => ['sometimes', 'string', Rule::in(CrmStageOutcome::values())],
             'estimated_value' => ['nullable', 'numeric', 'min:0'],
             'notes' => ['nullable', 'string'],
+            'whatsapp_message' => ['nullable', 'string', 'max:2000'],
             'lost_reason' => ['nullable', 'string', 'max:200'],
             'tag_ids' => ['nullable', 'array'],
             'tag_ids.*' => ['uuid'],

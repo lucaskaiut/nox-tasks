@@ -8,6 +8,7 @@ enum CrmActivityType: string
     case CALL = 'call';
     case EMAIL = 'email';
     case MEETING = 'meeting';
+    case WHATSAPP = 'whatsapp';
     case STAGE_CHANGED = 'stage_changed';
     case CONVERTED = 'converted';
     case FOLLOW_UP = 'follow_up';
@@ -31,6 +32,7 @@ enum CrmActivityType: string
             self::CALL->value,
             self::EMAIL->value,
             self::MEETING->value,
+            self::WHATSAPP->value,
         ];
     }
 }

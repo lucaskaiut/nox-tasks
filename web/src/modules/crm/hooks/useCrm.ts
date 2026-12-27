@@ -1,8 +1,8 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { queryKeys } from '@/shared/constants/query-keys'
 import { toast } from '@/shared/stores/toast.store'
 import { crmApi } from '../api/crm.api'
-import type { CrmLeadsParams } from '../types/crm.types'
+import type { CrmLeadsParams, CrmProspectsParams } from '../types/crm.types'
 
 // Stages
 export function useCrmStages() {
@@ -160,6 +160,55 @@ export function useConvertCrmLead() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: queryKeys.crm.all })
       toast.success('Lead convertido', 'Cliente e projeto foram criados com sucesso.')
+    },
+  })
+}
+
+// Prospecção por WhatsApp
+export function useCrmProspects(params: CrmProspectsParams = {}) {
+  return useQuery({
+    queryKey: queryKeys.crm.prospects(params as Record<string, unknown>),
+    queryFn: () => crmApi.listProspects(params),
+    placeholderData: keepPreviousData,
+  })
+}
+
+export function useCrmProspectSummary() {
+  return useQuery({
+    queryKey: queryKeys.crm.prospectSummary(),
+    queryFn: crmApi.prospectSummary,
+  })
+}
+
+export function useMarkProspectSent() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) => crmApi.markProspectSent(id),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: queryKeys.crm.all })
+      toast.success('Envio registrado', 'O contato foi para "Enviadas".')
+    },
+  })
+}
+
+export function useUndoProspectSent() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) => crmApi.undoProspectSent(id),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: queryKeys.crm.all })
+      toast.success('Envio desfeito', 'O contato voltou para "A enviar".')
+    },
+  })
+}
+
+export function useDiscardProspect() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, reason }: { id: string; reason: string }) => crmApi.discardProspect(id, reason),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: queryKeys.crm.all })
+      toast.success('Contato descartado', 'Ele não volta para a lista.')
     },
   })
 }

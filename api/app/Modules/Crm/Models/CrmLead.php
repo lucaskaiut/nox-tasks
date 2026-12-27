@@ -3,6 +3,7 @@
 namespace App\Modules\Crm\Models;
 
 use App\Modules\Crm\Enums\CrmStageOutcome;
+use App\Modules\Crm\Support\BrazilianPhone;
 use App\Modules\Shared\Models\Concerns\HasUuid;
 use App\Modules\Tenant\Models\Concerns\BelongsToTenant;
 use App\Modules\User\Models\User;
@@ -20,6 +21,9 @@ class CrmLead extends Model
     use HasUuid;
     use SoftDeletes;
 
+    /** Origem dos leads da lista de prospecção por WhatsApp. */
+    public const SOURCE_WHATSAPP_PROSPECTING = 'prospeccao-whatsapp';
+
     protected $table = 'crm_leads';
 
     protected $fillable = [
@@ -33,14 +37,20 @@ class CrmLead extends Model
         'email',
         'phone',
         'source',
+        'segment',
+        'city',
+        'website',
+        'source_url',
         'external_ref',
         'status',
         'estimated_value',
         'notes',
+        'whatsapp_message',
         'attribution',
         'lost_reason',
         'stage_changed_at',
         'last_activity_at',
+        'whatsapp_sent_at',
         'converted_at',
     ];
 
@@ -52,8 +62,18 @@ class CrmLead extends Model
             'attribution' => 'array',
             'stage_changed_at' => 'datetime',
             'last_activity_at' => 'datetime',
+            'whatsapp_sent_at' => 'datetime',
             'converted_at' => 'datetime',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::saving(function (CrmLead $lead): void {
+            if ($lead->isDirty('phone')) {
+                $lead->setAttribute('phone_key', BrazilianPhone::key($lead->phone));
+            }
+        });
     }
 
     public function stage(): BelongsTo

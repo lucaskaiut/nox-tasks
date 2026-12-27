@@ -1,6 +1,6 @@
 import { Suspense } from 'react'
 import { Navigate, Outlet } from 'react-router'
-import { BarChart3, Building2, Columns3, CreditCard, FolderKanban, Gauge, Kanban, Landmark, LayoutDashboard, KeyRound, LogOut, Menu, Receipt, ReceiptText, ScrollText, ShieldCheck, Sparkles, Tag, TrendingUp, Users, Wallet, Webhook, Zap } from 'lucide-react'
+import { BarChart3, Building2, Columns3, CreditCard, FolderKanban, Gauge, Kanban, Landmark, LayoutDashboard, KeyRound, LogOut, Menu, MessageCircle, Receipt, ReceiptText, ScrollText, ShieldCheck, Sparkles, Tag, TrendingUp, Users, Wallet, Webhook, Zap } from 'lucide-react'
 import { TenantSelector } from '@/modules/auth/components/TenantSelector'
 import { useIsOwnerOrAdmin } from '@/modules/owner-panel/hooks/useOwnerPanel'
 import { useSessionStore } from '@/shared/stores/session.store'
@@ -76,7 +76,13 @@ function SidebarNavigation({ onNavigate }: { onNavigate?: () => void }) {
 
       {can(Permission.CRM_READ) && (
         <SidebarGroup label="CRM">
-          <SidebarItem to="/crm" icon={Kanban} label="Funil" onNavigate={onNavigate} />
+          <SidebarItem to="/crm" end icon={Kanban} label="Funil" onNavigate={onNavigate} />
+          <SidebarItem
+            to="/crm/prospects"
+            icon={MessageCircle}
+            label="Lista de WhatsApp"
+            onNavigate={onNavigate}
+          />
           <SidebarItem
             to="/crm/reports/funnel"
             icon={TrendingUp}

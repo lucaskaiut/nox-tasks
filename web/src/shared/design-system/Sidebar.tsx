@@ -42,16 +42,20 @@ export function SidebarItem({
   to,
   icon: Icon,
   label,
+  end = false,
   onNavigate,
 }: {
   to: string
   icon: LucideIcon
   label: string
+  /** Só destaca o item na rota exata, não nas filhas. */
+  end?: boolean
   onNavigate?: () => void
 }) {
   return (
     <NavLink
       to={to}
+      end={end}
       onClick={onNavigate}
       className={({ isActive }) =>
         cn(

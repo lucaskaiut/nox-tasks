@@ -59,6 +59,7 @@ import {
   CRM_STAGE_OUTCOME_LABEL,
   formatTimeInStage,
   getCrmColorHex,
+  whatsappUrl,
   type CrmFollowUp,
   type CrmLeadActivity,
   type CrmManualActivityType,
@@ -364,7 +365,18 @@ export default function CrmLeadDetailPage() {
                     <p className="text-xs font-medium text-muted">Telefone</p>
                     <p className="mt-0.5 flex items-center gap-1.5 text-sm text-foreground">
                       <Phone className="size-4 text-muted" aria-hidden="true" />
-                      {lead.phone || '—'}
+                      {lead.whatsapp_number ? (
+                        <a
+                          href={whatsappUrl(lead.whatsapp_number)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="hover:underline"
+                        >
+                          {lead.phone}
+                        </a>
+                      ) : (
+                        lead.phone || '—'
+                      )}
                     </p>
                   </div>
 

@@ -10,6 +10,8 @@ import type {
   CrmLeadTag,
   CrmLeadsParams,
   CrmPipelineStage,
+  CrmProspectsParams,
+  CrmProspectSummary,
 } from '../types/crm.types'
 
 function cleanParams<T extends Record<string, unknown>>(params: T): Record<string, unknown> {
@@ -103,6 +105,34 @@ export const crmApi = {
       `/crm/leads/${leadId}/convert`,
       payload,
     )
+    return data.data
+  },
+
+  // Prospecção por WhatsApp
+  async listProspects(params: CrmProspectsParams = {}): Promise<PaginatedResponse<CrmLead>> {
+    const { data } = await http.get<PaginatedResponse<CrmLead>>('/crm/prospects', {
+      params: cleanParams(params as Record<string, unknown>),
+    })
+    return data
+  },
+
+  async prospectSummary(): Promise<CrmProspectSummary> {
+    const { data } = await http.get<ApiResponse<CrmProspectSummary>>('/crm/prospects/summary')
+    return data.data
+  },
+
+  async markProspectSent(id: string): Promise<CrmLead> {
+    const { data } = await http.post<ApiResponse<CrmLead>>(`/crm/prospects/${id}/sent`)
+    return data.data
+  },
+
+  async undoProspectSent(id: string): Promise<CrmLead> {
+    const { data } = await http.delete<ApiResponse<CrmLead>>(`/crm/prospects/${id}/sent`)
+    return data.data
+  },
+
+  async discardProspect(id: string, reason: string): Promise<CrmLead> {
+    const { data } = await http.post<ApiResponse<CrmLead>>(`/crm/prospects/${id}/discard`, { reason })
     return data.data
   },
 

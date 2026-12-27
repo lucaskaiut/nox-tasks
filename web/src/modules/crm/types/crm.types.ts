@@ -5,12 +5,13 @@ export type CrmActivityType =
   | 'call'
   | 'email'
   | 'meeting'
+  | 'whatsapp'
   | 'stage_changed'
   | 'converted'
   | 'follow_up'
   | 'system'
 
-export type CrmManualActivityType = 'note' | 'call' | 'email' | 'meeting'
+export type CrmManualActivityType = 'note' | 'call' | 'email' | 'meeting' | 'whatsapp'
 
 export interface CrmPipelineStage {
   id: string
@@ -58,11 +59,18 @@ export interface CrmLead {
   company_name: string | null
   email: string | null
   phone: string | null
+  whatsapp_number: string | null
   source: string | null
+  segment: string | null
+  city: string | null
+  website: string | null
+  source_url: string | null
   external_ref: string | null
   status: CrmStageOutcome
   estimated_value: number | null
   notes: string | null
+  whatsapp_message: string | null
+  whatsapp_sent_at: string | null
   attribution: Record<string, unknown> | null
   lost_reason: string | null
   stage: {
@@ -96,6 +104,31 @@ export interface CrmLeadsParams {
   search?: string
   per_page?: number
   page?: number
+}
+
+export type CrmProspectQueue = 'pending' | 'sent' | 'discarded'
+
+export interface CrmProspectsParams {
+  queue?: CrmProspectQueue
+  segment?: string
+  city?: string
+  search?: string
+  per_page?: number
+  page?: number
+}
+
+export interface CrmProspectSummary {
+  pending: number
+  sent: number
+  sent_today: number
+  discarded: number
+  segments: string[]
+  cities: string[]
+}
+
+export function whatsappUrl(number: string, message?: string | null): string {
+  const text = message?.trim()
+  return `https://wa.me/${number}${text ? `?text=${encodeURIComponent(text)}` : ''}`
 }
 
 export interface CrmFunnelStageStat {
@@ -154,6 +187,7 @@ export const CRM_MANUAL_ACTIVITY_OPTIONS: Array<{ value: CrmManualActivityType; 
   { value: 'call', label: 'Ligação' },
   { value: 'email', label: 'E-mail' },
   { value: 'meeting', label: 'Reunião' },
+  { value: 'whatsapp', label: 'WhatsApp' },
 ]
 
 export const CRM_ACTIVITY_LABEL: Record<CrmActivityType, string> = {
@@ -161,6 +195,7 @@ export const CRM_ACTIVITY_LABEL: Record<CrmActivityType, string> = {
   call: 'Ligação',
   email: 'E-mail',
   meeting: 'Reunião',
+  whatsapp: 'WhatsApp',
   stage_changed: 'Mudança de etapa',
   converted: 'Conversão',
   follow_up: 'Follow-up',
