@@ -20,7 +20,7 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 
 #[Name('create_crm_lead')]
-#[Description('Cria um novo lead no CRM do tenant atual.')]
+#[Description('Cria um novo lead no CRM do tenant atual. Para entrar na Lista de WhatsApp, use source "prospeccao-whatsapp" com phone, segment, city, source_url e whatsapp_message (texto que abre pronto no WhatsApp).')]
 class CreateCrmLead extends WorkspaceTool
 {
     public function schema(JsonSchema $schema): array
@@ -31,6 +31,11 @@ class CreateCrmLead extends WorkspaceTool
             'email' => $schema->string()->format('email')->max(160),
             'phone' => $schema->string()->max(40),
             'source' => $schema->string()->max(60),
+            'segment' => $schema->string()->max(80)->description('Segmento da empresa, usado no filtro da Lista de WhatsApp.'),
+            'city' => $schema->string()->max(80),
+            'website' => $schema->string()->format('uri')->max(255),
+            'source_url' => $schema->string()->format('uri')->max(500)->description('Página onde o contato foi encontrado.'),
+            'whatsapp_message' => $schema->string()->max(2000)->description('Primeira mensagem, revisada e enviada por uma pessoa.'),
             'stage_id' => $schema->string()->format('uuid'),
             'assigned_to' => $schema->string()->format('uuid'),
             'status' => $schema->string()->enum(CrmStageOutcome::values()),
@@ -55,6 +60,11 @@ class CreateCrmLead extends WorkspaceTool
             'email' => ['nullable', 'email', 'max:160'],
             'phone' => ['nullable', 'string', 'max:40'],
             'source' => ['nullable', 'string', 'max:60'],
+            'segment' => ['nullable', 'string', 'max:80'],
+            'city' => ['nullable', 'string', 'max:80'],
+            'website' => ['nullable', 'url:http,https', 'max:255'],
+            'source_url' => ['nullable', 'url:http,https', 'max:500'],
+            'whatsapp_message' => ['nullable', 'string', 'max:2000'],
             'stage_id' => ['nullable', 'uuid'],
             'assigned_to' => ['nullable', 'uuid'],
             'status' => ['nullable', 'string', Rule::in(CrmStageOutcome::values())],
@@ -94,6 +104,11 @@ class CreateCrmLead extends WorkspaceTool
             'email' => $validated['email'] ?? null,
             'phone' => $validated['phone'] ?? null,
             'source' => $validated['source'] ?? null,
+            'segment' => $validated['segment'] ?? null,
+            'city' => $validated['city'] ?? null,
+            'website' => $validated['website'] ?? null,
+            'source_url' => $validated['source_url'] ?? null,
+            'whatsapp_message' => $validated['whatsapp_message'] ?? null,
             'status' => $stage?->outcome->value ?? ($validated['status'] ?? CrmStageOutcome::OPEN->value),
             'estimated_value' => $validated['estimated_value'] ?? null,
             'notes' => $validated['notes'] ?? null,

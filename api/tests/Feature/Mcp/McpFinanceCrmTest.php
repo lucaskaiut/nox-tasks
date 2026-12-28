@@ -29,6 +29,7 @@ use App\Modules\User\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Mcp\Server\Testing\PendingTestResponse;
 use Laravel\Mcp\Server\Testing\TestResponse;
+use Laravel\Sanctum\Sanctum;
 use Tests\Concerns\InteractsWithWorkspace;
 use Tests\TestCase;
 
@@ -274,6 +275,45 @@ class McpFinanceCrmTest extends TestCase
         $this->assertSame(1, $funnel['summary']['total_leads']);
         $this->assertSame(1, $funnel['summary']['won_leads']);
         $this->assertEquals(15000.0, $funnel['summary']['won_value']);
+    }
+
+    public function test_create_lead_fills_whatsapp_prospect_fields(): void
+    {
+        $user = $this->makeUserWithPermissions(
+            $this->tenant,
+            [Permission::MCP_USE, Permission::CRM_READ, Permission::CRM_CREATE],
+            'crm-prospector',
+        );
+        $fields = [
+            'segment' => 'energia-solar',
+            'city' => 'Curitiba',
+            'website' => 'https://solar.test/',
+            'source_url' => 'https://solar.test/contato',
+            'whatsapp_message' => "Oi! Aqui é o Lucas.\n\nPosso te fazer uma pergunta?",
+        ];
+
+        $created = $this->data($this->as($user)->tool(CreateCrmLead::class, [
+            'name' => 'Solar Teste',
+            'phone' => '(41) 99876-5432',
+            'source' => CrmLead::SOURCE_WHATSAPP_PROSPECTING,
+            ...$fields,
+        ])->assertOk());
+
+        foreach ($fields as $field => $value) {
+            $this->assertSame($value, $created[$field]);
+        }
+
+        Sanctum::actingAs($user);
+        $this->getJson('/api/crm/prospects?segment=energia-solar&city=Curitiba')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $created['id'])
+            ->assertJsonPath('data.0.whatsapp_message', $fields['whatsapp_message']);
+
+        $this->as($user)->tool(CreateCrmLead::class, [
+            'name' => 'Link inválido',
+            'website' => 'javascript:alert(1)',
+        ])->assertHasErrors();
     }
 
     public function test_crm_tools_enforce_acl_permissions(): void
