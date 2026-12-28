@@ -8,6 +8,7 @@ import { KanbanBoard } from '../components/KanbanBoard'
 import { ProjectFormSheet } from '../components/ProjectForm'
 import { TaskFormSheet } from '../components/TaskForm'
 import { TaskRow, TaskTableHead } from '../components/TaskRow'
+import { useMoveTask } from '../hooks/useMoveTask'
 import { useBoardConfig, useProfile, useProject, useProjectBoard, useWsMutation } from '../hooks/useWorkspace'
 import { longDate } from '../lib/format'
 import type { Project } from '../lib/types'
@@ -191,9 +192,7 @@ export function ProjectBoard() {
   const { project, newTask } = useOutletContext<Ctx>()
   const { canManage, can } = useProfile()
   const board = useProjectBoard(project.id)
-  const move = useWsMutation((args: { id: string; column: string; position: number; after: string | null }) =>
-    wsApi.tasks.move(args.id, args.after ? { column_id: args.column, after_id: args.after } : { column_id: args.column, position: 0 }),
-  )
+  const move = useMoveTask()
 
   if (board.isLoading) return <LoadingBlock rows={4} />
   if (board.isError || !board.data) return <ErrorBlock message="Não foi possível carregar o quadro." onRetry={() => board.refetch()} />
@@ -209,7 +208,7 @@ export function ProjectBoard() {
         columns={board.data.board.columns ?? []}
         tasks={board.data.tasks}
         canMove={canMove}
-        onMove={(id, column, position, after) => move.mutateAsync({ id, column, position, after })}
+        onMove={(id, columnId, afterId) => move.mutate({ id, columnId, afterId })}
         onAdd={can(Permission.TASK_CREATE) && !project.is_archived ? (columnId) => newTask(canManage(Permission.TASK_UPDATE) ? columnId : undefined) : undefined}
       />
     </div>

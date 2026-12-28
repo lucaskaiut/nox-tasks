@@ -7,6 +7,7 @@ import { ArrowLeft, GripVertical, Plus, Settings2, Trash2 } from 'lucide-react'
 import { cn } from '@/shared/utils/cn'
 import { Permission } from '@/shared/constants/permissions'
 import { Button, ButtonLink, Confirm, Dot, ErrorBlock, Field, IconButton, LoadingBlock, PageHeader, Panel, Segmented, SelectInput, Sheet, TextArea, TextInput } from '../ui'
+import { useMoveTask } from '../hooks/useMoveTask'
 import { useBoard, useBoardConfig, useProfile, useProjects, useWsMutation } from '../hooks/useWorkspace'
 import { COLUMN_COLORS, COLUMN_KINDS } from '../lib/format'
 import type { BoardColumn, ColumnKind } from '../lib/types'
@@ -30,9 +31,7 @@ export default function BoardPage() {
 
   const board = useBoard(params)
   const projects = useProjects({ per_page: 100 })
-  const move = useWsMutation((args: { id: string; column: string; after: string | null }) =>
-    wsApi.tasks.move(args.id, args.after ? { column_id: args.column, after_id: args.after } : { column_id: args.column, position: 0 }),
-  )
+  const move = useMoveTask()
 
   const clearFilters = () => {
     setProject('')
@@ -114,7 +113,7 @@ export default function BoardPage() {
         canMove={canMove}
         showProject={!project}
         className="min-h-0 flex-1 pb-2"
-        onMove={(id, column, _position, after) => move.mutateAsync({ id, column, after })}
+        onMove={(id, columnId, afterId) => move.mutate({ id, columnId, afterId })}
         onAdd={canAdd ? (columnId) => setNewTaskColumn(canManage(Permission.TASK_UPDATE) ? columnId : '') : undefined}
       />
 

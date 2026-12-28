@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import {
   closestCorners,
   DndContext,
@@ -18,8 +18,8 @@ import { CSS } from '@dnd-kit/utilities'
 import { Lock, Plus } from 'lucide-react'
 import { useNavigate } from 'react-router'
 import { cn } from '@/shared/utils/cn'
-import { toast } from '@/shared/stores/toast.store'
 import { Dot, IconButton, Initials } from '../ui'
+import { useCardFlip } from '../hooks/useCardFlip'
 import type { BoardColumn, Task } from '../lib/types'
 import { columnEmptyCopy } from '../lib/boardVisual'
 import { DueMark, PriorityMark, Tags, TaskSignals } from './TaskBits'
@@ -45,8 +45,9 @@ function laneOf(lanes: Lanes, id: string): string | undefined {
 }
 
 /**
- * Kanban configurável. A movimentação é otimista: a UI muda na hora e a
- * API (que valida permissões e regras) confirma ou desfaz.
+ * Kanban configurável. A movimentação é otimista: o card fica onde foi solto
+ * e `onMove` (ver `useMoveTask`) atualiza `tasks` na hora, desfazendo em caso
+ * de erro da API.
  */
 export function KanbanBoard({
   columns,
@@ -64,7 +65,7 @@ export function KanbanBoard({
    * afterId: tarefa logo acima na coluna exibida (null = topo). A ordem é
    * global por coluna; em visões filtradas o índice exibido não basta.
    */
-  onMove: (taskId: string, columnId: string, position: number, afterId: string | null) => Promise<unknown>
+  onMove: (taskId: string, columnId: string, afterId: string | null) => void
   onAdd?: (columnId: string) => void
   showProject?: boolean
   /** Classes extras do contêiner; com altura limitada, cada coluna rola internamente. */
@@ -75,9 +76,26 @@ export function KanbanBoard({
   const origin = useRef<{ lane: string; index: number } | null>(null)
   const scrollerRef = useRef<HTMLDivElement>(null)
 
+  // Espelha o arraste em andamento para o efeito abaixo e para a animação.
+  const dragging = useRef<string | null>(null)
+  // Card cuja posição já é animada pelo DragOverlay (inclusive ao soltar).
+  const overlaid = useRef<string | null>(null)
+  const capture = useCardFlip(scrollerRef, lanes, overlaid)
+
+  // Não depende de activeId: ao soltar, reconstruir a partir de `tasks` ainda
+  // sem o movimento faria o card voltar por um instante.
   useEffect(() => {
-    if (!activeId) setLanes(buildLanes(columns, tasks))
-  }, [columns, tasks, activeId])
+    if (dragging.current) return
+    // Já solto: se a API recusar, a volta deste card também é animada.
+    overlaid.current = null
+    capture()
+    setLanes(buildLanes(columns, tasks))
+  }, [columns, tasks, capture])
+
+  const resetLanes = () => {
+    capture()
+    setLanes(buildLanes(columns, tasks))
+  }
 
   const byId = useMemo(() => new Map(tasks.map((task) => [task.id, task])), [tasks])
   const counts = useMemo(
@@ -95,6 +113,8 @@ export function KanbanBoard({
     const id = String(active.id)
     const lane = laneOf(lanes, id)
     origin.current = lane ? { lane, index: lanes[lane].indexOf(id) } : null
+    dragging.current = id
+    overlaid.current = id
     setActiveId(id)
   }
 
@@ -105,7 +125,9 @@ export function KanbanBoard({
     const to = laneOf(lanes, String(over.id))
     if (!from || !to || from === to) return
 
+    capture()
     setLanes((current) => {
+      if (current[to].includes(id)) return current
       const target = [...current[to]]
       const overIndex = target.indexOf(String(over.id))
       target.splice(overIndex >= 0 ? overIndex : target.length, 0, id)
@@ -114,33 +136,28 @@ export function KanbanBoard({
     })
   }
 
-  const onDragEnd = async ({ active, over }: DragEndEvent) => {
+  const onDragEnd = ({ active, over }: DragEndEvent) => {
     const id = String(active.id)
     const start = origin.current
     setActiveId(null)
+    dragging.current = null
     origin.current = null
-    if (!over || !start) return
-
     const lane = laneOf(lanes, id)
-    if (!lane) return
+    if (!over || !start || !lane) return resetLanes()
 
     let next = lanes
     const overIndex = lanes[lane].indexOf(String(over.id))
     const currentIndex = lanes[lane].indexOf(id)
     if (overIndex >= 0 && overIndex !== currentIndex) {
       next = { ...lanes, [lane]: arrayMove(lanes[lane], currentIndex, overIndex) }
+      capture()
       setLanes(next)
     }
 
     const index = next[lane].indexOf(id)
-    if (lane === start.lane && index === start.index) return
+    if (lane === start.lane && index === start.index) return resetLanes()
 
-    try {
-      await onMove(id, lane, index, index > 0 ? next[lane][index - 1] : null)
-    } catch {
-      setLanes(buildLanes(columns, tasks))
-      toast.error('Não foi possível mover a tarefa', 'A alteração foi desfeita.')
-    }
+    onMove(id, lane, index > 0 ? next[lane][index - 1] : null)
   }
 
   const jumpToColumn = (columnId: string) => {
@@ -160,7 +177,9 @@ export function KanbanBoard({
       onDragEnd={canMove ? onDragEnd : undefined}
       onDragCancel={() => {
         setActiveId(null)
-        setLanes(buildLanes(columns, tasks))
+        dragging.current = null
+        origin.current = null
+        resetLanes()
       }}
     >
       <div className={cn('flex min-h-0 flex-1 flex-col', className)}>
@@ -199,7 +218,7 @@ export function KanbanBoard({
           ))}
         </div>
       </div>
-      <DragOverlay dropAnimation={{ duration: 160, easing: 'ease-out' }}>
+      <DragOverlay dropAnimation={{ duration: 200, easing: 'cubic-bezier(0.2, 0, 0, 1)' }}>
         {active ? <Card task={active} dragging showProject={showProject} /> : null}
       </DragOverlay>
     </DndContext>
@@ -271,22 +290,31 @@ function Lane({
 }
 
 function SortableCard({ task, disabled, showProject }: { task: Task; disabled: boolean; showProject: boolean }) {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: task.id, disabled })
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: task.id,
+    disabled,
+    transition: { duration: 220, easing: 'cubic-bezier(0.2, 0, 0, 1)' },
+    // Mudanças na lista são animadas por useCardFlip.
+    animateLayoutChanges: () => false,
+  })
 
   return (
     <div
       ref={setNodeRef}
-      style={{ transform: CSS.Transform.toString(transform), transition }}
+      style={{ transform: CSS.Translate.toString(transform), transition }}
       className={cn(isDragging && 'opacity-30', disabled ? 'cursor-default' : 'cursor-grab')}
       {...attributes}
       {...(disabled ? {} : listeners)}
     >
-      <Card task={task} showProject={showProject} />
+      <div data-card-id={task.id}>
+        <Card task={task} showProject={showProject} />
+      </div>
     </div>
   )
 }
 
-function Card({ task, dragging, showProject }: { task: Task; dragging?: boolean; showProject?: boolean }) {
+/** Memoizado: durante o arraste o dnd-kit re-renderiza os wrappers a cada movimento. */
+const Card = memo(function Card({ task, dragging, showProject }: { task: Task; dragging?: boolean; showProject?: boolean }) {
   const navigate = useNavigate()
   const closed = task.status?.kind === 'done' || task.status?.kind === 'cancelled'
 
@@ -331,7 +359,7 @@ function Card({ task, dragging, showProject }: { task: Task; dragging?: boolean;
       </div>
     </article>
   )
-}
+})
 
 /** Esqueleto de 4 colunas — loading do quadro (não lista genérica). */
 export function BoardColumnSkeleton({ columns = 4 }: { columns?: number }) {

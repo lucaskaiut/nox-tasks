@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "test:theme": "node --test scripts/theme-border-token.test.mjs",
     "test:board-visual": "node --test scripts/board-visual-f1.test.mjs scripts/board-visual-helpers.test.mjs",
+    "test:board-move": "node --experimental-strip-types --test scripts/board-move.test.mjs",
     "test:login-visual": "node --test scripts/login-visual-f2.test.mjs",
     "test:task-detail-visual": "node --test scripts/task-detail-visual-f3.test.mjs",
     "test:markdown": "node --experimental-strip-types --test scripts/markdown-parser.test.mjs"
