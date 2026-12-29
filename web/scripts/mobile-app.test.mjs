@@ -69,4 +69,21 @@ describe('pwa', () => {
     assert.equal(intercepts('https://app.test/assets/a.js'), true)
     assert.equal(intercepts('https://app.test/api-tokens', { mode: 'navigate' }), true)
   })
+
+  it('não guarda HTML no lugar de um arquivo que saiu do ar', async () => {
+    const listeners = {}
+    const stored = []
+    const source = read('src/shared/pwa/sw.js').replace("'__VERSION__'", "'t'").replace('__FILES__', "['/assets/a.js']")
+    vm.runInNewContext(source, {
+      self: { location: { origin: 'https://app.test' }, addEventListener: (name, fn) => (listeners[name] = fn) },
+      caches: { open: async () => ({ match: async () => undefined, put: async (file) => stored.push(file), add: async () => undefined }) },
+      fetch: async () => new Response('<!doctype html>', { headers: { 'content-type': 'text/html' } }),
+      URL, Request: class {}, Response, AbortController, setTimeout, clearTimeout,
+    })
+    let install
+    listeners.install({ waitUntil: (promise) => (install = promise) })
+
+    await assert.rejects(install, /Indisponível/)
+    assert.deepEqual(stored, [])
+  })
 })

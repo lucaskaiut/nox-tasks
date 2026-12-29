@@ -20,7 +20,11 @@ self.addEventListener('install', (event) => {
       // Nome com hash = conteúdo imutável: só baixa o que mudou desde a última versão.
       await Promise.all(
         FILES.map(async (file) => {
-          if (!(await assets.match(file, { ignoreVary: true }))) await assets.add(file)
+          if (await assets.match(file, { ignoreVary: true })) return
+          const response = await fetch(file)
+          // Arquivo que já saiu do ar volta como index.html (200): cancela e tenta na próxima visita.
+          if (!response.ok || response.headers.get('content-type')?.includes('text/html')) throw new Error(`Indisponível: ${file}`)
+          await assets.put(file, response)
         }),
       )
       const shell = await caches.open(SHELL)
