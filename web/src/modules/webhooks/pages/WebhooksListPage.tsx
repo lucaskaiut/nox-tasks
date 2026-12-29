@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { Pencil, Plus, Trash2, Webhook as WebhookIcon } from 'lucide-react'
 import {
   Badge,
-  Button,
   ButtonLink,
   ConfirmDialog,
   DataTable,
@@ -68,11 +67,13 @@ export default function WebhooksListPage() {
     {
       key: 'method',
       header: 'Método',
+      mobile: 'hidden',
       render: (webhook) => <Badge>{webhook.method}</Badge>,
     },
     {
       key: 'status',
       header: 'Status',
+      mobile: 'aside',
       render: (webhook) =>
         webhook.is_active ? (
           <Badge variant="success">Ativo</Badge>
@@ -83,33 +84,9 @@ export default function WebhooksListPage() {
     {
       key: 'created_at',
       header: 'Criado em',
+      mobile: 'hidden',
       render: (webhook) => (
         <span className="text-muted">{webhook.created_at ? formatDate(webhook.created_at) : '-'}</span>
-      ),
-    },
-    {
-      key: 'actions',
-      header: <span className="sr-only">Ações</span>,
-      className: 'w-20 text-right',
-      render: (webhook: Webhook) => (
-        <div className="flex items-center justify-end gap-1">
-          {can(Permission.WEBHOOK_UPDATE) && (
-            <ButtonLink to={`/webhooks/${webhook.id}/edit`} variant="ghost" size="sm">
-              <Pencil className="size-4" />
-            </ButtonLink>
-          )}
-          {can(Permission.WEBHOOK_DELETE) && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setWebhookToDelete(webhook)}
-              aria-label={`Remover webhook ${webhook.name}`}
-              className="text-danger hover:bg-danger-soft hover:text-danger"
-            >
-              <Trash2 className="size-4" />
-            </Button>
-          )}
-        </div>
       ),
     },
   ]
@@ -120,14 +97,7 @@ export default function WebhooksListPage() {
         title="Webhooks"
         description="Configure notificações HTTP para eventos do sistema."
         breadcrumb={[{ label: 'Dashboard', to: '/dashboard' }, { label: 'Webhooks' }]}
-        actions={
-          <Can permission={Permission.WEBHOOK_CREATE}>
-            <ButtonLink to="/webhooks/create">
-              <Plus className="size-4" />
-              Novo webhook
-            </ButtonLink>
-          </Can>
-        }
+        primary={{ label: 'Novo webhook', icon: Plus, to: '/webhooks/create', hidden: !can(Permission.WEBHOOK_CREATE) }}
       />
 
       <PageContent>
@@ -136,6 +106,12 @@ export default function WebhooksListPage() {
           columns={columns}
           rows={query.data ?? []}
           rowKey={(webhook) => webhook.id}
+          rowLabel={(webhook) => webhook.name}
+          rowTo={can(Permission.WEBHOOK_UPDATE) ? (webhook) => `/webhooks/${webhook.id}/edit` : undefined}
+          rowActions={(webhook) => [
+            { label: 'Editar', icon: Pencil, to: `/webhooks/${webhook.id}/edit`, hidden: !can(Permission.WEBHOOK_UPDATE) },
+            { label: 'Remover', icon: Trash2, danger: true, onSelect: () => setWebhookToDelete(webhook), hidden: !can(Permission.WEBHOOK_DELETE) },
+          ]}
           loading={query.isPending}
           emptyState={
             <EmptyState

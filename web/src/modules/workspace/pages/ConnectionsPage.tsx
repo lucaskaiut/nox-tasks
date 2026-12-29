@@ -38,6 +38,7 @@ export default function ConnectionsPage() {
         eyebrow="Integrações"
         title="Conexões de IA"
         description="Conecte um agente (Claude, Cursor e outros clientes MCP) para que ele consulte e organize projetos e tarefas em seu nome."
+        primary={{ label: 'Nova conexão', icon: Plus, onSelect: () => setCreating(true) }}
         actions={
           <Button variant="primary" icon={<Plus className="size-3.5" />} onClick={() => setCreating(true)}>
             Nova conexão
@@ -45,8 +46,8 @@ export default function ConnectionsPage() {
         }
       />
 
-      <div className="mb-6 grid gap-4 md:grid-cols-3">
-        <div className="flex gap-3 rounded-ws bg-ws-panel shadow-ws p-4 md:col-span-2">
+      <div className="mb-6 grid gap-4 max-md:mb-3 max-md:gap-3 md:grid-cols-3">
+        <div className="flex gap-3 rounded-ws bg-ws-panel shadow-ws p-4 max-md:rounded-ws-lg max-md:shadow-ws-xs md:col-span-2">
           <ShieldCheck className="size-5 shrink-0 text-ws-accent" aria-hidden="true" />
           <div className="text-[13px] text-ws-ink-2">
             <p className="font-medium text-ws-ink">O agente age como você — e só como você.</p>
@@ -56,9 +57,9 @@ export default function ConnectionsPage() {
             </p>
           </div>
         </div>
-        <div className="rounded-ws bg-ws-panel shadow-ws p-4">
+        <div className="rounded-ws bg-ws-panel shadow-ws p-4 max-md:rounded-ws-lg max-md:shadow-ws-xs">
           <p className="ws-eyebrow">Endereço do servidor</p>
-          <button type="button" onClick={() => copy(serverUrl)} className="mt-1.5 flex w-full items-center gap-2 text-left tabular-nums text-[12px] break-all text-ws-ink hover:text-ws-accent">
+          <button type="button" onClick={() => copy(serverUrl)} className="mt-1.5 flex w-full items-center gap-2 text-left max-md:min-h-11 tabular-nums text-[12px] break-all text-ws-ink hover:text-ws-accent">
             {serverUrl}
             <Copy className="size-3.5 shrink-0" />
           </button>

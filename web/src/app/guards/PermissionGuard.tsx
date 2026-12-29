@@ -3,6 +3,7 @@ import { ShieldAlert } from 'lucide-react'
 import type { Permission } from '@/shared/constants/permissions'
 import { usePermissions } from '@/shared/hooks/usePermissions'
 import { useIsUmbrellaTenant } from '@/shared/hooks/useIsUmbrellaTenant'
+import { useIsMobile } from '@/shared/mobile'
 import { ButtonLink, Card, EmptyState } from '@/shared/design-system'
 
 interface PermissionGuardProps {
@@ -29,6 +30,7 @@ export function PermissionGuard({
 }: PermissionGuardProps) {
   const { can, canAny } = usePermissions()
   const isUmbrella = useIsUmbrellaTenant()
+  const isMobile = useIsMobile()
 
   const allowed =
     (!requiresUmbrella || isUmbrella) &&
@@ -42,6 +44,7 @@ export function PermissionGuard({
     return (
       <Card>
         <EmptyState
+          ignoreFailure
           icon={ShieldAlert}
           title="Acesso restrito"
           description={
@@ -52,8 +55,8 @@ export function PermissionGuard({
                 : 'Você não possui permissão para acessar esta área. Fale com o administrador da sua organização.'
           }
           action={
-            <ButtonLink to="/dashboard" variant="secondary">
-              Voltar ao dashboard
+            <ButtonLink to={isMobile ? '/w/menu' : '/dashboard'} variant="secondary">
+              {isMobile ? 'Ir para o menu' : 'Voltar ao dashboard'}
             </ButtonLink>
           }
         />

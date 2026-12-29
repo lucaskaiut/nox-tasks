@@ -14,7 +14,7 @@ export function Checkbox({ label, description, className, id, ...props }: Checkb
     <label
       htmlFor={checkboxId}
       className={cn(
-        'group flex cursor-pointer items-start gap-3 select-none',
+        'group flex cursor-pointer items-start gap-3 select-none max-md:min-h-11 max-md:py-2',
         props.disabled && 'cursor-not-allowed opacity-60',
         className,
       )}
@@ -24,7 +24,7 @@ export function Checkbox({ label, description, className, id, ...props }: Checkb
         <span
           aria-hidden="true"
           className={cn(
-            'flex size-4.5 items-center justify-center rounded-[6px] bg-surface-3 transition-colors',
+            'flex size-4.5 max-md:size-5.5 items-center justify-center rounded-[6px] bg-surface-3 transition-colors',
             'peer-checked:bg-primary peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring',
           )}
         >

@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQueryClient, type Query } from '@tanstack/react-query'
 import { Building2 } from 'lucide-react'
 import { authService } from '@/modules/auth/services/auth.service'
 import { Select } from '@/shared/design-system'
@@ -21,9 +21,10 @@ export function TenantSelector() {
     mutationFn: authService.selectTenant,
     onSuccess: async (tenant) => {
       setSelectedTenantId(tenant.id)
-      await queryClient.invalidateQueries({
-        predicate: (query) => query.queryKey[0] !== 'session',
-      })
+      // Nada da empresa anterior pode aparecer enquanto a nova carrega.
+      const tenantData = { predicate: (query: Query) => query.queryKey[0] !== 'session' }
+      queryClient.removeQueries({ ...tenantData, type: 'inactive' })
+      await queryClient.resetQueries(tenantData)
     },
     onError: () => {
       toast.error('Falha ao trocar empresa', 'Não foi possível selecionar o tenant informado.')
@@ -39,7 +40,7 @@ export function TenantSelector() {
       <Building2 className="size-4 shrink-0 text-muted" aria-hidden="true" />
       <Select
         aria-label="Selecionar empresa"
-        className="h-9 min-w-40"
+        className="h-9 min-w-40 max-md:bg-surface max-md:shadow-card"
         disabled={switchTenant.isPending}
         value={selectedTenantId ?? ''}
         options={availableTenants.map((tenant) => ({

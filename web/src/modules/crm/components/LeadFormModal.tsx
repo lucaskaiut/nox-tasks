@@ -167,6 +167,7 @@ export function LeadFormModal({
 
           <Field label="Telefone">
             <Input
+              type="tel"
               value={form.phone}
               onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))}
               placeholder="(41) 99999-9999"
@@ -179,7 +180,7 @@ export function LeadFormModal({
             <Input
               value={form.source}
               onChange={(e) => setForm((f) => ({ ...f, source: e.target.value }))}
-              placeholder="Ex.: site, indicacao, whatsapp"
+              placeholder="Ex.: site, indicação, whatsapp"
             />
           </Field>
 

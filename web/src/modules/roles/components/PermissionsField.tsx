@@ -47,12 +47,12 @@ export function PermissionsField({ name = 'permissions' }: { name?: string }) {
                       <button
                         type="button"
                         onClick={() => toggleGroup(values, allSelected)}
-                        className="text-xs font-medium text-primary transition-colors hover:text-primary-hover"
+                        className="text-xs font-medium text-primary transition-colors hover:text-primary-hover max-md:-my-2.5 max-md:min-h-11 max-md:text-[14px]"
                       >
                         {allSelected ? 'Desmarcar tudo' : 'Selecionar tudo'}
                       </button>
                     </div>
-                    <div className="space-y-2.5">
+                    <div className="space-y-2.5 max-md:space-y-0">
                       {group.permissions.map((permission) => (
                         <Checkbox
                           key={permission.value}

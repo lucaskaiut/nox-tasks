@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { Building2, Plus } from 'lucide-react'
 import {
@@ -14,6 +13,9 @@ import {
   type Column,
 } from '@/shared/design-system'
 import { Can } from '@/app/guards/PermissionGuard'
+import { FilterPanel, useScreenState } from '@/shared/mobile'
+import { useIsUmbrellaTenant } from '@/shared/hooks/useIsUmbrellaTenant'
+import { usePermissions } from '@/shared/hooks/usePermissions'
 import { Permission } from '@/shared/constants/permissions'
 import { useDebounce } from '@/shared/hooks/useDebounce'
 import { formatDate } from '@/shared/utils/format'
@@ -25,10 +27,11 @@ const PER_PAGE = 10
 
 export default function TenantsListPage() {
   const [searchParams, setSearchParams] = useSearchParams()
-  const [search, setSearch] = useState(searchParams.get('search') ?? '')
+  const [search, setSearch] = useScreenState('search', searchParams.get('search') ?? '')
   const debouncedSearch = useDebounce(search)
   const page = Number(searchParams.get('page') ?? 1)
 
+  const { can } = usePermissions()
   const query = useTenantChildrenQuery({ page, per_page: PER_PAGE, search: debouncedSearch || undefined })
 
   const updateParams = (next: { page?: number; search?: string }) => {
@@ -47,6 +50,8 @@ export default function TenantsListPage() {
     )
   }
 
+  const canCreate = useIsUmbrellaTenant() && can(Permission.TENANT_CREATE)
+
   const columns: Array<Column<Tenant>> = [
     {
       key: 'name',
@@ -61,6 +66,7 @@ export default function TenantsListPage() {
     {
       key: 'document',
       header: 'Documento',
+      mobile: 'hidden',
       render: (tenant) => <span className="text-muted">{formatDocument(tenant.document)}</span>,
     },
     {
@@ -71,11 +77,13 @@ export default function TenantsListPage() {
     {
       key: 'users_count',
       header: 'Usuários',
+      mobile: 'label',
       render: (tenant) => <span className="text-muted">{tenant.users_count ?? 0}</span>,
     },
     {
       key: 'created_at',
       header: 'Criada em',
+      mobile: 'hidden',
       render: (tenant) => <span className="text-muted">{formatDate(tenant.created_at)}</span>,
     },
   ]
@@ -86,17 +94,20 @@ export default function TenantsListPage() {
         title="Empresas"
         description="Gerencie as empresas do seu grupo."
         breadcrumb={[{ label: 'Dashboard', to: '/dashboard' }, { label: 'Empresas' }]}
-        actions={
-          <Can permission={Permission.TENANT_CREATE} requiresUmbrella>
-            <ButtonLink to="/tenants/create">
-              <Plus className="size-4" />
-              Nova empresa
-            </ButtonLink>
-          </Can>
-        }
+        primary={{ label: 'Nova empresa', icon: Plus, to: '/tenants/create', hidden: !canCreate }}
       />
 
       <PageContent>
+        <FilterPanel
+          search={{
+            value: search,
+            onChange: (value) => {
+              setSearch(value)
+              updateParams({ search: value })
+            },
+            placeholder: 'Buscar empresa',
+          }}
+          desktop={
         <FilterBar>
           <SearchInput
             placeholder="Buscar por nome, domínio ou e-mail..."
@@ -108,6 +119,8 @@ export default function TenantsListPage() {
             }}
           />
         </FilterBar>
+          }
+        />
 
         <DataTable
           caption="Lista de empresas"

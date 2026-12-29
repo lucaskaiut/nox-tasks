@@ -14,7 +14,8 @@ import {
   TrendingUp,
   Wallet,
 } from 'lucide-react'
-import { Alert, Badge, Button, Card, CardContent, CardHeader, EmptyState, PageHeader, Skeleton } from '@/shared/design-system'
+import { Alert, Badge, Button, Card, CardContent, CardHeader, EmptyState, PageHeader, SegmentedControl, Skeleton } from '@/shared/design-system'
+import { useIsMobile } from '@/shared/mobile'
 import { cn } from '@/shared/utils/cn'
 import { useIsOwnerOrAdmin, useOwnerPanel } from '../hooks/useOwnerPanel'
 import type {
@@ -288,6 +289,7 @@ function AgentCard({ agent }: { agent: OwnerPanelAgent }) {
 
 export default function OwnerPanelPage() {
   const isOwnerOrAdmin = useIsOwnerOrAdmin()
+  const isMobile = useIsMobile()
   const [period, setPeriod] = useState<OwnerPanelPeriod>('7d')
   const { data, isLoading, isError, refetch, isFetching } = useOwnerPanel(period)
 
@@ -296,7 +298,7 @@ export default function OwnerPanelPage() {
   }
 
   return (
-    <div className="space-y-6 pb-10">
+    <div className="space-y-6 pb-10 max-md:space-y-3 max-md:pb-0">
       <PageHeader
         title="Painel do dono"
         description="Visão executiva da empresa, diretoria, agentes e atividade recente."
@@ -332,6 +334,8 @@ export default function OwnerPanelPage() {
         }
       />
 
+      {isMobile && <SegmentedControl value={period} onChange={setPeriod} options={PERIOD_OPTIONS} />}
+
       {isError && (
         <Alert variant="danger" title="Erro ao carregar o painel">
           Não foi possível carregar os dados do painel. Tente atualizar novamente.
@@ -350,7 +354,7 @@ export default function OwnerPanelPage() {
       ) : (
         <>
           {/* A. EMPRESA */}
-          <section className="space-y-4">
+          <section className="space-y-4 max-md:space-y-3">
             {/* Precisa de você — sempre primeiro */}
             <Card>
               <CardHeader
@@ -402,7 +406,7 @@ export default function OwnerPanelPage() {
             </Card>
 
             {/* Caixa + Comercial */}
-            <div className="grid gap-4 lg:grid-cols-2">
+            <div className="grid gap-4 max-md:gap-3 lg:grid-cols-2">
               <Card>
                 <CardHeader
                   title="Caixa"
@@ -411,31 +415,31 @@ export default function OwnerPanelPage() {
                 />
                 <CardContent className="space-y-4">
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                    <div className="rounded-lg bg-background p-3 border border-surface-3">
+                    <div className="rounded-lg bg-background p-3 border border-surface-3 max-md:border-0 max-md:bg-surface-2">
                       <div className="text-xs text-muted">Saldo consolidado</div>
                       <div className="mt-1 text-base font-semibold text-foreground">
                         {formatCurrency(data.company.cash.consolidated_balance)}
                       </div>
                     </div>
-                    <div className="rounded-lg bg-background p-3 border border-surface-3">
+                    <div className="rounded-lg bg-background p-3 border border-surface-3 max-md:border-0 max-md:bg-surface-2">
                       <div className="text-xs text-muted">Recebido no mês</div>
                       <div className="mt-1 text-base font-semibold text-success">
                         {formatCurrency(data.company.cash.received_this_month)}
                       </div>
                     </div>
-                    <div className="rounded-lg bg-background p-3 border border-surface-3">
+                    <div className="rounded-lg bg-background p-3 border border-surface-3 max-md:border-0 max-md:bg-surface-2">
                       <div className="text-xs text-muted">MRR</div>
                       <div className="mt-1 text-base font-semibold text-foreground">
                         {formatCurrency(data.company.cash.mrr)}
                       </div>
                     </div>
-                    <div className="rounded-lg bg-background p-3 border border-surface-3">
+                    <div className="rounded-lg bg-background p-3 border border-surface-3 max-md:border-0 max-md:bg-surface-2">
                       <div className="text-xs text-muted">A receber (30d)</div>
                       <div className="mt-1 text-sm font-semibold text-foreground">
                         {formatCurrency(data.company.cash.receivable_next_30d)}
                       </div>
                     </div>
-                    <div className="rounded-lg bg-background p-3 border border-surface-3 col-span-2">
+                    <div className="rounded-lg bg-background p-3 border border-surface-3 max-md:border-0 max-md:bg-surface-2 col-span-2">
                       <div className="text-xs text-muted">Atrasado</div>
                       <div className="mt-1 text-sm font-semibold text-danger">
                         Receber: {formatCurrency(data.company.cash.overdue_receivable)} ({data.company.cash.overdue_receivable_count})
@@ -471,25 +475,25 @@ export default function OwnerPanelPage() {
                 />
                 <CardContent className="space-y-4">
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                    <div className="rounded-lg bg-background p-3 border border-surface-3">
+                    <div className="rounded-lg bg-background p-3 border border-surface-3 max-md:border-0 max-md:bg-surface-2">
                       <div className="text-xs text-muted">Em aberto</div>
                       <div className="mt-1 text-base font-semibold text-foreground">
                         {data.company.commercial.summary.open_leads}
                       </div>
                     </div>
-                    <div className="rounded-lg bg-background p-3 border border-surface-3">
+                    <div className="rounded-lg bg-background p-3 border border-surface-3 max-md:border-0 max-md:bg-surface-2">
                       <div className="text-xs text-muted">Novos (7d)</div>
                       <div className="mt-1 text-base font-semibold text-foreground">
                         {data.company.commercial.new_this_week}
                       </div>
                     </div>
-                    <div className="rounded-lg bg-background p-3 border border-surface-3">
+                    <div className="rounded-lg bg-background p-3 border border-surface-3 max-md:border-0 max-md:bg-surface-2">
                       <div className="text-xs text-muted">Respostas (7d)</div>
                       <div className="mt-1 text-base font-semibold text-foreground">
                         {data.company.commercial.responses_this_week}
                       </div>
                     </div>
-                    <div className="rounded-lg bg-background p-3 border border-surface-3">
+                    <div className="rounded-lg bg-background p-3 border border-surface-3 max-md:border-0 max-md:bg-surface-2">
                       <div className="text-xs text-muted">Conversões</div>
                       <div className="mt-1 text-base font-semibold text-success">
                         {data.company.commercial.summary.converted_leads} ({data.company.commercial.summary.conversion_rate}%)
@@ -517,7 +521,7 @@ export default function OwnerPanelPage() {
             </div>
 
             {/* Clientes + Entregas */}
-            <div className="grid gap-4 lg:grid-cols-2">
+            <div className="grid gap-4 max-md:gap-3 lg:grid-cols-2">
               <Card>
                 <CardHeader
                   title="Clientes e projetos ativos"

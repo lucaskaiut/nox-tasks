@@ -30,6 +30,8 @@ export function TokenSecretModal({
     <Modal
       open={open}
       onClose={onClose}
+      // Fechar sem querer perderia o token: só pelo botão.
+      dismissable={false}
       title="Token criado com sucesso"
       description="Copie e guarde o token em um local seguro."
       footer={
@@ -48,7 +50,7 @@ export function TokenSecretModal({
           <code className="min-w-0 flex-1 font-mono text-[13px] break-all text-foreground">
             {token}
           </code>
-          <Button variant="secondary" size="sm" onClick={copy} aria-label="Copiar token">
+          <Button size="sm" onClick={copy} aria-label="Copiar token">
             {copied ? <Check className="size-4 text-success" /> : <Copy className="size-4" />}
             {copied ? 'Copiado' : 'Copiar'}
           </Button>

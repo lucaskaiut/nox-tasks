@@ -7,16 +7,18 @@ import {
   DataTable,
   EmptyState,
   Field,
-  FilterBar,
   Input,
   Modal,
   Page,
   PageContent,
   PageHeader,
+  FilterBar,
+  SegmentedControl,
   Select,
   Switch,
   type Column,
 } from '@/shared/design-system'
+import { useIsMobile, useScreenState } from '@/shared/mobile'
 import { Can } from '@/app/guards/PermissionGuard'
 import { Permission } from '@/shared/constants/permissions'
 import { usePermissions } from '@/shared/hooks/usePermissions'
@@ -49,7 +51,8 @@ const EMPTY_FORM: CategoryFormState = {
 
 export default function FinanceCategoriesPage() {
   const { can } = usePermissions()
-  const [typeFilter, setTypeFilter] = useState<string>('')
+  const isMobile = useIsMobile()
+  const [typeFilter, setTypeFilter] = useScreenState<string>('typeFilter', '')
   const categoriesQuery = useFinanceCategories(typeFilter || undefined)
   const createCategory = useCreateFinanceCategory()
   const updateCategory = useUpdateFinanceCategory()
@@ -125,6 +128,7 @@ export default function FinanceCategoriesPage() {
     {
       key: 'type',
       header: 'Tipo',
+      mobile: 'aside',
       render: (cat) =>
         cat.type === 'income' ? (
           <Badge variant="success">Receita</Badge>
@@ -136,37 +140,7 @@ export default function FinanceCategoriesPage() {
       key: 'status',
       header: 'Status',
       render: (cat) =>
-        cat.is_active ? <Badge variant="success">Ativa</Badge> : <Badge>Inativa</Badge>,
-    },
-    {
-      key: 'actions',
-      header: <span className="sr-only">Ações</span>,
-      className: 'w-24 text-right',
-      render: (cat) => (
-        <div className="flex items-center justify-end gap-1">
-          {can(Permission.FINANCE_UPDATE) && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => openEdit(cat)}
-              aria-label={`Editar categoria ${cat.name}`}
-            >
-              <Pencil className="size-4" />
-            </Button>
-          )}
-          {can(Permission.FINANCE_DELETE) && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setToDelete(cat)}
-              aria-label={`Remover categoria ${cat.name}`}
-              className="text-danger hover:bg-danger-soft hover:text-danger"
-            >
-              <Trash2 className="size-4" />
-            </Button>
-          )}
-        </div>
-      ),
+        cat.is_active ? <Badge variant="success" className="max-md:hidden">Ativa</Badge> : <Badge>Inativa</Badge>,
     },
   ]
 
@@ -177,34 +151,39 @@ export default function FinanceCategoriesPage() {
       <PageHeader
         title="Categorias financeiras"
         description="Classifique receitas e despesas para o fluxo de caixa e relatórios."
-        actions={
-          <Can permission={Permission.FINANCE_CREATE}>
-            <Button onClick={openCreate}>
-              <Plus className="size-4" />
-              Nova categoria
-            </Button>
-          </Can>
-        }
+        primary={{ label: 'Nova categoria', icon: Plus, onSelect: openCreate, hidden: !can(Permission.FINANCE_CREATE) }}
       />
 
       <PageContent>
         <div className="space-y-4">
-          <FilterBar>
-            <div className="w-48">
+          {isMobile ? (
+            <SegmentedControl
+              value={typeFilter}
+              onChange={setTypeFilter}
+              options={[{ value: '', label: 'Todas' }, ...TRANSACTION_TYPE_OPTIONS]}
+            />
+          ) : (
+            <FilterBar>
               <Select
+                aria-label="Filtrar por tipo"
                 value={typeFilter}
-                onChange={(e) => setTypeFilter(e.target.value)}
-                placeholder="Todos os tipos"
-                options={TRANSACTION_TYPE_OPTIONS}
+                onChange={(e) => setTypeFilter(e.target.value as typeof typeFilter)}
+                className="w-48"
+                options={[{ value: '', label: 'Todos os tipos' }, ...TRANSACTION_TYPE_OPTIONS]}
               />
-            </div>
-          </FilterBar>
+            </FilterBar>
+          )}
 
           <DataTable
             rows={categoriesQuery.data ?? []}
             columns={columns}
             loading={categoriesQuery.isLoading}
             rowKey={(cat) => cat.id}
+            rowLabel={(cat) => cat.name}
+            rowActions={(cat) => [
+              { label: 'Editar', icon: Pencil, onSelect: () => openEdit(cat), hidden: !can(Permission.FINANCE_UPDATE) },
+              { label: 'Remover', icon: Trash2, danger: true, onSelect: () => setToDelete(cat), hidden: !can(Permission.FINANCE_DELETE) },
+            ]}
             emptyState={
               <EmptyState
                 icon={Tag}

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
-import { ArrowLeft, Menu, Sparkles, X } from 'lucide-react'
+import { ArrowLeft, History, Sparkles, SquarePen } from 'lucide-react'
 import { ButtonLink, Loading } from '@/shared/design-system'
 import { useDebounce } from '@/shared/hooks/useDebounce'
 import { useQueryClient } from '@tanstack/react-query'
@@ -19,6 +19,7 @@ import { MessageBubble } from '../components/MessageBubble'
 import { ChatInput } from '../components/ChatInput'
 import { Suggestions } from '../components/Suggestions'
 import { ToolActivityList } from '../components/ToolActivityList'
+import { BackButton, barButton, BottomSheet, useIsMobile, useScreenState } from '@/shared/mobile'
 import { cn } from '@/shared/utils/cn'
 
 function greeting(): string {
@@ -35,9 +36,10 @@ export default function AssistantPage() {
   const queryClient = useQueryClient()
   const user = useSessionStore((state) => state.user)
 
-  const [search, setSearch] = useState(searchParams.get('search') ?? '')
+  const [search, setSearch] = useScreenState('search', searchParams.get('search') ?? '')
   const debouncedSearch = useDebounce(search, 300)
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  const isMobile = useIsMobile()
   const [loadingMessages, setLoadingMessages] = useState(false)
 
   const conversationsQuery = useConversationsQuery({ per_page: 100, search: debouncedSearch || undefined })
@@ -116,6 +118,7 @@ export default function AssistantPage() {
   }
 
   const conversations = conversationsQuery.data?.data ?? []
+  const current = conversations.find((conversation) => conversation.id === id)
   const visibleMessages = chat.messages.filter(
     (message) => message.role === 'user' || (message.role === 'assistant' && message.content !== ''),
   )
@@ -134,47 +137,39 @@ export default function AssistantPage() {
   )
 
   return (
-    <div className="app-viewport-height flex overflow-hidden bg-background">
+    <div className="app-viewport-height flex overflow-hidden bg-background max-md:h-[calc(100dvh-var(--keyboard-h))]">
       <aside className="hidden w-72 shrink-0 border-r border-surface-3 md:block">{sidebar}</aside>
 
-      {sidebarOpen && (
-        <div className="fixed inset-0 z-40 flex md:hidden">
-          <div className="animate-fade-in absolute inset-0 bg-overlay" onClick={() => setSidebarOpen(false)} aria-hidden="true" />
-          <div className="animate-slide-in relative flex h-full w-80 max-w-[85vw] flex-col shadow-pop">
-            <div className="flex items-center justify-between border-b border-surface-3 bg-surface px-3 py-2">
-              <span className="px-1 text-sm font-semibold text-foreground">Conversas</span>
-              <button
-                type="button"
-                onClick={() => setSidebarOpen(false)}
-                aria-label="Fechar"
-                className="flex size-8 items-center justify-center rounded-lg text-muted hover:bg-surface-2 hover:text-foreground"
-              >
-                <X className="size-4.5" />
-              </button>
-            </div>
-            {sidebar}
-          </div>
-        </div>
+      {isMobile && (
+        <BottomSheet open={sidebarOpen} onClose={() => setSidebarOpen(false)} title="Conversas" full bodyClassName="px-1 pt-0">
+          {sidebar}
+        </BottomSheet>
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-14 shrink-0 items-center gap-1.5 border-b border-surface-3 bg-surface px-3">
-          <button
-            type="button"
-            onClick={() => setSidebarOpen(true)}
-            aria-label="Abrir conversas"
-            className="flex size-9 items-center justify-center rounded-lg text-muted hover:bg-surface-2 hover:text-foreground md:hidden"
-          >
-            <Menu className="size-5" />
-          </button>
+        {isMobile ? (
+          <header className="flex shrink-0 items-center gap-1 px-4 pt-[env(safe-area-inset-top)]">
+            <div className="flex h-14 min-w-0 flex-1 items-center gap-1">
+              <BackButton to="/w/menu" />
+              <h1 className="min-w-0 flex-1 truncate text-[17px] font-semibold text-foreground">{current?.title ?? 'Assistente'}</h1>
+              <button type="button" onClick={handleNew} aria-label="Nova conversa" className={barButton}>
+                <SquarePen className="size-5" />
+              </button>
+              <button type="button" onClick={() => setSidebarOpen(true)} aria-label="Conversas anteriores" className={cn(barButton, '-mr-2.5')}>
+                <History className="size-5" />
+              </button>
+            </div>
+          </header>
+        ) : (
+          <header className="flex h-14 shrink-0 items-center gap-1.5 border-b border-surface-3 bg-surface px-3">
+            <ButtonLink to="/dashboard" variant="ghost" size="sm">
+              <ArrowLeft className="size-4" />
+              <span className="hidden sm:inline">Voltar</span>
+            </ButtonLink>
+          </header>
+        )}
 
-          <ButtonLink to="/dashboard" variant="ghost" size="sm">
-            <ArrowLeft className="size-4" />
-            <span className="hidden sm:inline">Voltar</span>
-          </ButtonLink>
-        </header>
-
-        <main className="min-h-0 flex-1 overflow-y-auto">
+        <main className="min-h-0 flex-1 overflow-y-auto max-md:overscroll-contain">
           <div
             className={cn(
               'mx-auto max-w-3xl px-4 py-6',
@@ -200,10 +195,10 @@ export default function AssistantPage() {
           </div>
         </main>
 
-        <footer className="shrink-0 border-t border-surface-3 px-4 py-3">
+        <footer className="shrink-0 border-t border-surface-3 px-4 py-3 max-md:border-0 max-md:px-3 max-md:pt-1 max-md:pb-[calc(8px+env(safe-area-inset-bottom))]">
           <div className="mx-auto max-w-3xl">
             <ChatInput disabled={chat.isStreaming} onSend={handleSend} onStop={chat.abort} />
-            <p className="mt-2 text-center text-[11px] text-subtle">
+            <p className="mt-2 text-center text-[11px] text-subtle max-md:mt-1.5 max-md:text-[12px]">
               O assistente pode cometer erros. Confirme informações importantes.
             </p>
           </div>
@@ -239,7 +234,7 @@ function EmptyState({ name, onSelect }: { name: string; onSelect: (prompt: strin
         </p>
       </div>
 
-      <div className="animate-rise-in mt-10 w-full text-left" style={{ animationDelay: '60ms' }}>
+      <div className="animate-rise-in mt-10 w-full max-md:mt-6 text-left" style={{ animationDelay: '60ms' }}>
         <Suggestions onSelect={onSelect} />
       </div>
     </div>

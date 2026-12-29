@@ -13,11 +13,12 @@ export function Pagination({
   className?: string
 }) {
   if (meta.total === 0) return null
+  const single = meta.last_page <= 1
 
   return (
     <nav
       aria-label="Paginação"
-      className={cn('flex flex-wrap items-center justify-between gap-3', className)}
+      className={cn('flex flex-wrap items-center justify-between gap-3 max-md:px-1 max-md:[&_button]:h-11', className)}
     >
       <p className="text-[13px] text-muted">
         Exibindo <span className="font-medium text-foreground">{meta.from ?? 0}</span>–
@@ -25,7 +26,7 @@ export function Pagination({
         <span className="font-medium text-foreground">{meta.total}</span>
       </p>
 
-      <div className="flex items-center gap-2">
+      <div className={cn('flex items-center gap-2', single && 'max-md:hidden')}>
         <Button
           variant="secondary"
           size="sm"

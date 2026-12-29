@@ -22,6 +22,10 @@ interface ApiErrorBody {
   errors?: Record<string, string[]>
 }
 
+/** Falhas internas podem trazer SQL, caminhos ou texto padrão do servidor: não vão para a tela. */
+const readable = (message: string | null | undefined, status: number) =>
+  status >= 500 && /SQLSTATE|server error|exception|connection:|\/var\/|\.php/i.test(message ?? '') ? null : message
+
 export function parseApiError(error: unknown): ApiError {
   if (error instanceof AxiosError) {
     const status = error.response?.status ?? 0
@@ -29,7 +33,7 @@ export function parseApiError(error: unknown): ApiError {
 
     return {
       status,
-      message: body.message || STATUS_MESSAGES[status] || STATUS_MESSAGES[500],
+      message: readable(body.message, status) || STATUS_MESSAGES[status] || STATUS_MESSAGES[500],
       fieldErrors: body.errors ?? {},
     }
   }
@@ -47,4 +51,9 @@ export function isApiError(error: unknown): error is ApiError {
     'message' in error &&
     'fieldErrors' in error
   )
+}
+
+/** Falha de rede ou do servidor — diferente de "não existe" ou "sem acesso". */
+export function isUnreachable(error: unknown): boolean {
+  return isApiError(error) && (error.status === 0 || error.status >= 500)
 }

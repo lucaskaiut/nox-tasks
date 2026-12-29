@@ -22,10 +22,12 @@ import {
   PageHeader,
   Pagination,
   Select,
+  Switch,
   Textarea,
   type Column,
 } from '@/shared/design-system'
 import { Can } from '@/app/guards/PermissionGuard'
+import { FilterPanel, FilterRow, useScreenState } from '@/shared/mobile'
 import { Permission } from '@/shared/constants/permissions'
 import { useDebounce } from '@/shared/hooks/useDebounce'
 import { usePermissions } from '@/shared/hooks/usePermissions'
@@ -93,15 +95,15 @@ function emptyTxForm(): TransactionFormState {
 export default function FinanceTransactionsPage() {
   const { can } = usePermissions()
 
-  const [page, setPage] = useState(1)
-  const [search, setSearch] = useState('')
+  const [page, setPage] = useScreenState('page', 1)
+  const [search, setSearch] = useScreenState('search', '')
   const debouncedSearch = useDebounce(search, 300)
-  const [typeFilter, setTypeFilter] = useState<FinanceTransactionType | ''>('')
-  const [statusFilter, setStatusFilter] = useState<FinanceTransactionStatus | ''>('')
-  const [overdueOnly, setOverdueOnly] = useState(false)
-  const [accountFilter, setAccountFilter] = useState('')
-  const [dueFrom, setDueFrom] = useState('')
-  const [dueTo, setDueTo] = useState('')
+  const [typeFilter, setTypeFilter] = useScreenState<FinanceTransactionType | ''>('typeFilter', '')
+  const [statusFilter, setStatusFilter] = useScreenState<FinanceTransactionStatus | ''>('statusFilter', '')
+  const [overdueOnly, setOverdueOnly] = useScreenState('overdueOnly', false)
+  const [accountFilter, setAccountFilter] = useScreenState('accountFilter', '')
+  const [dueFrom, setDueFrom] = useScreenState('dueFrom', '')
+  const [dueTo, setDueTo] = useScreenState('dueTo', '')
 
   const transactionsQuery = useFinanceTransactions({
     page,
@@ -246,6 +248,11 @@ export default function FinanceTransactionsPage() {
       setPayErrors(next)
       return
     }
+    if (!parsed.data.account_id && !paying.account) {
+      setPayErrors({ account_id: 'Escolha em qual conta o valor entrou ou saiu.' })
+      return
+    }
+    setPayErrors({})
 
     payTx.mutate(
       {
@@ -280,6 +287,7 @@ export default function FinanceTransactionsPage() {
     {
       key: 'type',
       header: 'Tipo',
+      mobile: 'hidden',
       render: (tx) =>
         tx.type === 'income' ? (
           <Badge variant="success">Receita</Badge>
@@ -290,6 +298,7 @@ export default function FinanceTransactionsPage() {
     {
       key: 'account',
       header: 'Conta',
+      mobile: 'hidden',
       render: (tx) => <span className="text-muted">{tx.account?.name ?? '—'}</span>,
     },
     {
@@ -303,7 +312,7 @@ export default function FinanceTransactionsPage() {
               {formatDate(tx.due_date)}
             </span>
             {tx.paid_at && (
-              <span className="block text-xs text-muted">Pago: {formatDate(tx.paid_at)}</span>
+              <span className="block text-xs text-muted max-md:hidden">Pago: {formatDate(tx.paid_at)}</span>
             )}
           </div>
         )
@@ -312,6 +321,7 @@ export default function FinanceTransactionsPage() {
     {
       key: 'amount',
       header: 'Valor',
+      mobile: 'aside',
       className: 'text-right tabular-nums',
       render: (tx) => (
         <span
@@ -333,61 +343,6 @@ export default function FinanceTransactionsPage() {
         return <Badge variant="warning">Pendente</Badge>
       },
     },
-    {
-      key: 'actions',
-      header: <span className="sr-only">Ações</span>,
-      className: 'w-32 text-right',
-      render: (tx) => (
-        <div className="flex items-center justify-end gap-1">
-          {can(Permission.FINANCE_UPDATE) && tx.status === 'pending' && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => openPay(tx)}
-              aria-label={`Liquidar ${tx.description}`}
-              title="Liquidar lançamento"
-              className="text-success hover:bg-success-soft hover:text-success"
-            >
-              <CheckCircle2 className="size-4" />
-            </Button>
-          )}
-          {can(Permission.FINANCE_UPDATE) && tx.status !== 'cancelled' && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => openEdit(tx)}
-              aria-label={`Editar ${tx.description}`}
-              title="Editar"
-            >
-              <Pencil className="size-4" />
-            </Button>
-          )}
-          {can(Permission.FINANCE_UPDATE) && tx.status === 'pending' && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setToCancel(tx)}
-              aria-label={`Cancelar ${tx.description}`}
-              title="Cancelar lançamento"
-            >
-              <Ban className="size-4" />
-            </Button>
-          )}
-          {can(Permission.FINANCE_DELETE) && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setToDelete(tx)}
-              aria-label={`Remover ${tx.description}`}
-              title="Remover"
-              className="text-danger hover:bg-danger-soft hover:text-danger"
-            >
-              <Trash2 className="size-4" />
-            </Button>
-          )}
-        </div>
-      ),
-    },
   ]
 
   const saving = createTx.isPending || updateTx.isPending
@@ -399,18 +354,31 @@ export default function FinanceTransactionsPage() {
       <PageHeader
         title="Contas a pagar e receber"
         description="Gerencie lançamentos financeiros, filtros por vencimento e liquidações."
-        actions={
-          <Can permission={Permission.FINANCE_CREATE}>
-            <Button onClick={openCreate}>
-              <Plus className="size-4" />
-              Novo lançamento
-            </Button>
-          </Can>
-        }
+        primary={{ label: 'Novo lançamento', icon: Plus, onSelect: openCreate, hidden: !can(Permission.FINANCE_CREATE) }}
       />
 
       <PageContent>
         <div className="space-y-4">
+          <FilterPanel
+            search={{
+              value: search,
+              onChange: (value) => {
+                setSearch(value)
+                setPage(1)
+              },
+              placeholder: 'Buscar lançamento',
+            }}
+            active={[typeFilter, statusFilter, accountFilter, dueFrom, dueTo, overdueOnly].filter(Boolean).length}
+            onClear={() => {
+              setTypeFilter('')
+              setStatusFilter('')
+              setAccountFilter('')
+              setDueFrom('')
+              setDueTo('')
+              setOverdueOnly(false)
+              setPage(1)
+            }}
+            desktop={
           <FilterBar>
             <Input
               value={search}
@@ -485,12 +453,87 @@ export default function FinanceTransactionsPage() {
               Apenas vencidos
             </Button>
           </FilterBar>
+            }
+          >
+            <FilterRow label="Tipo">
+              <Select
+                value={typeFilter}
+                onChange={(e) => {
+                  setTypeFilter(e.target.value as FinanceTransactionType | '')
+                  setPage(1)
+                }}
+                placeholder="Todos tipos"
+                options={TRANSACTION_TYPE_OPTIONS}
+              />
+            </FilterRow>
+            <FilterRow label="Status">
+              <Select
+                value={statusFilter}
+                onChange={(e) => {
+                  setStatusFilter(e.target.value as FinanceTransactionStatus | '')
+                  setPage(1)
+                }}
+                placeholder="Todos status"
+                options={TRANSACTION_STATUS_OPTIONS}
+              />
+            </FilterRow>
+            <FilterRow label="Conta">
+              <Select
+                value={accountFilter}
+                onChange={(e) => {
+                  setAccountFilter(e.target.value)
+                  setPage(1)
+                }}
+                placeholder="Todas contas"
+                options={accountOptions}
+              />
+            </FilterRow>
+            <FilterRow label="Vencimento de">
+            <Input
+              type="date"
+              aria-label="Vencimento de"
+              value={dueFrom}
+              onChange={(e) => {
+                setDueFrom(e.target.value)
+                setPage(1)
+              }}
+            />
+            </FilterRow>
+            <FilterRow label="Vencimento até">
+            <Input
+              type="date"
+              aria-label="Vencimento até"
+              value={dueTo}
+              onChange={(e) => {
+                setDueTo(e.target.value)
+                setPage(1)
+              }}
+            />
+            </FilterRow>
+            <label className="flex min-h-12 items-center justify-between text-[16px]">
+              Apenas vencidos
+              <Switch
+                checked={overdueOnly}
+                onCheckedChange={(checked) => {
+                  setOverdueOnly(checked)
+                  setPage(1)
+                }}
+              />
+            </label>
+          </FilterPanel>
 
           <DataTable
             rows={rows}
             columns={columns}
             loading={transactionsQuery.isLoading}
             rowKey={(tx) => tx.id}
+            rowLabel={(tx) => tx.description}
+            rowActions={(tx) => [
+              { label: 'Liquidar', icon: CheckCircle2, onSelect: () => openPay(tx), hidden: !can(Permission.FINANCE_UPDATE) || tx.status !== 'pending' },
+              { label: 'Editar', icon: Pencil, onSelect: () => openEdit(tx), hidden: !can(Permission.FINANCE_UPDATE) || tx.status === 'cancelled' },
+              { label: 'Cancelar lançamento', icon: Ban, onSelect: () => setToCancel(tx), hidden: !can(Permission.FINANCE_UPDATE) || tx.status !== 'pending' },
+              { label: 'Remover', icon: Trash2, danger: true, onSelect: () => setToDelete(tx), hidden: !can(Permission.FINANCE_DELETE) },
+            ]}
             emptyState={
               <EmptyState
                 icon={ReceiptText}
@@ -664,11 +707,11 @@ export default function FinanceTransactionsPage() {
         }
       >
         <div className="space-y-4">
-          <Field label="Conta" error={payErrors.account_id}>
+          <Field label="Conta" required={!paying?.account} error={payErrors.account_id}>
             <Select
               value={payForm.account_id}
               onChange={(e) => setPayForm((f) => ({ ...f, account_id: e.target.value }))}
-              placeholder="Manter conta do lançamento"
+              placeholder={paying?.account ? `Manter ${paying.account.name}` : 'Selecionar conta'}
               options={accountOptions}
             />
           </Field>
@@ -708,6 +751,7 @@ export default function FinanceTransactionsPage() {
         title="Cancelar lançamento"
         description={`Deseja cancelar o lançamento "${toCancel?.description}"?`}
         confirmLabel="Cancelar lançamento"
+        cancelLabel="Voltar"
         variant="danger"
       />
 

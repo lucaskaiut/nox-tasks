@@ -96,40 +96,11 @@ export default function CrmTagsPage() {
     {
       key: 'color',
       header: 'Cor',
+      mobile: 'hidden',
       render: (tag) => (
         <span className="text-xs text-muted">
           {CRM_COLOR_OPTIONS.find((c) => c.value === tag.color)?.label ?? tag.color}
         </span>
-      ),
-    },
-    {
-      key: 'actions',
-      header: <span className="sr-only">Ações</span>,
-      className: 'w-24 text-right',
-      render: (tag) => (
-        <div className="flex items-center justify-end gap-1">
-          {can(Permission.CRM_MANAGE) && (
-            <>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => openEdit(tag)}
-                aria-label={`Editar tag ${tag.name}`}
-              >
-                <Pencil className="size-4" />
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setToDelete(tag)}
-                aria-label={`Remover tag ${tag.name}`}
-                className="text-danger hover:bg-danger-soft hover:text-danger"
-              >
-                <Trash2 className="size-4" />
-              </Button>
-            </>
-          )}
-        </div>
       ),
     },
   ]
@@ -141,14 +112,7 @@ export default function CrmTagsPage() {
       <PageHeader
         title="Tags do CRM"
         description="Categorize leads por segmento, prioridade ou campanha."
-        actions={
-          <Can permission={Permission.CRM_MANAGE}>
-            <Button onClick={openCreate}>
-              <Plus className="size-4" />
-              Nova tag
-            </Button>
-          </Can>
-        }
+        primary={{ label: 'Nova tag', icon: Plus, onSelect: openCreate, hidden: !can(Permission.CRM_MANAGE) }}
       />
 
       <PageContent>
@@ -157,6 +121,11 @@ export default function CrmTagsPage() {
           columns={columns}
           loading={tagsQuery.isLoading}
           rowKey={(tag) => tag.id}
+          rowLabel={(tag) => tag.name}
+          rowActions={(tag) => [
+            { label: 'Editar', icon: Pencil, onSelect: () => openEdit(tag), hidden: !can(Permission.CRM_MANAGE) },
+            { label: 'Remover', icon: Trash2, danger: true, onSelect: () => setToDelete(tag), hidden: !can(Permission.CRM_MANAGE) },
+          ]}
           emptyState={
             <EmptyState
               icon={Tag}

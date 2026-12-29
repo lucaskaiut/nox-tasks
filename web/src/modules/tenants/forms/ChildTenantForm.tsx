@@ -1,6 +1,6 @@
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Button, ButtonLink, Card, CardContent, Form, Section, SelectField, TextField } from '@/shared/design-system'
+import { FormActions, Button, ButtonLink, Card, CardContent, Form, Section, SelectField, TextField } from '@/shared/design-system'
 import { isApiError } from '@/shared/api/errors'
 import { applyApiErrorsToForm } from '@/shared/utils/forms'
 import { onlyDigits } from '@/shared/utils/document'
@@ -59,9 +59,9 @@ export function ChildTenantForm({
           <Section title="Dados da empresa">
             <div className="grid gap-4 sm:grid-cols-2">
               <TextField name="tenant.name" label="Nome" required className="sm:col-span-2" />
-              <TextField name="tenant.document" label="CPF / CNPJ" required placeholder="Somente números" />
+              <TextField name="tenant.document" inputMode="numeric" label="CPF / CNPJ" required placeholder="Somente números" />
               <TextField name="tenant.email" label="E-mail" type="email" required />
-              <TextField name="tenant.phone" label="Telefone" required placeholder="(41) 99999-9999" />
+              <TextField name="tenant.phone" type="tel" label="Telefone" required placeholder="(41) 99999-9999" />
               <TextField name="tenant.domain" label="Domínio" required placeholder="empresa.com.br" />
             </div>
           </Section>
@@ -96,14 +96,14 @@ export function ChildTenantForm({
             />
           </Section>
 
-          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+          <FormActions>
             <ButtonLink to="/tenants" variant="secondary">
               Cancelar
             </ButtonLink>
             <Button type="submit" loading={submitting}>
               Criar empresa
             </Button>
-          </div>
+          </FormActions>
         </Form>
       </CardContent>
     </Card>

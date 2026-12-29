@@ -86,3 +86,7 @@ export function formatCurrency(value: string | number | null | undefined): strin
 
   return currencyFormatter.format(Number(value))
 }
+
+export function formatPercent(value: number): string {
+  return `${value.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`
+}

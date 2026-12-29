@@ -1,8 +1,8 @@
 import { Plus, Trash2 } from 'lucide-react'
 import { useFieldArray, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useNavigate } from 'react-router'
 import {
+  FormActions,
   Button,
   ButtonLink,
   Card,
@@ -19,6 +19,7 @@ import {
 } from '@/shared/design-system'
 import { isApiError } from '@/shared/api/errors'
 import { applyApiErrorsToForm } from '@/shared/utils/forms'
+import { useLeaveScreen } from '@/shared/mobile'
 import { useCreateWebhook, useWebhookEventsQuery } from '../hooks/useWebhooks'
 import {
   webhookSchema,
@@ -27,7 +28,7 @@ import {
 } from '../schemas/webhook.schema'
 
 export default function WebhookCreatePage() {
-  const navigate = useNavigate()
+  const leave = useLeaveScreen()
   const createWebhook = useCreateWebhook()
   const { data: events = [] } = useWebhookEventsQuery()
 
@@ -72,7 +73,7 @@ export default function WebhookCreatePage() {
       }
 
       await createWebhook.mutateAsync(payload)
-      navigate('/webhooks')
+      leave('/webhooks')
     } catch (error) {
       if (isApiError(error) && error.status === 422) {
         applyApiErrorsToForm(form, error)
@@ -158,14 +159,14 @@ export default function WebhookCreatePage() {
                 </div>
               </Section>
 
-              <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <FormActions>
                 <ButtonLink to="/webhooks" variant="secondary">
                   Cancelar
                 </ButtonLink>
                 <Button type="submit" loading={createWebhook.isPending}>
                   Criar webhook
                 </Button>
-              </div>
+              </FormActions>
             </Form>
           </CardContent>
         </Card>

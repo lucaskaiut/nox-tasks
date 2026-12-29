@@ -1,7 +1,8 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { Download, FileText, Lock, Paperclip, X } from 'lucide-react'
+import { useIsMobile } from '@/shared/mobile/useIsMobile'
 import { cn } from '@/shared/utils/cn'
-import { Button, IconButton } from '../ui'
+import { Button, Confirm, IconButton } from '../ui'
 import { acceptFiles, ATTACHMENT_ACCEPT } from '../lib/attachments'
 import { fileSize } from '../lib/format'
 import type { Attachment } from '../lib/types'
@@ -13,11 +14,13 @@ export function AttachButton({
   label = 'Anexar',
   loading,
   disabled,
+  iconOnly = false,
 }: {
   onFiles: (files: File[]) => void
   label?: string
   loading?: boolean
   disabled?: boolean
+  iconOnly?: boolean
 }) {
   const input = useRef<HTMLInputElement>(null)
 
@@ -41,10 +44,12 @@ export function AttachButton({
         variant="ghost"
         loading={loading}
         disabled={disabled}
-        icon={<Paperclip className="size-3.5" />}
+        icon={<Paperclip className={iconOnly ? 'size-5' : 'size-3.5'} />}
+        aria-label={iconOnly ? 'Anexar arquivos' : undefined}
+        className={iconOnly ? 'size-11 shrink-0 !px-0' : undefined}
         onClick={() => input.current?.click()}
       >
-        {label}
+        {!iconOnly && label}
       </Button>
     </>
   )
@@ -87,11 +92,15 @@ export function AttachmentList({
   onRemove?: (attachment: Attachment) => void
   compact?: boolean
 }) {
+  const isMobile = useIsMobile()
+  const [removing, setRemoving] = useState<Attachment | null>(null)
   if (!attachments.length) return null
 
   const images = attachments.filter((a) => a.is_image)
   const files = attachments.filter((a) => !a.is_image)
   const removable = (a: Attachment) => Boolean(onRemove && canRemove?.(a))
+  // No toque, o X não cabe sobre a miniatura: imagem removível ganha linha própria.
+  const rows = isMobile ? [...images.filter(removable), ...files] : files
 
   return (
     <div className="flex flex-col gap-2">
@@ -112,7 +121,7 @@ export function AttachmentList({
                   <Lock className="size-3 text-ws-ink-3" aria-label="Interno" />
                 </span>
               )}
-              {removable(image) && (
+              {removable(image) && !isMobile && (
                 <IconButton
                   label={`Remover ${image.name}`}
                   className="absolute top-1 right-1 size-5 bg-ws-panel/90 opacity-0 group-hover:opacity-100 focus:opacity-100"
@@ -125,9 +134,9 @@ export function AttachmentList({
           ))}
         </ul>
       )}
-      {files.length > 0 && (
+      {rows.length > 0 && (
         <ul className="flex flex-col">
-          {files.map((file) => (
+          {rows.map((file) => (
             <li key={file.id} className={cn('flex items-center gap-2 text-[13px]', compact ? 'py-1' : 'py-2')}>
               <FileText className="size-3.5 shrink-0 text-ws-ink-3" aria-hidden="true" />
               <a href={wsApi.tasks.downloadUrl(file.id)} className="min-w-0 flex-1 truncate text-ws-ink hover:underline">
@@ -135,11 +144,11 @@ export function AttachmentList({
               </a>
               {showVisibility && file.visibility === 'internal' && <Lock className="size-3 text-ws-ink-3" aria-label="Interno" />}
               <span className="tabular-nums text-[11px] text-ws-ink-3">{fileSize(file.size)}</span>
-              <a href={wsApi.tasks.downloadUrl(file.id)} aria-label={`Baixar ${file.name}`} className="text-ws-ink-3 hover:text-ws-ink">
+              <a href={wsApi.tasks.downloadUrl(file.id)} aria-label={`Baixar ${file.name}`} className="text-ws-ink-3 hover:text-ws-ink max-md:-my-2 max-md:flex max-md:size-11 max-md:items-center max-md:justify-center">
                 <Download className="size-3.5" />
               </a>
               {removable(file) && (
-                <IconButton label={`Remover ${file.name}`} className="size-6" onClick={() => onRemove?.(file)}>
+                <IconButton label={`Remover ${file.name}`} className="size-6" onClick={() => (isMobile ? setRemoving(file) : onRemove?.(file))}>
                   <X className="size-3.5" />
                 </IconButton>
               )}
@@ -147,6 +156,18 @@ export function AttachmentList({
           ))}
         </ul>
       )}
+      <Confirm
+        open={Boolean(removing)}
+        destructive
+        title="Remover anexo?"
+        description={removing?.name}
+        confirmLabel="Remover"
+        onClose={() => setRemoving(null)}
+        onConfirm={() => {
+          onRemove?.(removing!)
+          setRemoving(null)
+        }}
+      />
     </div>
   )
 }

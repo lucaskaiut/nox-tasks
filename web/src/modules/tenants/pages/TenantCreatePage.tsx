@@ -1,10 +1,10 @@
-import { useNavigate } from 'react-router'
 import { Page, PageContent, PageHeader } from '@/shared/design-system'
+import { useLeaveScreen } from '@/shared/mobile'
 import { ChildTenantForm } from '../forms/ChildTenantForm'
 import { useCreateChildTenant } from '../hooks/useTenants'
 
 export default function TenantCreatePage() {
-  const navigate = useNavigate()
+  const leave = useLeaveScreen()
   const createChildTenant = useCreateChildTenant()
 
   return (
@@ -24,7 +24,7 @@ export default function TenantCreatePage() {
           submitting={createChildTenant.isPending}
           onSubmit={async (payload) => {
             await createChildTenant.mutateAsync(payload)
-            navigate('/tenants')
+            leave('/tenants')
           }}
         />
       </PageContent>

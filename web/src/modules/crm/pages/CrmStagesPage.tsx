@@ -15,6 +15,7 @@ import {
   Select,
   type Column,
 } from '@/shared/design-system'
+import { useIsMobile } from '@/shared/mobile'
 import {
   useCreateCrmStage,
   useCrmStages,
@@ -96,10 +97,13 @@ export default function CrmStagesPage() {
     updateStage.mutate({ id: neighbor.id, payload: { position: current.position } })
   }
 
+  const isMobile = useIsMobile()
+
   const columns: Array<Column<CrmPipelineStage>> = [
     {
       key: 'position',
       header: 'Ordem',
+      mobile: 'hidden',
       className: 'w-28',
       render: (stage) => {
         const index = stages.findIndex((item) => item.id === stage.id)
@@ -130,6 +134,7 @@ export default function CrmStagesPage() {
     {
       key: 'name',
       header: 'Etapa',
+      mobile: 'title',
       render: (stage) => (
         <div className="flex items-center gap-2.5">
           <span
@@ -161,34 +166,9 @@ export default function CrmStagesPage() {
     {
       key: 'leads_count',
       header: 'Leads',
+      mobile: 'label',
       className: 'text-right tabular-nums',
       render: (stage) => <span className="text-muted">{stage.leads_count ?? 0}</span>,
-    },
-    {
-      key: 'actions',
-      header: <span className="sr-only">Ações</span>,
-      className: 'w-24 text-right',
-      render: (stage) => (
-        <div className="flex items-center justify-end gap-1">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => openEdit(stage)}
-            aria-label={`Editar etapa ${stage.name}`}
-          >
-            <Pencil className="size-4" />
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setToDelete(stage)}
-            aria-label={`Remover etapa ${stage.name}`}
-            className="text-danger hover:bg-danger-soft hover:text-danger"
-          >
-            <Trash2 className="size-4" />
-          </Button>
-        </div>
-      ),
     },
   ]
 
@@ -199,12 +179,7 @@ export default function CrmStagesPage() {
       <PageHeader
         title="Etapas do funil"
         description="Configure as colunas, cores, resultados e ordem do funil comercial."
-        actions={
-          <Button onClick={openCreate}>
-            <Plus className="size-4" />
-            Nova etapa
-          </Button>
-        }
+        primary={{ label: 'Nova etapa', icon: Plus, onSelect: openCreate }}
       />
 
       <PageContent>
@@ -213,6 +188,18 @@ export default function CrmStagesPage() {
           columns={columns}
           loading={stagesQuery.isLoading}
           rowKey={(stage) => stage.id}
+          rowLabel={(stage) => stage.name}
+          rowActions={(stage) => {
+            const index = stages.findIndex((item) => item.id === stage.id)
+
+            return [
+              { label: 'Editar', icon: Pencil, onSelect: () => openEdit(stage) },
+              // No desktop a ordem tem coluna própria.
+              { label: 'Mover para cima', icon: ArrowUp, onSelect: () => moveStage(index, -1), disabled: index <= 0, hidden: !isMobile },
+              { label: 'Mover para baixo', icon: ArrowDown, onSelect: () => moveStage(index, 1), disabled: index === stages.length - 1, hidden: !isMobile },
+              { label: 'Remover', icon: Trash2, danger: true, onSelect: () => setToDelete(stage) },
+            ]
+          }}
           emptyState={
             <EmptyState
               icon={Columns3}

@@ -1,6 +1,7 @@
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import {
+  FormActions,
   Button,
   ButtonLink,
   Card,
@@ -71,14 +72,14 @@ export function RoleForm({ mode, defaultValues, submitting, onSubmit }: RoleForm
             <PermissionsField />
           </Section>
 
-          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+          <FormActions>
             <ButtonLink to="/roles" variant="secondary">
               Cancelar
             </ButtonLink>
             <Button type="submit" loading={submitting}>
               {mode === 'create' ? 'Criar perfil' : 'Salvar alterações'}
             </Button>
-          </div>
+          </FormActions>
         </Form>
       </CardContent>
     </Card>

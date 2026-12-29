@@ -16,7 +16,8 @@ import {
   Select,
   type Column,
 } from '@/shared/design-system'
-import { formatCurrency } from '@/shared/utils/format'
+import { FilterPanel, FilterRow, useScreenState } from '@/shared/mobile'
+import { formatCurrency, formatPercent } from '@/shared/utils/format'
 import { useProfitabilityReport } from '../hooks/useFinance'
 import type {
   ProfitabilityClientRow,
@@ -31,13 +32,13 @@ const SCOPE_OPTIONS = [
 function renderMarginPercent(value: number | null) {
   if (value === null) return <span className="text-muted">—</span>
   const variant = value >= 30 ? 'success' : value >= 0 ? 'warning' : 'danger'
-  return <Badge variant={variant}>{value.toFixed(1)}%</Badge>
+  return <Badge variant={variant}>{formatPercent(value)}</Badge>
 }
 
 export default function FinanceProfitabilityPage() {
   const [startDate, setStartDate] = useState('')
   const [endDate, setEndDate] = useState('')
-  const [scope, setScope] = useState<'paid' | 'all'>('paid')
+  const [scope, setScope] = useScreenState<'paid' | 'all'>('scope', 'paid')
 
   const report = useProfitabilityReport({
     start_date: startDate || undefined,
@@ -54,24 +55,28 @@ export default function FinanceProfitabilityPage() {
     {
       key: 'count',
       header: 'Lançamentos',
+      mobile: 'hidden',
       className: 'text-right tabular-nums',
       render: (row) => <span className="text-muted">{row.transactions_count}</span>,
     },
     {
       key: 'revenue',
       header: 'Receita',
+      mobile: 'label',
       className: 'text-right tabular-nums',
       render: (row) => <span className="text-success">{formatCurrency(row.revenue)}</span>,
     },
     {
       key: 'cost',
       header: 'Custo',
+      mobile: 'label',
       className: 'text-right tabular-nums',
       render: (row) => <span className="text-danger">{formatCurrency(row.cost)}</span>,
     },
     {
       key: 'margin',
       header: 'Margem',
+      mobile: 'aside',
       className: 'text-right tabular-nums',
       render: (row) => (
         <span className={`font-semibold ${row.margin >= 0 ? 'text-foreground' : 'text-danger'}`}>
@@ -82,6 +87,7 @@ export default function FinanceProfitabilityPage() {
     {
       key: 'margin_percent',
       header: 'Margem %',
+      mobile: 'label',
       className: 'text-right',
       render: (row) => renderMarginPercent(row.margin_percent),
     },
@@ -103,24 +109,28 @@ export default function FinanceProfitabilityPage() {
     {
       key: 'count',
       header: 'Lançamentos',
+      mobile: 'hidden',
       className: 'text-right tabular-nums',
       render: (row) => <span className="text-muted">{row.transactions_count}</span>,
     },
     {
       key: 'revenue',
       header: 'Receita',
+      mobile: 'label',
       className: 'text-right tabular-nums',
       render: (row) => <span className="text-success">{formatCurrency(row.revenue)}</span>,
     },
     {
       key: 'cost',
       header: 'Custo',
+      mobile: 'label',
       className: 'text-right tabular-nums',
       render: (row) => <span className="text-danger">{formatCurrency(row.cost)}</span>,
     },
     {
       key: 'margin',
       header: 'Margem',
+      mobile: 'aside',
       className: 'text-right tabular-nums',
       render: (row) => (
         <span className={`font-semibold ${row.margin >= 0 ? 'text-foreground' : 'text-danger'}`}>
@@ -131,6 +141,7 @@ export default function FinanceProfitabilityPage() {
     {
       key: 'margin_percent',
       header: 'Margem %',
+      mobile: 'label',
       className: 'text-right',
       render: (row) => renderMarginPercent(row.margin_percent),
     },
@@ -145,6 +156,14 @@ export default function FinanceProfitabilityPage() {
 
       <PageContent>
         <div className="space-y-6">
+          <FilterPanel
+            active={[startDate, endDate, scope === 'all'].filter(Boolean).length}
+            onClear={() => {
+              setStartDate('')
+              setEndDate('')
+              setScope('paid')
+            }}
+            desktop={
           <FilterBar>
             <div className="w-52">
               <Select
@@ -168,6 +187,18 @@ export default function FinanceProfitabilityPage() {
               className="w-40"
             />
           </FilterBar>
+            }
+          >
+            <FilterRow label="Lançamentos">
+              <Select value={scope} onChange={(e) => setScope(e.target.value as 'paid' | 'all')} options={SCOPE_OPTIONS} />
+            </FilterRow>
+            <FilterRow label="Data inicial">
+              <Input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
+            </FilterRow>
+            <FilterRow label="Data final">
+              <Input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
+            </FilterRow>
+          </FilterPanel>
 
           {report.isLoading ? (
             <Loading />

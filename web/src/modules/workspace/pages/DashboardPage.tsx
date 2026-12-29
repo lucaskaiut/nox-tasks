@@ -1,7 +1,8 @@
-import { ArrowUpRight, FolderKanban, Plus } from 'lucide-react'
+import { ArrowUpRight, FolderKanban, FolderPlus, Plus } from 'lucide-react'
 import { Link } from 'react-router'
 import { useState } from 'react'
 import { Permission } from '@/shared/constants/permissions'
+import { useIsMobile } from '@/shared/mobile'
 import { cn } from '@/shared/utils/cn'
 import { Button, ButtonLink, Empty, ErrorBlock, LoadingBlock, PageHeader, Panel, Stat } from '../ui'
 import { ActivityFeed } from '../components/ActivityFeed'
@@ -78,6 +79,7 @@ export default function DashboardPage() {
   const { user, isClient, client, canManage, can } = useProfile()
   const dashboard = useDashboard()
   const projects = useProjects({ per_page: 6, archived: 'exclude' })
+  const isMobile = useIsMobile()
   const [creating, setCreating] = useState(false)
   const [creatingTask, setCreatingTask] = useState(false)
 
@@ -88,18 +90,20 @@ export default function DashboardPage() {
   const m = data.metrics
   const firstName = user?.name.split(' ')[0]
 
+  const summary = isClient
+      ? `Acompanhe o andamento dos projetos de ${client?.name}.`
+      : m.overdue_tasks > 0
+        ? `${m.overdue_tasks} ${m.overdue_tasks === 1 ? 'tarefa está atrasada' : 'tarefas estão atrasadas'} — vale olhar primeiro.`
+        : 'Nenhuma tarefa atrasada. Bom ritmo.'
+
   return (
     <div className="ws-rise">
       <PageHeader
         eyebrow={new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date())}
         title={`${greeting()}, ${firstName}.`}
-        description={
-          isClient
-            ? `Acompanhe o andamento dos projetos de ${client?.name}.`
-            : m.overdue_tasks > 0
-              ? `${m.overdue_tasks} ${m.overdue_tasks === 1 ? 'tarefa está atrasada' : 'tarefas estão atrasadas'} — vale olhar primeiro.`
-              : 'Nenhuma tarefa atrasada. Bom ritmo.'
-        }
+        description={summary}
+        primary={{ label: isClient ? 'Nova solicitação' : 'Nova tarefa', icon: Plus, onSelect: () => setCreatingTask(true), hidden: !can(Permission.TASK_CREATE) }}
+        menu={[{ label: 'Novo projeto', icon: FolderPlus, onSelect: () => setCreating(true), hidden: !canManage(Permission.PROJECT_CREATE) }]}
         actions={
           <>
             {can(Permission.TASK_CREATE) && (
@@ -120,7 +124,14 @@ export default function DashboardPage() {
         }
       />
 
-      <div className="mb-6 grid grid-cols-2 gap-y-5 rounded-ws bg-ws-panel shadow-ws px-5 py-5 md:grid-cols-3 xl:grid-cols-6">
+      {isMobile && (
+        <div className="mb-4">
+          <p className="text-[22px] leading-tight font-semibold text-ws-ink">{`${greeting()}, ${firstName}`}</p>
+          <p className="mt-1 text-[15px] text-ws-ink-2">{summary}</p>
+        </div>
+      )}
+
+      <div className="mb-6 grid grid-cols-2 gap-y-5 rounded-ws bg-ws-panel shadow-ws px-5 py-5 max-md:mb-3 max-md:gap-x-3 max-md:rounded-ws-lg max-md:px-4 max-md:shadow-ws-xs md:grid-cols-3 xl:grid-cols-6">
         <Stat label={isClient ? 'Em andamento' : 'Projetos ativos'} value={m.active_projects} />
         <Stat label="Tarefas abertas" value={m.open_tasks} hint={m.my_open_tasks !== null ? `${m.my_open_tasks} com você` : undefined} />
         <Stat label="Atrasadas" value={m.overdue_tasks} tone={m.overdue_tasks > 0 ? 'danger' : undefined} />
@@ -129,8 +140,8 @@ export default function DashboardPage() {
         <Stat label="Concluídas" value={m.completed_tasks} hint={`${m.completed_last_7_days} nos últimos 7 dias`} tone="accent" />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
-        <div className="flex min-w-0 flex-col gap-6">
+      <div className="grid gap-6 max-md:gap-3 lg:grid-cols-[minmax(0,1fr)_380px]">
+        <div className="flex min-w-0 flex-col gap-6 max-md:gap-3">
           <Panel
             eyebrow="Atenção"
             title="Tarefas prioritárias"
@@ -140,7 +151,7 @@ export default function DashboardPage() {
             {data.priority_tasks.length === 0 ? (
               <p className="px-4 py-6 text-[13px] text-ws-ink-3">Nenhuma tarefa urgente ou de alta prioridade em aberto.</p>
             ) : (
-              data.priority_tasks.map((task) => <TaskRow key={task.id} task={task} showVisibility={!isClient} />)
+              data.priority_tasks.slice(0, isMobile ? 5 : undefined).map((task) => <TaskRow key={task.id} task={task} showVisibility={!isClient} />)
             )}
           </Panel>
 
@@ -148,7 +159,7 @@ export default function DashboardPage() {
             {data.upcoming_deadlines.length === 0 ? (
               <p className="px-4 py-6 text-[13px] text-ws-ink-3">Nenhum prazo nas próximas duas semanas.</p>
             ) : (
-              data.upcoming_deadlines.map((task) => <TaskRow key={task.id} task={task} showVisibility={!isClient} />)
+              data.upcoming_deadlines.slice(0, isMobile ? 5 : undefined).map((task) => <TaskRow key={task.id} task={task} showVisibility={!isClient} />)
             )}
           </Panel>
 
@@ -185,7 +196,7 @@ export default function DashboardPage() {
           </Panel>
         </div>
 
-        <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-6 max-md:gap-3">
           <Panel eyebrow="Distribuição" title="Tarefas por status">
             <Distribution data={data.status_distribution} />
           </Panel>
@@ -193,7 +204,7 @@ export default function DashboardPage() {
             <PriorityBars data={data.priority_distribution} />
           </Panel>
           <Panel eyebrow="Recente" title={isClient ? 'Atualizações dos projetos' : 'Atividades recentes'}>
-            <ActivityFeed items={data.recent_activity} />
+            <ActivityFeed items={data.recent_activity.slice(0, isMobile ? 6 : undefined)} />
           </Panel>
         </div>
       </div>

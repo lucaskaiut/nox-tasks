@@ -1,9 +1,10 @@
-import { useMemo, useState } from 'react'
-import { Link } from 'react-router'
+import { useMemo, useRef, useState } from 'react'
+import { Link, useNavigate } from 'react-router'
 import {
   DndContext,
   DragOverlay,
-  PointerSensor,
+  MouseSensor,
+  TouchSensor,
   closestCorners,
   useDraggable,
   useDroppable,
@@ -15,12 +16,14 @@ import {
 import { CSS } from '@dnd-kit/utilities'
 import {
   Building2,
+  ArrowLeftRight,
   Clock,
   Filter,
   Kanban,
   Plus,
   Search,
   Settings2,
+  TrendingUp,
   Tag as TagIcon,
   User,
 } from 'lucide-react'
@@ -35,6 +38,7 @@ import {
   Select,
   Skeleton,
 } from '@/shared/design-system'
+import { FilterPanel, FilterRow, LaneTabs, MoveSheet, useFillHeight, useIsMobile, useScreenState } from '@/shared/mobile'
 import { Can } from '@/app/guards/PermissionGuard'
 import { Permission } from '@/shared/constants/permissions'
 import { usePermissions } from '@/shared/hooks/usePermissions'
@@ -46,7 +50,7 @@ import {
   useCrmLeads,
   useCrmStages,
   useCrmTags,
-  useUpdateCrmLead,
+  useMoveCrmLead,
 } from '../hooks/useCrm'
 import { LeadFormModal } from '../components/LeadFormModal'
 import {
@@ -56,10 +60,23 @@ import {
   type CrmPipelineStage,
 } from '../types/crm.types'
 
-function LeadCardContent({ lead, dragging = false }: { lead: CrmLead; dragging?: boolean }) {
+function LeadCardContent({
+  lead,
+  dragging = false,
+  onMoveRequest,
+}: {
+  lead: CrmLead
+  dragging?: boolean
+  /** Abre a escolha de etapa (modo aplicativo). */
+  onMoveRequest?: (lead: CrmLead) => void
+}) {
+  const navigate = useNavigate()
+  const isMobile = useIsMobile()
+
   return (
     <div
-      className={`rounded-xl border border-surface-3 bg-surface p-3.5 shadow-xs transition-shadow ${
+      onClick={isMobile ? () => navigate(`/crm/leads/${lead.id}`) : undefined}
+      className={`rounded-xl border border-surface-3 bg-surface p-3.5 shadow-xs transition-shadow max-md:border-0 max-md:shadow-card ${
         dragging ? 'rotate-1 shadow-pop ring-2 ring-primary/40' : 'hover:border-primary/40 hover:shadow-card'
       }`}
     >
@@ -67,7 +84,7 @@ function LeadCardContent({ lead, dragging = false }: { lead: CrmLead; dragging?:
         <Link
           to={`/crm/leads/${lead.id}`}
           onClick={(e) => e.stopPropagation()}
-          className="line-clamp-2 text-sm font-semibold text-foreground hover:text-primary"
+          className="line-clamp-2 text-sm font-semibold max-md:text-[15.5px] text-foreground hover:text-primary"
         >
           {lead.name}
         </Link>
@@ -79,7 +96,7 @@ function LeadCardContent({ lead, dragging = false }: { lead: CrmLead; dragging?:
       </div>
 
       {lead.company_name && (
-        <div className="mt-1 flex items-center gap-1.5 text-xs text-muted">
+        <div className="mt-1 flex items-center gap-1.5 text-xs text-muted max-md:text-[14px]">
           <Building2 className="size-3.5 shrink-0" aria-hidden="true" />
           <span className="truncate">{lead.company_name}</span>
         </div>
@@ -102,7 +119,7 @@ function LeadCardContent({ lead, dragging = false }: { lead: CrmLead; dragging?:
         ))}
       </div>
 
-      <div className="mt-3 flex items-center justify-between gap-2 border-t border-surface-3/60 pt-2.5 text-xs">
+      <div className="mt-3 flex items-center justify-between gap-2 border-t border-surface-3/60 pt-2.5 text-xs max-md:text-[13.5px]">
         <span className="font-semibold tabular-nums text-foreground">
           {lead.estimated_value !== null ? formatCurrency(lead.estimated_value) : '—'}
         </span>
@@ -112,6 +129,19 @@ function LeadCardContent({ lead, dragging = false }: { lead: CrmLead; dragging?:
         >
           <Clock className="size-3" aria-hidden="true" />
           {formatTimeInStage(lead.stage_changed_at, lead.created_at)}
+          {onMoveRequest && (
+            <button
+              type="button"
+              aria-label={`Mover ${lead.name} de etapa`}
+              onClick={(event) => {
+                event.stopPropagation()
+                onMoveRequest(lead)
+              }}
+              className="-my-3 -mr-2 flex size-11 items-center justify-center rounded-full active:bg-surface-2 md:hidden"
+            >
+              <ArrowLeftRight className="size-4.5" aria-hidden="true" />
+            </button>
+          )}
         </span>
       </div>
 
@@ -125,7 +155,15 @@ function LeadCardContent({ lead, dragging = false }: { lead: CrmLead; dragging?:
   )
 }
 
-function DraggableLeadCard({ lead, canMove }: { lead: CrmLead; canMove: boolean }) {
+function DraggableLeadCard({
+  lead,
+  canMove,
+  onMoveRequest,
+}: {
+  lead: CrmLead
+  canMove: boolean
+  onMoveRequest?: (lead: CrmLead) => void
+}) {
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
     id: lead.id,
     disabled: !canMove,
@@ -141,7 +179,7 @@ function DraggableLeadCard({ lead, canMove }: { lead: CrmLead; canMove: boolean 
       {...attributes}
       className={`${canMove ? 'cursor-grab active:cursor-grabbing' : ''} ${isDragging ? 'opacity-30' : ''}`}
     >
-      <LeadCardContent lead={lead} />
+      <LeadCardContent lead={lead} onMoveRequest={onMoveRequest} />
     </div>
   )
 }
@@ -152,12 +190,14 @@ function KanbanColumn({
   canMove,
   canCreate,
   onAddLead,
+  onMoveRequest,
 }: {
   stage: CrmPipelineStage
   leads: CrmLead[]
   canMove: boolean
   canCreate: boolean
   onAddLead: (stageId: string) => void
+  onMoveRequest?: (lead: CrmLead) => void
 }) {
   const { setNodeRef, isOver } = useDroppable({ id: stage.id })
   const totalValue = useMemo(
@@ -168,11 +208,11 @@ function KanbanColumn({
   return (
     <div
       ref={setNodeRef}
-      className={`flex w-76 shrink-0 flex-col rounded-2xl border bg-surface-2/60 transition-colors ${
+      className={`flex w-76 shrink-0 flex-col rounded-2xl border bg-surface-2/60 transition-colors max-md:h-full max-md:w-[min(calc(100vw-48px),384px)] max-md:snap-center max-md:rounded-xl max-md:border-0 ${
         isOver ? 'border-primary bg-primary/5' : 'border-surface-3'
       }`}
     >
-      <div className="flex items-center justify-between gap-2 border-b border-surface-3 px-3.5 py-3">
+      <div className="flex items-center justify-between gap-2 border-b border-surface-3 px-3.5 py-3 max-md:hidden">
         <div className="flex min-w-0 items-center gap-2">
           <span
             className="size-2.5 shrink-0 rounded-full"
@@ -194,17 +234,21 @@ function KanbanColumn({
         )}
       </div>
 
-      <div className="px-3.5 py-1.5 text-xs font-medium tabular-nums text-muted">
+      <div className="px-3.5 py-1.5 text-xs font-medium max-md:pt-3 max-md:text-[14px] tabular-nums text-muted">
+        <span className="md:hidden">{leads.length} {leads.length === 1 ? 'lead' : 'leads'} · </span>
         Total: {formatCurrency(totalValue)}
       </div>
 
-      <div className="flex min-h-36 flex-1 flex-col gap-2.5 p-2.5">
+      <div className="flex min-h-36 flex-1 flex-col gap-2.5 p-2.5 max-md:min-h-0 max-md:overflow-y-auto max-md:overscroll-contain max-md:pb-24">
         {leads.length === 0 ? (
           <div className="flex flex-1 items-center justify-center rounded-xl border border-dashed border-surface-3/80 px-3 py-6 text-center text-xs text-muted">
-            Arraste um lead para cá
+            <span className="max-md:hidden">Arraste um lead para cá</span>
+            <span className="text-[14.5px] md:hidden">Nenhum lead nesta etapa</span>
           </div>
         ) : (
-          leads.map((lead) => <DraggableLeadCard key={lead.id} lead={lead} canMove={canMove} />)
+          leads.map((lead) => (
+            <DraggableLeadCard key={lead.id} lead={lead} canMove={canMove} onMoveRequest={onMoveRequest} />
+          ))
         )}
       </div>
     </div>
@@ -216,10 +260,10 @@ export default function CrmFunnelPage() {
   const canCreate = can(Permission.CRM_CREATE)
   const canMove = can(Permission.CRM_UPDATE)
 
-  const [search, setSearch] = useState('')
-  const [sourceFilter, setSourceFilter] = useState('')
-  const [assigneeFilter, setAssigneeFilter] = useState('')
-  const [tagFilter, setTagFilter] = useState('')
+  const [search, setSearch] = useScreenState('search', '')
+  const [sourceFilter, setSourceFilter] = useScreenState('sourceFilter', '')
+  const [assigneeFilter, setAssigneeFilter] = useScreenState('assigneeFilter', '')
+  const [tagFilter, setTagFilter] = useScreenState('tagFilter', '')
 
   const [modalOpen, setModalOpen] = useState(false)
   const [defaultStageId, setDefaultStageId] = useState<string | undefined>(undefined)
@@ -238,12 +282,16 @@ export default function CrmFunnelPage() {
   })
 
   const createLead = useCreateCrmLead()
-  const moveLead = useUpdateCrmLead({ silent: true })
+  const moveLead = useMoveCrmLead()
+  const isMobile = useIsMobile()
+  const [moving, setMoving] = useState<CrmLead | null>(null)
+  const scrollerRef = useRef<HTMLDivElement>(null)
+  const boardRef = useRef<HTMLDivElement>(null)
 
   const sensors = useSensors(
-    useSensor(PointerSensor, {
-      activationConstraint: { distance: 6 },
-    }),
+    useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
+    // Toque longo arrasta; o toque comum continua rolando a lista.
+    useSensor(TouchSensor, { activationConstraint: { delay: 260, tolerance: 8 } }),
   )
 
   const allLeads = useMemo(() => leadsQuery.data?.data ?? [], [leadsQuery.data])
@@ -287,6 +335,11 @@ export default function CrmFunnelPage() {
     [filteredLeads, activeLeadId],
   )
 
+  const moveTo = (leadId: string, stageId: string) => {
+    const stage = stages.find((item) => item.id === stageId)
+    if (stage) moveLead.mutate({ id: leadId, stage })
+  }
+
   const handleDragStart = (event: DragStartEvent) => {
     setActiveLeadId(String(event.active.id))
   }
@@ -301,7 +354,7 @@ export default function CrmFunnelPage() {
     const lead = allLeads.find((item) => item.id === leadId)
     if (!lead || lead.stage?.id === targetStageId) return
 
-    moveLead.mutate({ id: leadId, payload: { stage_id: targetStageId } })
+    moveTo(leadId, targetStageId)
   }
 
   const openCreateModal = (stageId?: string) => {
@@ -310,12 +363,34 @@ export default function CrmFunnelPage() {
   }
 
   const loading = stagesQuery.isLoading || leadsQuery.isLoading
+  const boardReady = !loading && stages.length > 0
+  const boardHeight = useFillHeight(boardRef, isMobile && boardReady)
+  const lanes = stages.map((stage) => ({
+    id: stage.id,
+    label: stage.name,
+    color: getCrmColorHex(stage.color),
+    count: leadsByStage.get(stage.id)?.length ?? 0,
+  }))
+  const laneTabs = unstagedLeads.length
+    ? [...lanes, { id: 'none', label: 'Sem etapa', color: 'var(--app-fg-subtle)', count: unstagedLeads.length }]
+    : lanes
+  const clearFilters = () => {
+    setSourceFilter('')
+    setAssigneeFilter('')
+    setTagFilter('')
+  }
 
   return (
     <Page>
       <PageHeader
         title="Funil de vendas (CRM)"
         description="Acompanhe leads por etapa, filtre oportunidades e mova cards pelo funil."
+        primary={{ label: 'Novo lead', icon: Plus, onSelect: () => openCreateModal(), hidden: !canCreate }}
+        menu={[
+          { label: 'Relatório de funil', icon: TrendingUp, to: '/crm/reports/funnel' },
+          { label: 'Etapas do funil', icon: Settings2, to: '/crm/stages', hidden: !can(Permission.CRM_MANAGE) },
+          { label: 'Tags', icon: TagIcon, to: '/crm/tags' },
+        ]}
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <Link to="/crm/reports/funnel">
@@ -341,6 +416,11 @@ export default function CrmFunnelPage() {
 
       <PageContent>
         {/* Filtros */}
+        <FilterPanel
+          search={{ value: search, onChange: setSearch, placeholder: 'Buscar lead' }}
+          active={[sourceFilter, assigneeFilter, tagFilter].filter(Boolean).length}
+          onClear={clearFilters}
+          desktop={
         <div className="mb-5 grid gap-3 rounded-2xl border border-surface-3 bg-surface p-3.5 sm:grid-cols-2 lg:grid-cols-4">
           <div className="relative">
             <Search
@@ -382,8 +462,41 @@ export default function CrmFunnelPage() {
             ]}
           />
         </div>
+          }
+        >
+          <FilterRow label="Origem">
+          <Select
+            value={sourceFilter}
+            onChange={(e) => setSourceFilter(e.target.value)}
+            options={[
+              { value: '', label: 'Todas as origens' },
+              ...sourceOptions.map((src) => ({ value: src, label: src })),
+            ]}
+          />
+          </FilterRow>
+          <FilterRow label="Responsável">
+          <Select
+            value={assigneeFilter}
+            onChange={(e) => setAssigneeFilter(e.target.value)}
+            options={[
+              { value: '', label: 'Todos os responsáveis' },
+              ...(assigneesQuery.data ?? []).map((u) => ({ value: u.id, label: u.name })),
+            ]}
+          />
+          </FilterRow>
+          <FilterRow label="Tag">
+          <Select
+            value={tagFilter}
+            onChange={(e) => setTagFilter(e.target.value)}
+            options={[
+              { value: '', label: 'Todas as tags' },
+              ...(tagsQuery.data ?? []).map((t) => ({ value: t.id, label: t.name })),
+            ]}
+          />
+          </FilterRow>
+        </FilterPanel>
 
-        {(search || sourceFilter || assigneeFilter || tagFilter) && (
+        {!isMobile && (search || sourceFilter || assigneeFilter || tagFilter) && (
           <div className="mb-4 flex items-center justify-between text-xs text-muted">
             <span className="inline-flex items-center gap-1.5">
               <Filter className="size-3.5" aria-hidden="true" />
@@ -394,9 +507,7 @@ export default function CrmFunnelPage() {
               size="sm"
               onClick={() => {
                 setSearch('')
-                setSourceFilter('')
-                setAssigneeFilter('')
-                setTagFilter('')
+                clearFilters()
               }}
             >
               Limpar filtros
@@ -407,7 +518,7 @@ export default function CrmFunnelPage() {
         {loading ? (
           <div className="flex gap-4 overflow-x-auto pb-4">
             {[1, 2, 3, 4].map((i) => (
-              <Skeleton key={i} className="h-96 w-76 shrink-0 rounded-2xl" />
+              <Skeleton key={i} className="h-96 w-76 shrink-0 rounded-2xl max-md:h-[60dvh] max-md:w-[min(calc(100vw-48px),384px)]" />
             ))}
           </div>
         ) : stages.length === 0 ? (
@@ -433,17 +544,34 @@ export default function CrmFunnelPage() {
             onDragStart={handleDragStart}
             onDragEnd={handleDragEnd}
           >
-            <div className="flex items-start gap-4 overflow-x-auto pb-4">
-              {stages.map((stage) => (
-                <KanbanColumn
-                  key={stage.id}
-                  stage={stage}
-                  leads={leadsByStage.get(stage.id) ?? []}
-                  canMove={canMove}
-                  canCreate={canCreate}
-                  onAddLead={openCreateModal}
-                />
-              ))}
+            <div ref={boardRef} data-fill style={{ height: boardHeight }} className="max-md:flex max-md:flex-col">
+              <LaneTabs aria-label="Etapas do funil" className="md:hidden" lanes={laneTabs} scroller={scrollerRef} />
+              <div
+                ref={scrollerRef}
+                className={`flex items-start gap-4 overflow-x-auto pb-4 max-md:app-scroll-x max-md:-mx-4 max-md:min-h-0 max-md:flex-1 max-md:gap-3 max-md:px-4 max-md:pb-3 ${
+                  activeLeadId ? '' : 'max-md:snap-x max-md:snap-mandatory'
+                }`}
+              >
+                {stages.map((stage) => (
+                  <KanbanColumn
+                    key={stage.id}
+                    stage={stage}
+                    leads={leadsByStage.get(stage.id) ?? []}
+                    canMove={canMove}
+                    canCreate={canCreate}
+                    onAddLead={openCreateModal}
+                    onMoveRequest={canMove ? setMoving : undefined}
+                  />
+                ))}
+                {/* No aplicativo o quadro ocupa a tela: leads sem etapa viram uma coluna. */}
+                {isMobile && unstagedLeads.length > 0 && (
+                  <div className="flex h-full w-[min(calc(100vw-48px),384px)] shrink-0 snap-center flex-col gap-2.5 overflow-y-auto overscroll-contain rounded-xl bg-surface-2/60 p-2.5 pb-24">
+                    {unstagedLeads.map((lead) => (
+                      <LeadCardContent key={lead.id} lead={lead} onMoveRequest={canMove ? setMoving : undefined} />
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
 
             <DragOverlay>
@@ -453,7 +581,7 @@ export default function CrmFunnelPage() {
         )}
 
         {unstagedLeads.length > 0 && (
-          <div className="mt-6 rounded-2xl border border-surface-3 bg-surface p-4">
+          <div className="mt-6 rounded-2xl border border-surface-3 bg-surface p-4 max-md:hidden">
             <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-foreground">
               <TagIcon className="size-4 text-muted" aria-hidden="true" />
               Leads sem etapa ({unstagedLeads.length})
@@ -466,6 +594,15 @@ export default function CrmFunnelPage() {
           </div>
         )}
       </PageContent>
+
+      <MoveSheet
+        open={moving !== null}
+        onClose={() => setMoving(null)}
+        itemName={moving?.name}
+        lanes={lanes.map(({ count: _count, ...lane }) => lane)}
+        currentId={moving?.stage?.id}
+        onMove={(stageId) => moving && moveTo(moving.id, stageId)}
+      />
 
       <LeadFormModal
         open={modalOpen}

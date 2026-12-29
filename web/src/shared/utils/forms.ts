@@ -8,10 +8,8 @@ export function applyApiErrorsToForm<T extends FieldValues, TOutput = T>(
   form: UseFormReturn<T, unknown, TOutput>,
   error: ApiError,
 ): void {
-  for (const [field, messages] of Object.entries(error.fieldErrors)) {
-    form.setError(field as Path<T>, {
-      type: 'server',
-      message: messages[0],
-    })
-  }
+  Object.entries(error.fieldErrors).forEach(([field, messages], index) => {
+    // O campo pode estar fora da tela: o foco rola até o primeiro erro.
+    form.setError(field as Path<T>, { type: 'server', message: messages[0] }, { shouldFocus: index === 0 })
+  })
 }

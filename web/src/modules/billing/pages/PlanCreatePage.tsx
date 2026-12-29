@@ -1,7 +1,7 @@
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useNavigate } from 'react-router'
 import {
+  FormActions,
   Button,
   ButtonLink,
   Card,
@@ -18,11 +18,12 @@ import {
 } from '@/shared/design-system'
 import { isApiError } from '@/shared/api/errors'
 import { applyApiErrorsToForm } from '@/shared/utils/forms'
+import { useLeaveScreen } from '@/shared/mobile'
 import { useCreatePlan } from '../hooks/useBilling'
 import { planSchema, RECURRENCE_UNITS, type PlanFormInput, type PlanFormValues } from '../schemas/plan.schema'
 
 export default function PlanCreatePage() {
-  const navigate = useNavigate()
+  const leave = useLeaveScreen()
   const createPlan = useCreatePlan()
 
   const form = useForm<PlanFormInput, unknown, PlanFormValues>({
@@ -44,7 +45,7 @@ export default function PlanCreatePage() {
         ...values,
         description: values.description || null,
       })
-      navigate('/billing/plans')
+      leave('/billing/plans')
     } catch (error) {
       if (isApiError(error) && error.status === 422) {
         applyApiErrorsToForm(form, error)
@@ -92,14 +93,14 @@ export default function PlanCreatePage() {
                 <CheckboxField name="active" label="Plano ativo" />
               </Section>
 
-              <div className="flex justify-end gap-3">
+              <FormActions>
                 <ButtonLink to="/billing/plans" variant="secondary">
                   Cancelar
                 </ButtonLink>
                 <Button type="submit" loading={createPlan.isPending}>
                   Criar plano
                 </Button>
-              </div>
+              </FormActions>
             </Form>
           </CardContent>
         </Card>

@@ -2,8 +2,9 @@ import { Plus, Trash2, AlertTriangle, CheckCircle2, Clock, XCircle } from 'lucid
 import { useFieldArray, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useEffect, useState } from 'react'
-import { useNavigate, useParams } from 'react-router'
+import { useParams } from 'react-router'
 import {
+  FormActions,
   Badge,
   Button,
   ButtonLink,
@@ -26,6 +27,7 @@ import { isApiError } from '@/shared/api/errors'
 import { applyApiErrorsToForm } from '@/shared/utils/forms'
 import { formatDate, formatRelative } from '@/shared/utils/format'
 import type { WebhookLog } from '@/shared/types/models'
+import { useLeaveScreen } from '@/shared/mobile'
 import { useUpdateWebhook, useWebhookLogsQuery, useWebhookQuery, useWebhookEventsQuery } from '../hooks/useWebhooks'
 import {
   webhookSchema,
@@ -35,7 +37,7 @@ import {
 
 export default function WebhookEditPage() {
   const { id } = useParams<{ id: string }>()
-  const navigate = useNavigate()
+  const leave = useLeaveScreen()
   const updateWebhook = useUpdateWebhook()
   const { data: webhook, isPending } = useWebhookQuery(Number(id))
   const { data: logs, isPending: logsPending } = useWebhookLogsQuery(Number(id))
@@ -103,7 +105,7 @@ export default function WebhookEditPage() {
       }
 
       await updateWebhook.mutateAsync({ id: Number(id), ...payload })
-      navigate('/webhooks')
+      leave('/webhooks')
     } catch (error) {
       if (isApiError(error) && error.status === 422) {
         applyApiErrorsToForm(form, error)
@@ -191,14 +193,14 @@ export default function WebhookEditPage() {
                 </div>
               </Section>
 
-              <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <FormActions>
                 <ButtonLink to="/webhooks" variant="secondary">
                   Cancelar
                 </ButtonLink>
                 <Button type="submit" loading={updateWebhook.isPending}>
                   Salvar
                 </Button>
-              </div>
+              </FormActions>
             </Form>
           </CardContent>
         </Card>

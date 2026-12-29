@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useNavigate } from 'react-router'
 import {
+  FormActions,
   Button,
   ButtonLink,
   Card,
@@ -18,6 +18,7 @@ import {
 import { isApiError } from '@/shared/api/errors'
 import { applyApiErrorsToForm } from '@/shared/utils/forms'
 import { PermissionsField } from '@/modules/roles/components/PermissionsField'
+import { useLeaveScreen } from '@/shared/mobile'
 import { useCreateApiToken } from '../hooks/useApiTokens'
 import {
   apiTokenSchema,
@@ -28,7 +29,7 @@ import {
 import { TokenSecretModal } from '../components/TokenSecretModal'
 
 export default function ApiTokenCreatePage() {
-  const navigate = useNavigate()
+  const leave = useLeaveScreen()
   const createToken = useCreateApiToken()
   const [issuedToken, setIssuedToken] = useState<string | null>(null)
 
@@ -96,14 +97,14 @@ export default function ApiTokenCreatePage() {
                 <PermissionsField name="permissions" />
               </Section>
 
-              <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <FormActions>
                 <ButtonLink to="/api-tokens" variant="secondary">
                   Cancelar
                 </ButtonLink>
                 <Button type="submit" loading={createToken.isPending}>
                   Gerar token
                 </Button>
-              </div>
+              </FormActions>
             </Form>
           </CardContent>
         </Card>
@@ -114,7 +115,7 @@ export default function ApiTokenCreatePage() {
         open={issuedToken !== null}
         onClose={() => {
           setIssuedToken(null)
-          navigate('/api-tokens')
+          leave('/api-tokens')
         }}
       />
     </Page>

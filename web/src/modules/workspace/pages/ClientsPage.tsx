@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { Building2, Mail, Pencil, Phone, Plus, Search, UserPlus, X } from 'lucide-react'
+import { isUnreachable } from '@/shared/api/errors'
 import { Permission } from '@/shared/constants/permissions'
 import { useDebounce } from '@/shared/hooks/useDebounce'
 import { formatDocument } from '@/shared/utils/document'
 import { applyApiErrorsToForm } from '@/shared/utils/forms'
 import type { ApiError } from '@/shared/api/errors'
+import { FilterPanel, FilterRow, useScreenState } from '@/shared/mobile'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Button, Confirm, Empty, ErrorBlock, Field, IconButton, Initials, LoadingBlock, PageHeader, Panel, Pill, SelectInput, Sheet, TextInput } from '../ui'
@@ -21,7 +23,7 @@ import { Pager } from './parts/Pager'
 export default function ClientsPage() {
   const { canManage } = useProfile()
   const [params, setParams] = useSearchParams()
-  const [search, setSearch] = useState('')
+  const [search, setSearch] = useScreenState('search', '')
   const debounced = useDebounce(search, 300)
   const [creating, setCreating] = useState(false)
   const status = params.get('status') ?? ''
@@ -33,6 +35,7 @@ export default function ClientsPage() {
         eyebrow="Relacionamento"
         title="Clientes"
         description="Empresas e pessoas atendidas, seus projetos e acessos à área do cliente."
+        primary={{ label: 'Novo cliente', icon: Plus, onSelect: () => setCreating(true), hidden: !canManage(Permission.CLIENT_CREATE) }}
         actions={
           canManage(Permission.CLIENT_CREATE) && (
             <Button variant="primary" icon={<Plus className="size-3.5" />} onClick={() => setCreating(true)}>
@@ -41,6 +44,11 @@ export default function ClientsPage() {
           )
         }
       />
+      <FilterPanel
+        search={{ value: search, onChange: setSearch, placeholder: 'Buscar cliente' }}
+        active={status ? 1 : 0}
+        onClear={() => setParams({})}
+        desktop={
       <div className="mb-4 flex flex-col gap-2 sm:flex-row">
         <div className="relative sm:w-72">
           <Search className="absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-ws-ink-3" aria-hidden="true" />
@@ -52,19 +60,29 @@ export default function ClientsPage() {
           <option value="inactive">Inativos</option>
         </SelectInput>
       </div>
+        }
+      >
+<FilterRow label="Status">
+<SelectInput aria-label="Status" value={status} onChange={(e) => setParams(e.target.value ? { status: e.target.value } : {})}>
+          <option value="">Todos</option>
+          <option value="active">Ativos</option>
+          <option value="inactive">Inativos</option>
+        </SelectInput>
+</FilterRow>
+      </FilterPanel>
 
       {clients.isLoading ? (
         <LoadingBlock />
       ) : clients.isError ? (
-        <ErrorBlock message="Não foi possível carregar os clientes." />
+        <ErrorBlock message="Não foi possível carregar os clientes." onRetry={() => clients.refetch()} />
       ) : clients.data?.data.length ? (
         <>
-          <div className="rounded-ws bg-ws-panel p-1.5 shadow-ws">
+          <div className="rounded-ws bg-ws-panel p-1.5 shadow-ws max-md:overflow-hidden max-md:rounded-ws-lg max-md:p-0 max-md:shadow-ws-xs">
             {clients.data.data.map((client) => (
               <Link
                 key={client.id}
                 to={`/w/clients/${client.id}`}
-                className="grid grid-cols-[auto_1fr_auto] items-center gap-3 rounded-ws-sm px-3 py-3 hover:bg-ws-hover md:grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)_90px_90px_80px]"
+                className="grid grid-cols-[auto_1fr_auto] items-center gap-3 rounded-ws-sm px-3 py-3 hover:bg-ws-hover max-md:min-h-17 max-md:rounded-none max-md:border-b max-md:border-ws-line max-md:px-4 max-md:last:border-b-0 max-md:active:bg-ws-hover md:grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)_90px_90px_80px]"
               >
                 <Initials name={client.name} size="md" />
                 <div className="min-w-0">
@@ -146,7 +164,12 @@ export function ClientPage() {
   const removeUser = useWsMutation((userId: string) => wsApi.clients.removeUser(id, userId), 'Acesso removido')
 
   if (client.isLoading) return <LoadingBlock />
-  if (client.isError || !client.data) return <ErrorBlock message="Cliente não encontrado." />
+  if (client.isError || !client.data) return (
+      <ErrorBlock
+        message={isUnreachable(client.error) ? 'Não foi possível carregar o cliente. Verifique sua conexão.' : 'Cliente não encontrado.'}
+        onRetry={isUnreachable(client.error) ? () => client.refetch() : undefined}
+      />
+    )
   const c = client.data
 
   return (
@@ -157,17 +180,20 @@ export function ClientPage() {
         meta={
           <>
             <Pill tone={c.status === 'active' ? 'ok' : 'neutral'}>{c.status_label}</Pill>
-            <span className="inline-flex items-center gap-1.5">
+            <a href={`mailto:${c.email}`} className="inline-flex items-center gap-1.5 max-md:min-h-9 max-md:text-ws-accent">
               <Mail className="size-3.5" /> {c.email}
-            </span>
+            </a>
             {c.phone && (
-              <span className="inline-flex items-center gap-1.5">
+              <a href={`tel:${c.phone}`} className="inline-flex items-center gap-1.5 max-md:min-h-9 max-md:text-ws-accent">
                 <Phone className="size-3.5" /> {c.phone}
-              </span>
+              </a>
             )}
             {c.document && <span className="tabular-nums">{formatDocument(c.document)}</span>}
           </>
         }
+        mobileTitle={c.name}
+        primary={{ label: 'Novo projeto', icon: Plus, onSelect: () => setNewProject(true), hidden: !canManage(Permission.PROJECT_CREATE) }}
+        menu={[{ label: 'Editar cliente', icon: Pencil, onSelect: () => setEditing(true), hidden: !canManage(Permission.CLIENT_UPDATE) }]}
         actions={
           <>
             {canManage(Permission.PROJECT_CREATE) && (
@@ -184,11 +210,11 @@ export function ClientPage() {
         }
       />
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="grid gap-6 max-md:gap-3 lg:grid-cols-[minmax(0,1fr)_360px]">
         <Panel eyebrow="Portfólio" title="Projetos" bodyClassName="p-1.5 pt-0">
           {projects.data?.data.length ? (
             projects.data.data.map((project) => (
-              <Link key={project.id} to={`/w/projects/${project.id}`} className="flex items-center gap-3 rounded-ws-sm px-3 py-3 hover:bg-ws-hover">
+              <Link key={project.id} to={`/w/projects/${project.id}`} className="flex items-center gap-3 rounded-ws-sm px-3 py-3 hover:bg-ws-hover max-md:min-h-17 max-md:rounded-none max-md:border-b max-md:border-ws-line max-md:px-4 max-md:last:border-b-0 max-md:active:bg-ws-hover">
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[13.5px] text-ws-ink">{project.name}</p>
                   <p className="text-[12px] text-ws-ink-3">
@@ -204,7 +230,7 @@ export function ClientPage() {
           )}
         </Panel>
 
-        <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-6 max-md:gap-3">
           <Panel
             eyebrow="Área do cliente"
             title="Acessos"

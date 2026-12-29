@@ -19,6 +19,7 @@ import {
   buttonClasses,
   type Column,
 } from '@/shared/design-system'
+import { FilterPanel, FilterRow, useScreenState } from '@/shared/mobile'
 import { Permission } from '@/shared/constants/permissions'
 import { useDebounce } from '@/shared/hooks/useDebounce'
 import { usePermissions } from '@/shared/hooks/usePermissions'
@@ -48,11 +49,11 @@ export default function CrmProspectsPage() {
   const { can } = usePermissions()
   const canUpdate = can(Permission.CRM_UPDATE)
 
-  const [queue, setQueue] = useState<CrmProspectQueue>('pending')
-  const [segment, setSegment] = useState('')
-  const [city, setCity] = useState('')
-  const [search, setSearch] = useState('')
-  const [page, setPage] = useState(1)
+  const [queue, setQueue] = useScreenState<CrmProspectQueue>('queue', 'pending')
+  const [segment, setSegment] = useScreenState('segment', '')
+  const [city, setCity] = useScreenState('city', '')
+  const [search, setSearch] = useScreenState('search', '')
+  const [page, setPage] = useScreenState('page', 1)
   const [editing, setEditing] = useState<CrmLead | null>(null)
   const [message, setMessage] = useState('')
   const [discarding, setDiscarding] = useState<CrmLead | null>(null)
@@ -100,7 +101,7 @@ export default function CrmProspectsPage() {
     )
 
     return (
-      <div className="flex items-center gap-2 whitespace-nowrap">
+      <div className="flex items-center gap-2 whitespace-nowrap max-md:[&>a]:flex-1">
         {queue === 'sent' && (
           <div className="mr-1">
             {lead.stage && <Badge>{lead.stage.name}</Badge>}
@@ -148,14 +149,14 @@ export default function CrmProspectsPage() {
   }
 
   const renderPhone = (lead: CrmLead) => (
-    <div className="whitespace-nowrap">
+    <div className="whitespace-nowrap max-md:flex max-md:items-center max-md:justify-between">
       <span className="tabular-nums text-foreground">{lead.phone}</span>
       {lead.source_url && (
         <a
           href={lead.source_url}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-0.5 flex items-center gap-1 text-xs text-muted hover:text-foreground"
+          className="mt-0.5 flex items-center gap-1 text-xs text-muted hover:text-foreground max-md:min-h-9 max-md:text-[14px]"
         >
           Fonte
           <ExternalLink className="size-3" aria-hidden="true" />
@@ -168,7 +169,7 @@ export default function CrmProspectsPage() {
     <button
       type="button"
       onClick={() => openMessage(lead)}
-      className="line-clamp-2 max-w-md md:min-w-48 cursor-pointer text-left text-[13px] text-muted hover:text-foreground"
+      className="line-clamp-2 max-w-md cursor-pointer text-left text-[13px] text-muted hover:text-foreground max-md:line-clamp-3 max-md:w-full max-md:rounded-lg max-md:bg-surface-2 max-md:px-3 max-md:py-2.5 max-md:text-[14.5px] md:min-w-48"
     >
       {lead.whatsapp_message || 'Escrever mensagem'}
     </button>
@@ -179,13 +180,13 @@ export default function CrmProspectsPage() {
       key: 'company',
       header: 'Estabelecimento',
       render: (lead) => (
-        <div className="min-w-44">
+        <div className="min-w-44 max-md:min-w-0">
           <Link to={`/crm/leads/${lead.id}`} className="font-medium text-foreground hover:text-primary">
             {lead.company_name ?? lead.name}
           </Link>
           <p className="mt-0.5 text-xs text-muted">{[lead.segment, lead.city].filter(Boolean).join(' · ')}</p>
           {/* No celular a tabela vira lista: telefone, mensagem e ações ficam na mesma célula. */}
-          <div className="mt-2 space-y-2.5 md:hidden">
+          <div className="mt-2.5 space-y-3 md:hidden">
             {renderPhone(lead)}
             {renderMessage(lead)}
             {renderActions(lead)}
@@ -196,19 +197,19 @@ export default function CrmProspectsPage() {
     {
       key: 'phone',
       header: 'Telefone',
-      className: 'hidden md:table-cell',
+      mobile: 'hidden',
       render: renderPhone,
     },
     {
       key: 'message',
       header: 'Mensagem',
-      className: 'hidden md:table-cell',
+      mobile: 'hidden',
       render: renderMessage,
     },
     {
       key: 'actions',
       header: queue === 'pending' ? 'Enviar' : 'Situação',
-      className: 'hidden md:table-cell',
+      mobile: 'hidden',
       render: renderActions,
     },
   ]
@@ -236,6 +237,16 @@ export default function CrmProspectsPage() {
           ]}
         />
 
+        <FilterPanel
+          search={{ value: search, onChange: (value) => filter(() => setSearch(value)), placeholder: 'Buscar nome ou telefone' }}
+          active={[segment, city].filter(Boolean).length}
+          onClear={() =>
+            filter(() => {
+              setSegment('')
+              setCity('')
+            })
+          }
+          desktop={
         <div className="mb-5 grid gap-3 sm:grid-cols-3">
           <div className="relative">
             <Search
@@ -269,6 +280,31 @@ export default function CrmProspectsPage() {
             ]}
           />
         </div>
+          }
+        >
+          <FilterRow label="Segmento">
+          <Select
+            aria-label="Segmento"
+            value={segment}
+            onChange={(e) => filter(() => setSegment(e.target.value))}
+            options={[
+              { value: '', label: 'Todos os segmentos' },
+              ...(summary?.segments ?? []).map((value) => ({ value, label: value })),
+            ]}
+          />
+          </FilterRow>
+          <FilterRow label="Cidade">
+          <Select
+            aria-label="Cidade"
+            value={city}
+            onChange={(e) => filter(() => setCity(e.target.value))}
+            options={[
+              { value: '', label: 'Todas as cidades' },
+              ...(summary?.cities ?? []).map((value) => ({ value, label: value })),
+            ]}
+          />
+          </FilterRow>
+        </FilterPanel>
 
         <DataTable
           caption="Contatos para prospecção por WhatsApp"

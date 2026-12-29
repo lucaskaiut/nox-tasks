@@ -20,12 +20,12 @@ const VARIANTS: Record<ButtonVariant, string> = {
 }
 
 const SIZES: Record<ButtonSize, string> = {
-  sm: 'h-8 px-3 text-[13px]',
-  md: 'h-10 px-4 text-sm',
+  sm: 'h-8 px-3 text-[13px] max-md:h-10 max-md:text-[14.5px]',
+  md: 'h-10 px-4 text-sm max-md:h-11.5 max-md:text-[15.5px]',
 }
 
 const BASE_CLASSES =
-  'inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg font-medium transition-colors select-none'
+  'inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg font-medium transition-[color,background-color,transform] select-none max-md:active:scale-[0.97]'
 
 export function buttonClasses(
   variant: ButtonVariant = 'primary',

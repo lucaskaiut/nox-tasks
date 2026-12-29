@@ -22,6 +22,8 @@ import { useTenantContextStore } from '@/shared/stores/tenant.store'
 import { useSurfaceStore } from '@/shared/stores/surface.store'
 import { resolveTheme, useThemeStore } from '@/shared/stores/theme.store'
 import { useLogout } from '@/modules/auth/hooks/useAuth'
+import { MobileShell } from '@/app/mobile/MobileShell'
+import { useIsMobile } from '@/shared/mobile'
 import { Initials, LoadingBlock, Menu, MenuItem, WsToaster } from '../ui'
 import { useProfile, useUnreadCount } from '../hooks/useWorkspace'
 import { useIsOwnerOrAdmin } from '@/modules/owner-panel/hooks/useOwnerPanel'
@@ -149,11 +151,12 @@ function UserMenu() {
 
 /**
  * Shell do Workspace — identidade visual própria: navegação horizontal no topo
- * (desktop) e barra inferior (mobile).
+ * (desktop); no celular assume o shell de aplicativo (`MobileShell`).
  */
 export function WorkspaceLayout() {
   const setSurface = useSurfaceStore((state) => state.setSurface)
   const navigation = useNavigation()
+  const isMobile = useIsMobile()
 
   useEffect(() => {
     setSurface('workspace')
@@ -162,12 +165,20 @@ export function WorkspaceLayout() {
     return () => setSurface('admin')
   }, [setSurface])
 
+  if (isMobile) {
+    return (
+      <MobileShell>
+        <Outlet />
+      </MobileShell>
+    )
+  }
+
   return (
     <div className="ws min-h-dvh">
       <header className="sticky top-0 z-30 bg-ws-panel/95 shadow-ws-sm backdrop-blur-sm">
-        <div className="mx-auto flex h-14 max-w-[1440px] items-center gap-6 px-4 md:px-6">
+        <div className="mx-auto flex h-14 max-w-[1440px] items-center gap-6 px-6">
           <Brand />
-          <nav aria-label="Principal" className="hidden items-center gap-1 md:flex">
+          <nav aria-label="Principal" className="flex items-center gap-1">
             {navigation.map((entry) => (
               <NavLink
                 key={entry.to}
@@ -192,27 +203,11 @@ export function WorkspaceLayout() {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-[1440px] px-4 pt-6 pb-24 md:px-6 md:pb-12">
+      <main className="mx-auto w-full max-w-[1440px] px-6 pt-6 pb-12">
         <Suspense fallback={<LoadingBlock rows={6} />}>
           <Outlet />
         </Suspense>
       </main>
-
-      <nav aria-label="Principal" className="fixed inset-x-0 bottom-0 z-30 flex bg-ws-panel shadow-ws-up md:hidden">
-        {navigation.slice(0, 5).map((entry) => (
-          <NavLink
-            key={entry.to}
-            to={entry.to}
-            end={entry.end}
-            className={({ isActive }) =>
-              cn('flex flex-1 flex-col items-center gap-0.5 py-2 text-[10.5px]', isActive ? 'text-ws-accent' : 'text-ws-ink-3')
-            }
-          >
-            <entry.icon className="size-4.5" aria-hidden="true" />
-            {entry.label}
-          </NavLink>
-        ))}
-      </nav>
 
       <WsToaster />
     </div>

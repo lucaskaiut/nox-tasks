@@ -62,6 +62,7 @@ export default function InvoicesListPage() {
     {
       key: 'status',
       header: 'Status',
+      mobile: 'meta',
       render: (invoice) => (
         <Badge variant={statusVariant[invoice.status]}>
           {canPay(invoice) ? 'Aguardando método' : invoice.status}
@@ -71,21 +72,25 @@ export default function InvoicesListPage() {
     {
       key: 'method',
       header: 'Método',
+      mobile: 'label',
       render: (invoice) => invoice.payment_method?.toUpperCase() ?? '—',
     },
     {
       key: 'due_date',
       header: 'Vencimento',
+      mobile: 'label',
       render: (invoice) => formatDateTime(invoice.due_date),
     },
     {
       key: 'paid_at',
       header: 'Pago em',
+      mobile: 'hidden',
       render: (invoice) => formatDateTime(invoice.paid_at),
     },
     {
       key: 'actions',
       header: '',
+      mobile: 'aside',
       render: (invoice) =>
         canPay(invoice) ? (
           <Button
@@ -129,6 +134,7 @@ export default function InvoicesListPage() {
           columns={columns}
           rows={query.data ?? []}
           rowKey={(invoice) => invoice.id}
+          onRowPress={setSelected}
           loading={query.isPending}
           emptyState={
             <EmptyState

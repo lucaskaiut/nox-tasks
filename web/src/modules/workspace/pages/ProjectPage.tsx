@@ -1,6 +1,8 @@
 import { useState } from 'react'
-import { Outlet, useOutletContext, useParams } from 'react-router'
+import { Outlet, useLocation, useOutletContext, useParams } from 'react-router'
 import { Archive, ArchiveRestore, CalendarRange, Pencil, Plus } from 'lucide-react'
+import { isUnreachable } from '@/shared/api/errors'
+import { useIsMobile } from '@/shared/mobile'
 import { Permission } from '@/shared/constants/permissions'
 import { Bar, Button, Confirm, ErrorBlock, Initials, LoadingBlock, PageHeader, Panel, Pill, TabLinks } from '../ui'
 import { ActivityFeed } from '../components/ActivityFeed'
@@ -23,15 +25,24 @@ export default function ProjectPage() {
   const project = useProject(id)
   const boardConfig = useBoardConfig()
   const { canManage, can } = useProfile()
+  const isMobile = useIsMobile()
+  const { pathname } = useLocation()
   const [editing, setEditing] = useState(false)
   const [archiving, setArchiving] = useState(false)
   const [taskForm, setTaskForm] = useState<{ open: boolean; columnId?: string }>({ open: false })
   const archive = useWsMutation(() => (project.data?.is_archived ? wsApi.projects.restore(id) : wsApi.projects.archive(id)))
 
   if (project.isLoading) return <LoadingBlock rows={8} />
-  if (project.isError || !project.data) return <ErrorBlock message="Projeto não encontrado ou sem acesso." />
+  if (project.isError || !project.data) return (
+      <ErrorBlock
+        message={isUnreachable(project.error) ? 'Não foi possível carregar o projeto. Verifique sua conexão.' : 'Projeto não encontrado ou sem acesso.'}
+        onRetry={isUnreachable(project.error) ? () => project.refetch() : undefined}
+      />
+    )
 
   const p = project.data
+  // No aplicativo o resumo do projeto fica só na visão geral; as outras abas começam no conteúdo.
+  const showMeta = !isMobile || pathname === `/w/projects/${id}`
   const canCreateTask = can(Permission.TASK_CREATE) && !p.is_archived
 
   return (
@@ -45,8 +56,22 @@ export default function ProjectPage() {
           </span>
         }
         description={p.description}
-        meta={
+        mobileTitle={p.name}
+        primary={{ label: 'Nova tarefa', icon: Plus, onSelect: () => setTaskForm({ open: true }), hidden: !canCreateTask }}
+        menu={[
+          { label: 'Editar projeto', icon: Pencil, onSelect: () => setEditing(true), hidden: !canManage(Permission.PROJECT_UPDATE) },
+          {
+            label: p.is_archived ? 'Reativar projeto' : 'Arquivar projeto',
+            icon: p.is_archived ? ArchiveRestore : Archive,
+            onSelect: () => setArchiving(true),
+            hidden: !canManage(Permission.PROJECT_ARCHIVE),
+          },
+        ]}
+        meta={showMeta && (
           <>
+            {isMobile && p.client && <span className="w-full">{p.client.name}</span>}
+            {isMobile && p.description && <p className="w-full text-ws-ink">{p.description}</p>}
+            {isMobile && p.is_archived && <Pill>Arquivado</Pill>}
             <Pill tone={p.status === 'active' ? 'accent' : 'neutral'}>{p.status_label}</Pill>
             <span className="inline-flex items-center gap-1.5">
               <CalendarRange className="size-3.5" aria-hidden="true" />
@@ -59,7 +84,7 @@ export default function ProjectPage() {
               </span>
             )}
           </>
-        }
+        )}
         actions={
           <>
             {canCreateTask && (
@@ -85,7 +110,7 @@ export default function ProjectPage() {
         }
       />
 
-      <div className="mb-5">
+      <div className="mb-5 max-md:sticky max-md:top-[var(--appbar-h)] max-md:z-20 max-md:mb-3">
         <TabLinks
           tabs={[
             { to: `/w/projects/${id}`, label: 'Visão geral', end: true },
@@ -132,7 +157,7 @@ export function ProjectOverview() {
   })
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+    <div className="grid gap-6 max-md:gap-3 lg:grid-cols-[minmax(0,1fr)_340px]">
       <Panel eyebrow="Próximas entregas" title="Tarefas em aberto" bodyClassName="p-1.5 pt-0">
         <TaskTableHead />
         {tasks.data?.data.length ? (
@@ -141,7 +166,7 @@ export function ProjectOverview() {
           <p className="px-4 py-6 text-[13px] text-ws-ink-3">Nenhuma tarefa em aberto.</p>
         )}
       </Panel>
-      <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-6 max-md:gap-3">
         <Panel eyebrow="Indicadores" title="Conclusão">
           <p className="tabular-nums text-[36px] leading-none text-ws-ink">{progress?.percent ?? 0}%</p>
           <Bar value={progress?.percent ?? 0} className="mt-3" />
@@ -226,7 +251,7 @@ export function ProjectTasks() {
   if (tasks.isLoading) return <LoadingBlock />
 
   return (
-    <div className="rounded-ws bg-ws-panel p-1.5 shadow-ws">
+    <div className="rounded-ws bg-ws-panel p-1.5 shadow-ws max-md:overflow-hidden max-md:rounded-ws-lg max-md:p-0 max-md:shadow-ws-xs">
       <TaskTableHead />
       {tasks.data?.data.length ? (
         tasks.data.data.map((task) => <TaskRow key={task.id} task={task} showProject={false} showVisibility={!isClient} />)

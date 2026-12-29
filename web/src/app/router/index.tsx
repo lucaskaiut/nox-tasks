@@ -1,5 +1,6 @@
 import { lazy } from 'react'
 import { createBrowserRouter, Navigate } from 'react-router'
+import { ScreenError } from './ScreenError'
 import { AuthGuard } from '@/app/guards/AuthGuard'
 import { GuestGuard } from '@/app/guards/GuestGuard'
 import { PermissionGuard } from '@/app/guards/PermissionGuard'
@@ -61,6 +62,7 @@ const WsBoardPage = lazy(() => import('@/modules/workspace/pages/BoardPage'))
 const WsBoardSettingsPage = lazy(() => import('@/modules/workspace/pages/BoardPage').then((m) => ({ default: m.BoardSettingsPage })))
 const WsClientsPage = lazy(() => import('@/modules/workspace/pages/ClientsPage'))
 const WsClientPage = lazy(() => import('@/modules/workspace/pages/ClientsPage').then((m) => ({ default: m.ClientPage })))
+const MobileMenuPage = lazy(() => import('@/app/mobile/MobileMenuPage'))
 const WsTeamPage = lazy(() => import('@/modules/workspace/pages/TeamPage'))
 const WsNotificationsPage = lazy(() => import('@/modules/workspace/pages/NotificationsPage'))
 const WsConnectionsPage = lazy(() => import('@/modules/workspace/pages/ConnectionsPage'))
@@ -68,6 +70,7 @@ const WsConnectionsPage = lazy(() => import('@/modules/workspace/pages/Connectio
 export const router = createBrowserRouter([
   {
     element: <GuestGuard />,
+    errorElement: <ScreenError />,
     children: [
       {
         element: <AuthLayout />,
@@ -79,6 +82,7 @@ export const router = createBrowserRouter([
   },
   {
     element: <AuthGuard />,
+    errorElement: <ScreenError />,
     children: [
       {
         path: '/pagamento',
@@ -88,284 +92,297 @@ export const router = createBrowserRouter([
         path: '/w',
         element: <WorkspaceLayout />,
         children: [
-          { index: true, element: <WsDashboardPage /> },
-          { path: 'projects', element: <WsGuard permission={Permission.PROJECT_READ}><WsProjectsPage /></WsGuard> },
           {
-            path: 'projects/:id',
-            element: <WsGuard permission={Permission.PROJECT_READ}><WsProjectPage /></WsGuard>,
+            errorElement: <ScreenError />,
             children: [
-              { index: true, element: <WsProjectOverview /> },
-              { path: 'board', element: <WsProjectBoard /> },
-              { path: 'tasks', element: <WsProjectTasks /> },
-              { path: 'activity', element: <WsProjectActivity /> },
+              { index: true, element: <WsDashboardPage /> },
+              { path: 'projects', element: <WsGuard permission={Permission.PROJECT_READ}><WsProjectsPage /></WsGuard> },
+              {
+                path: 'projects/:id',
+                element: <WsGuard permission={Permission.PROJECT_READ}><WsProjectPage /></WsGuard>,
+                children: [
+                  { index: true, element: <WsProjectOverview /> },
+                  { path: 'board', element: <WsProjectBoard /> },
+                  { path: 'tasks', element: <WsProjectTasks /> },
+                  { path: 'activity', element: <WsProjectActivity /> },
+                ],
+              },
+              { path: 'tasks', element: <WsGuard permission={Permission.TASK_READ}><WsTasksPage /></WsGuard> },
+              { path: 'tasks/:id', element: <WsGuard permission={Permission.TASK_READ}><WsTaskPage /></WsGuard> },
+              { path: 'board', element: <WsGuard permission={Permission.BOARD_READ}><WsBoardPage /></WsGuard> },
+              { path: 'board/settings', element: <WsGuard permission={Permission.BOARD_MANAGE} professional><WsBoardSettingsPage /></WsGuard> },
+              { path: 'boards/*', element: <Navigate to="/w/board" replace /> },
+              { path: 'clients', element: <WsGuard permission={Permission.CLIENT_READ} professional><WsClientsPage /></WsGuard> },
+              { path: 'clients/:id', element: <WsGuard permission={Permission.CLIENT_READ} professional><WsClientPage /></WsGuard> },
+              { path: 'team', element: <WsGuard permission={Permission.TASK_ASSIGN} professional><WsTeamPage /></WsGuard> },
+              { path: 'menu', element: <MobileMenuPage /> },
+              { path: 'notifications', element: <WsNotificationsPage /> },
+              { path: 'connections', element: <WsGuard permission={Permission.MCP_USE}><WsConnectionsPage /></WsGuard> },
             ],
           },
-          { path: 'tasks', element: <WsGuard permission={Permission.TASK_READ}><WsTasksPage /></WsGuard> },
-          { path: 'tasks/:id', element: <WsGuard permission={Permission.TASK_READ}><WsTaskPage /></WsGuard> },
-          { path: 'board', element: <WsGuard permission={Permission.BOARD_READ}><WsBoardPage /></WsGuard> },
-          { path: 'board/settings', element: <WsGuard permission={Permission.BOARD_MANAGE} professional><WsBoardSettingsPage /></WsGuard> },
-          { path: 'boards/*', element: <Navigate to="/w/board" replace /> },
-          { path: 'clients', element: <WsGuard permission={Permission.CLIENT_READ} professional><WsClientsPage /></WsGuard> },
-          { path: 'clients/:id', element: <WsGuard permission={Permission.CLIENT_READ} professional><WsClientPage /></WsGuard> },
-          { path: 'team', element: <WsGuard permission={Permission.TASK_ASSIGN} professional><WsTeamPage /></WsGuard> },
-          { path: 'notifications', element: <WsNotificationsPage /> },
-          { path: 'connections', element: <WsGuard permission={Permission.MCP_USE}><WsConnectionsPage /></WsGuard> },
         ],
       },
       {
         element: <AppLayout />,
         children: [
-          { path: '/', element: <Navigate to="/w" replace /> },
-          { path: '/painel', element: <OwnerPanelPage /> },
-          { path: '/dashboard', element: <DashboardPage /> },
           {
-            path: '/users',
-            element: (
-              <PermissionGuard permission={Permission.USER_READ}>
-                <UsersListPage />
-              </PermissionGuard>
-            ),
-          },
-          {
-            path: '/users/create',
-            element: (
-              <PermissionGuard permission={Permission.USER_CREATE}>
-                <UserCreatePage />
-              </PermissionGuard>
-            ),
-          },
-          {
-            path: '/users/:id/edit',
-            element: (
-              <PermissionGuard permission={Permission.USER_UPDATE}>
-                <UserEditPage />
-              </PermissionGuard>
-            ),
-          },
-          {
-            path: '/roles',
-            element: (
-              <PermissionGuard permission={Permission.ROLE_READ}>
-                <RolesListPage />
-              </PermissionGuard>
-            ),
-          },
-          {
-            path: '/roles/create',
-            element: (
-              <PermissionGuard permission={Permission.ROLE_CREATE}>
-                <RoleCreatePage />
-              </PermissionGuard>
-            ),
-          },
-          {
-            path: '/roles/:id/edit',
-            element: (
-              <PermissionGuard permission={Permission.ROLE_UPDATE}>
-                <RoleEditPage />
-              </PermissionGuard>
-            ),
-          },
-          {
-            path: '/api-tokens',
-            element: (
-              <PermissionGuard permission={Permission.API_TOKEN_READ}>
-                <ApiTokensListPage />
-              </PermissionGuard>
-            ),
-          },
-          {
-            path: '/api-tokens/create',
-            element: (
-              <PermissionGuard permission={Permission.API_TOKEN_CREATE}>
-                <ApiTokenCreatePage />
-              </PermissionGuard>
-            ),
-          },
-          {
-            path: '/webhooks',
-            element: (
-              <PermissionGuard permission={Permission.WEBHOOK_READ}>
-                <WebhooksListPage />
-              </PermissionGuard>
-            ),
-          },
-          {
-            path: '/webhooks/create',
-            element: (
-              <PermissionGuard permission={Permission.WEBHOOK_CREATE}>
-                <WebhookCreatePage />
-              </PermissionGuard>
-            ),
-          },
-          {
-            path: '/webhooks/:id/edit',
-            element: (
-              <PermissionGuard permission={Permission.WEBHOOK_UPDATE}>
-                <WebhookEditPage />
-              </PermissionGuard>
-            ),
-          },
-          {
-            path: '/billing/plans',
-            element: (
-              <PermissionGuard permission={Permission.PLAN_READ} requiresUmbrella>
-                <PlansListPage />
-              </PermissionGuard>
-            ),
-          },
-          {
-            path: '/billing/plans/create',
-            element: (
-              <PermissionGuard permission={Permission.PLAN_CREATE} requiresUmbrella>
-                <PlanCreatePage />
-              </PermissionGuard>
-            ),
-          },
-          {
-            path: '/billing/plans/:id/edit',
-            element: (
-              <PermissionGuard permission={Permission.PLAN_UPDATE} requiresUmbrella>
-                <PlanEditPage />
-              </PermissionGuard>
-            ),
-          },
-          {
-            path: '/billing/subscription',
-            element: (
-              <PermissionGuard permission={Permission.SUBSCRIPTION_READ} requiresChildTenant>
-                <SubscriptionPage />
-              </PermissionGuard>
-            ),
-          },
-          {
-            path: '/billing/invoices',
-            element: (
-              <PermissionGuard permission={Permission.INVOICE_READ} requiresChildTenant>
-                <InvoicesListPage />
-              </PermissionGuard>
-            ),
-          },
-          {
-            path: '/audit',
-            element: (
-              <PermissionGuard permission={Permission.AUDIT_VIEW}>
-                <AuditPage />
-              </PermissionGuard>
-            ),
-          },
-          {
-            path: '/tenants',
-            element: (
-              <PermissionGuard permission={Permission.TENANT_READ} requiresUmbrella>
-                <TenantsListPage />
-              </PermissionGuard>
-            ),
-          },
-          {
-            path: '/tenants/create',
-            element: (
-              <PermissionGuard permission={Permission.TENANT_CREATE} requiresUmbrella>
-                <TenantCreatePage />
-              </PermissionGuard>
-            ),
-          },
-          {
-            path: '/finance',
-            element: (
-              <PermissionGuard permission={Permission.FINANCE_READ}>
-                <FinanceCashFlowPage />
-              </PermissionGuard>
-            ),
-          },
-          {
-            path: '/finance/transactions',
-            element: (
-              <PermissionGuard permission={Permission.FINANCE_READ}>
-                <FinanceTransactionsPage />
-              </PermissionGuard>
-            ),
-          },
-          {
-            path: '/finance/accounts',
-            element: (
-              <PermissionGuard permission={Permission.FINANCE_READ}>
-                <FinanceAccountsPage />
-              </PermissionGuard>
-            ),
-          },
-          {
-            path: '/finance/categories',
-            element: (
-              <PermissionGuard permission={Permission.FINANCE_READ}>
-                <FinanceCategoriesPage />
-              </PermissionGuard>
-            ),
-          },
-          {
-            path: '/finance/profitability',
-            element: (
-              <PermissionGuard permission={Permission.FINANCE_READ}>
-                <FinanceProfitabilityPage />
-              </PermissionGuard>
-            ),
-          },
-          {
-            path: '/crm',
-            element: (
-              <PermissionGuard permission={Permission.CRM_READ}>
-                <CrmFunnelPage />
-              </PermissionGuard>
-            ),
-          },
-          {
-            path: '/crm/prospects',
-            element: (
-              <PermissionGuard permission={Permission.CRM_READ}>
-                <CrmProspectsPage />
-              </PermissionGuard>
-            ),
-          },
-          {
-            path: '/crm/leads/:id',
-            element: (
-              <PermissionGuard permission={Permission.CRM_READ}>
-                <CrmLeadDetailPage />
-              </PermissionGuard>
-            ),
-          },
-          {
-            path: '/crm/tags',
-            element: (
-              <PermissionGuard permission={Permission.CRM_READ}>
-                <CrmTagsPage />
-              </PermissionGuard>
-            ),
-          },
-          {
-            path: '/crm/stages',
-            element: (
-              <PermissionGuard permission={Permission.CRM_MANAGE}>
-                <CrmStagesPage />
-              </PermissionGuard>
-            ),
-          },
-          {
-            path: '/crm/reports/funnel',
-            element: (
-              <PermissionGuard permission={Permission.CRM_READ}>
-                <CrmFunnelReportPage />
-              </PermissionGuard>
-            ),
+            errorElement: <ScreenError />,
+            children: [
+              { path: '/', element: <Navigate to="/w" replace /> },
+              { path: '/painel', element: <OwnerPanelPage /> },
+              { path: '/dashboard', element: <DashboardPage /> },
+              {
+                path: '/users',
+                element: (
+                  <PermissionGuard permission={Permission.USER_READ}>
+                    <UsersListPage />
+                  </PermissionGuard>
+                ),
+              },
+              {
+                path: '/users/create',
+                element: (
+                  <PermissionGuard permission={Permission.USER_CREATE}>
+                    <UserCreatePage />
+                  </PermissionGuard>
+                ),
+              },
+              {
+                path: '/users/:id/edit',
+                element: (
+                  <PermissionGuard permission={Permission.USER_UPDATE}>
+                    <UserEditPage />
+                  </PermissionGuard>
+                ),
+              },
+              {
+                path: '/roles',
+                element: (
+                  <PermissionGuard permission={Permission.ROLE_READ}>
+                    <RolesListPage />
+                  </PermissionGuard>
+                ),
+              },
+              {
+                path: '/roles/create',
+                element: (
+                  <PermissionGuard permission={Permission.ROLE_CREATE}>
+                    <RoleCreatePage />
+                  </PermissionGuard>
+                ),
+              },
+              {
+                path: '/roles/:id/edit',
+                element: (
+                  <PermissionGuard permission={Permission.ROLE_UPDATE}>
+                    <RoleEditPage />
+                  </PermissionGuard>
+                ),
+              },
+              {
+                path: '/api-tokens',
+                element: (
+                  <PermissionGuard permission={Permission.API_TOKEN_READ}>
+                    <ApiTokensListPage />
+                  </PermissionGuard>
+                ),
+              },
+              {
+                path: '/api-tokens/create',
+                element: (
+                  <PermissionGuard permission={Permission.API_TOKEN_CREATE}>
+                    <ApiTokenCreatePage />
+                  </PermissionGuard>
+                ),
+              },
+              {
+                path: '/webhooks',
+                element: (
+                  <PermissionGuard permission={Permission.WEBHOOK_READ}>
+                    <WebhooksListPage />
+                  </PermissionGuard>
+                ),
+              },
+              {
+                path: '/webhooks/create',
+                element: (
+                  <PermissionGuard permission={Permission.WEBHOOK_CREATE}>
+                    <WebhookCreatePage />
+                  </PermissionGuard>
+                ),
+              },
+              {
+                path: '/webhooks/:id/edit',
+                element: (
+                  <PermissionGuard permission={Permission.WEBHOOK_UPDATE}>
+                    <WebhookEditPage />
+                  </PermissionGuard>
+                ),
+              },
+              {
+                path: '/billing/plans',
+                element: (
+                  <PermissionGuard permission={Permission.PLAN_READ} requiresUmbrella>
+                    <PlansListPage />
+                  </PermissionGuard>
+                ),
+              },
+              {
+                path: '/billing/plans/create',
+                element: (
+                  <PermissionGuard permission={Permission.PLAN_CREATE} requiresUmbrella>
+                    <PlanCreatePage />
+                  </PermissionGuard>
+                ),
+              },
+              {
+                path: '/billing/plans/:id/edit',
+                element: (
+                  <PermissionGuard permission={Permission.PLAN_UPDATE} requiresUmbrella>
+                    <PlanEditPage />
+                  </PermissionGuard>
+                ),
+              },
+              {
+                path: '/billing/subscription',
+                element: (
+                  <PermissionGuard permission={Permission.SUBSCRIPTION_READ} requiresChildTenant>
+                    <SubscriptionPage />
+                  </PermissionGuard>
+                ),
+              },
+              {
+                path: '/billing/invoices',
+                element: (
+                  <PermissionGuard permission={Permission.INVOICE_READ} requiresChildTenant>
+                    <InvoicesListPage />
+                  </PermissionGuard>
+                ),
+              },
+              {
+                path: '/audit',
+                element: (
+                  <PermissionGuard permission={Permission.AUDIT_VIEW}>
+                    <AuditPage />
+                  </PermissionGuard>
+                ),
+              },
+              {
+                path: '/tenants',
+                element: (
+                  <PermissionGuard permission={Permission.TENANT_READ} requiresUmbrella>
+                    <TenantsListPage />
+                  </PermissionGuard>
+                ),
+              },
+              {
+                path: '/tenants/create',
+                element: (
+                  <PermissionGuard permission={Permission.TENANT_CREATE} requiresUmbrella>
+                    <TenantCreatePage />
+                  </PermissionGuard>
+                ),
+              },
+              {
+                path: '/finance',
+                element: (
+                  <PermissionGuard permission={Permission.FINANCE_READ}>
+                    <FinanceCashFlowPage />
+                  </PermissionGuard>
+                ),
+              },
+              {
+                path: '/finance/transactions',
+                element: (
+                  <PermissionGuard permission={Permission.FINANCE_READ}>
+                    <FinanceTransactionsPage />
+                  </PermissionGuard>
+                ),
+              },
+              {
+                path: '/finance/accounts',
+                element: (
+                  <PermissionGuard permission={Permission.FINANCE_READ}>
+                    <FinanceAccountsPage />
+                  </PermissionGuard>
+                ),
+              },
+              {
+                path: '/finance/categories',
+                element: (
+                  <PermissionGuard permission={Permission.FINANCE_READ}>
+                    <FinanceCategoriesPage />
+                  </PermissionGuard>
+                ),
+              },
+              {
+                path: '/finance/profitability',
+                element: (
+                  <PermissionGuard permission={Permission.FINANCE_READ}>
+                    <FinanceProfitabilityPage />
+                  </PermissionGuard>
+                ),
+              },
+              {
+                path: '/crm',
+                element: (
+                  <PermissionGuard permission={Permission.CRM_READ}>
+                    <CrmFunnelPage />
+                  </PermissionGuard>
+                ),
+              },
+              {
+                path: '/crm/prospects',
+                element: (
+                  <PermissionGuard permission={Permission.CRM_READ}>
+                    <CrmProspectsPage />
+                  </PermissionGuard>
+                ),
+              },
+              {
+                path: '/crm/leads/:id',
+                element: (
+                  <PermissionGuard permission={Permission.CRM_READ}>
+                    <CrmLeadDetailPage />
+                  </PermissionGuard>
+                ),
+              },
+              {
+                path: '/crm/tags',
+                element: (
+                  <PermissionGuard permission={Permission.CRM_READ}>
+                    <CrmTagsPage />
+                  </PermissionGuard>
+                ),
+              },
+              {
+                path: '/crm/stages',
+                element: (
+                  <PermissionGuard permission={Permission.CRM_MANAGE}>
+                    <CrmStagesPage />
+                  </PermissionGuard>
+                ),
+              },
+              {
+                path: '/crm/reports/funnel',
+                element: (
+                  <PermissionGuard permission={Permission.CRM_READ}>
+                    <CrmFunnelReportPage />
+                  </PermissionGuard>
+                ),
+              },
+            ],
           },
         ],
       },
       {
         path: '/assistant/:id?',
         element: (
-          <PermissionGuard permission={Permission.ASSISTANT_VIEW}>
-            <AssistantPage />
-          </PermissionGuard>
+          <div className="has-[>.app-card]:p-4 has-[>.app-card]:pt-[calc(16px+env(safe-area-inset-top))]">
+            <PermissionGuard permission={Permission.ASSISTANT_VIEW}>
+              <AssistantPage />
+            </PermissionGuard>
+          </div>
         ),
       },
     ],

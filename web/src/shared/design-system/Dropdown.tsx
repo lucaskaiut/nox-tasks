@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { LucideIcon } from 'lucide-react'
+import { BottomSheet } from '@/shared/mobile/BottomSheet'
+import { useIsMobile } from '@/shared/mobile/useIsMobile'
 import { cn } from '@/shared/utils/cn'
 
 export function Dropdown({
@@ -14,10 +16,11 @@ export function Dropdown({
   label?: string
 }) {
   const [open, setOpen] = useState(false)
+  const isMobile = useIsMobile()
   const containerRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    if (!open) return
+    if (!open || isMobile) return
 
     const onPointerDown = (event: PointerEvent) => {
       if (!containerRef.current?.contains(event.target as Node)) setOpen(false)
@@ -34,7 +37,7 @@ export function Dropdown({
       document.removeEventListener('pointerdown', onPointerDown)
       document.removeEventListener('keydown', onKeyDown)
     }
-  }, [open])
+  }, [open, isMobile])
 
   return (
     <div ref={containerRef} className="relative">
@@ -49,7 +52,15 @@ export function Dropdown({
         {trigger}
       </button>
 
-      {open && (
+      {isMobile && (
+        <BottomSheet open={open} onClose={() => setOpen(false)} title={label}>
+          <div role="menu" onClick={() => setOpen(false)}>
+            {children}
+          </div>
+        </BottomSheet>
+      )}
+
+      {open && !isMobile && (
         <div
           role="menu"
           className={cn(
@@ -85,7 +96,7 @@ export function DropdownItem({
       disabled={disabled}
       onClick={onSelect}
       className={cn(
-        'flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm transition-colors',
+        'flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm transition-colors max-md:min-h-13 max-md:text-base',
         'disabled:cursor-not-allowed disabled:opacity-50',
         danger ? 'text-danger hover:bg-danger-soft' : 'text-foreground hover:bg-surface-2',
       )}

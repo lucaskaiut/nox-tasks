@@ -1,10 +1,10 @@
-import { useNavigate } from 'react-router'
 import { Page, PageContent, PageHeader } from '@/shared/design-system'
+import { useLeaveScreen } from '@/shared/mobile'
 import { RoleForm } from '../forms/RoleForm'
 import { useCreateRole } from '../hooks/useRoles'
 
 export default function RoleCreatePage() {
-  const navigate = useNavigate()
+  const leave = useLeaveScreen()
   const createRole = useCreateRole()
 
   return (
@@ -25,7 +25,7 @@ export default function RoleCreatePage() {
           submitting={createRole.isPending}
           onSubmit={async (payload) => {
             await createRole.mutateAsync(payload)
-            navigate('/roles')
+            leave('/roles')
           }}
         />
       </PageContent>

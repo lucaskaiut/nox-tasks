@@ -1,13 +1,14 @@
 import { Suspense } from 'react'
 import { Navigate, Outlet } from 'react-router'
-import { BarChart3, Building2, Columns3, CreditCard, FolderKanban, Gauge, Kanban, Landmark, LayoutDashboard, KeyRound, LogOut, Menu, MessageCircle, Receipt, ReceiptText, ScrollText, ShieldCheck, Sparkles, Tag, TrendingUp, Users, Wallet, Webhook, Zap } from 'lucide-react'
+import { LogOut, Menu, Zap } from 'lucide-react'
+import { MobileShell } from '@/app/mobile/MobileShell'
+import { useAdminNavigation } from '@/app/navigation/useAppNavigation'
+import { useIsMobile } from '@/shared/mobile'
 import { TenantSelector } from '@/modules/auth/components/TenantSelector'
-import { useIsOwnerOrAdmin } from '@/modules/owner-panel/hooks/useOwnerPanel'
 import { useSessionStore } from '@/shared/stores/session.store'
 import { useTenantContextStore } from '@/shared/stores/tenant.store'
 import { useUiStore } from '@/shared/stores/ui.store'
 import { Permission } from '@/shared/constants/permissions'
-import { useIsUmbrellaTenant } from '@/shared/hooks/useIsUmbrellaTenant'
 import { usePermissions } from '@/shared/hooks/usePermissions'
 import { useLogout } from '@/modules/auth/hooks/useAuth'
 import { AssistantWidget } from '@/modules/assistant/components/AssistantWidget'
@@ -50,132 +51,17 @@ function Brand() {
 }
 
 function SidebarNavigation({ onNavigate }: { onNavigate?: () => void }) {
-  const { can } = usePermissions()
-  const isOwnerOrAdmin = useIsOwnerOrAdmin()
-  const isUmbrella = useIsUmbrellaTenant()
-  /** Funcionalidades de uso final só no tenant filho (empresa operacional). */
-  const isOperatingTenant = !isUmbrella
-
-  const showPlans = isUmbrella && can(Permission.PLAN_READ)
-  const showSubscription = isOperatingTenant && can(Permission.SUBSCRIPTION_READ)
-  const showInvoices = isOperatingTenant && can(Permission.INVOICE_READ)
-  const showBillingGroup = showPlans || showSubscription || showInvoices
+  const groups = useAdminNavigation()
 
   return (
     <Sidebar header={<Brand />}>
-      <SidebarGroup label="Geral">
-        {isOwnerOrAdmin && (
-          <SidebarItem to="/painel" icon={Gauge} label="Painel" onNavigate={onNavigate} />
-        )}
-        <SidebarItem to="/w" icon={FolderKanban} label="Workspace" onNavigate={onNavigate} />
-        <SidebarItem to="/dashboard" icon={LayoutDashboard} label="Dashboard" onNavigate={onNavigate} />
-        {can(Permission.ASSISTANT_VIEW) && (
-          <SidebarItem to="/assistant" icon={Sparkles} label="Assistente de IA" onNavigate={onNavigate} />
-        )}
-      </SidebarGroup>
-
-      {can(Permission.CRM_READ) && (
-        <SidebarGroup label="CRM">
-          <SidebarItem to="/crm" end icon={Kanban} label="Funil" onNavigate={onNavigate} />
-          <SidebarItem
-            to="/crm/prospects"
-            icon={MessageCircle}
-            label="Lista de WhatsApp"
-            onNavigate={onNavigate}
-          />
-          <SidebarItem
-            to="/crm/reports/funnel"
-            icon={TrendingUp}
-            label="Relatório de funil"
-            onNavigate={onNavigate}
-          />
-          <SidebarItem to="/crm/tags" icon={Tag} label="Tags" onNavigate={onNavigate} />
-          {can(Permission.CRM_MANAGE) && (
-            <SidebarItem
-              to="/crm/stages"
-              icon={Columns3}
-              label="Etapas"
-              onNavigate={onNavigate}
-            />
-          )}
+      {groups.map((group) => (
+        <SidebarGroup key={group.label} label={group.label}>
+          {group.items.map((item) => (
+            <SidebarItem key={item.to} to={item.to} end={item.end} icon={item.icon} label={item.label} onNavigate={onNavigate} />
+          ))}
         </SidebarGroup>
-      )}
-
-      {can(Permission.FINANCE_READ) && (
-        <SidebarGroup label="Financeiro">
-          <SidebarItem to="/finance" icon={Wallet} label="Fluxo de caixa" onNavigate={onNavigate} />
-          <SidebarItem
-            to="/finance/transactions"
-            icon={ReceiptText}
-            label="Lançamentos"
-            onNavigate={onNavigate}
-          />
-          <SidebarItem
-            to="/finance/accounts"
-            icon={Landmark}
-            label="Contas"
-            onNavigate={onNavigate}
-          />
-          <SidebarItem
-            to="/finance/categories"
-            icon={Tag}
-            label="Categorias"
-            onNavigate={onNavigate}
-          />
-          <SidebarItem
-            to="/finance/profitability"
-            icon={BarChart3}
-            label="Rentabilidade"
-            onNavigate={onNavigate}
-          />
-        </SidebarGroup>
-      )}
-
-      {showBillingGroup && (
-        <SidebarGroup label="Assinaturas">
-          {showPlans && (
-            <SidebarItem to="/billing/plans" icon={CreditCard} label="Planos" onNavigate={onNavigate} />
-          )}
-          {showSubscription && (
-            <SidebarItem
-              to="/billing/subscription"
-              icon={CreditCard}
-              label="Minha assinatura"
-              onNavigate={onNavigate}
-            />
-          )}
-          {showInvoices && (
-            <SidebarItem
-              to="/billing/invoices"
-              icon={Receipt}
-              label="Cobranças"
-              onNavigate={onNavigate}
-            />
-          )}
-        </SidebarGroup>
-      )}
-
-      <SidebarGroup label="Gestão">
-        {isUmbrella && can(Permission.TENANT_READ) && (
-          <SidebarItem to="/tenants" icon={Building2} label="Empresas" onNavigate={onNavigate} />
-        )}
-        {can(Permission.USER_READ) && (
-          <SidebarItem to="/users" icon={Users} label="Usuários" onNavigate={onNavigate} />
-        )}
-        {can(Permission.ROLE_READ) && (
-          <SidebarItem to="/roles" icon={ShieldCheck} label="Perfis de acesso" onNavigate={onNavigate} />
-        )}
-        {can(Permission.API_TOKEN_READ) && (
-          <SidebarItem to="/api-tokens" icon={KeyRound} label="Tokens de API" onNavigate={onNavigate} />
-        )}
-        {can(Permission.WEBHOOK_READ) && (
-          <SidebarItem to="/webhooks" icon={Webhook} label="Webhooks" onNavigate={onNavigate} />
-        )}
-        {can(Permission.AUDIT_VIEW) && (
-          <SidebarItem to="/audit" icon={ScrollText} label="Auditoria" onNavigate={onNavigate} />
-        )}
-      </SidebarGroup>
-
+      ))}
     </Sidebar>
   )
 }
@@ -215,6 +101,7 @@ function UserMenu() {
 
 export function AppLayout() {
   const { can } = usePermissions()
+  const isMobile = useIsMobile()
   const isClientUser = useSessionStore((state) => Boolean(state.user?.client))
   const sidebarOpen = useUiStore((state) => state.sidebarOpen)
   const closeSidebar = useUiStore((state) => state.closeSidebar)
@@ -222,6 +109,14 @@ export function AppLayout() {
 
   // Usuários de cliente usam apenas a área do cliente no Workspace.
   if (isClientUser) return <Navigate to="/w" replace />
+
+  if (isMobile) {
+    return (
+      <MobileShell>
+        <Outlet />
+      </MobileShell>
+    )
+  }
 
   return (
     <div className="flex h-dvh overflow-hidden">

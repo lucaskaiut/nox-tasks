@@ -2,7 +2,7 @@ import { forwardRef, useId, type InputHTMLAttributes, type ReactNode, type Selec
 import { cn } from '@/shared/utils/cn'
 
 const control =
-  'w-full rounded-ws-sm bg-ws-panel px-2.5 text-[13.5px] text-ws-ink shadow-ws-xs placeholder:text-ws-ink-3 transition-shadow hover:shadow-ws-sm focus:shadow-[0_0_0_2px_var(--ws-focus)] focus:outline-none aria-[invalid=true]:shadow-[0_0_0_2px_var(--ws-danger)] disabled:opacity-60'
+  'w-full rounded-ws-sm max-md:rounded-ws-lg max-md:bg-ws-sunken max-md:px-3.5 bg-ws-panel px-2.5 text-[13.5px] text-ws-ink shadow-ws-xs placeholder:text-ws-ink-3 transition-shadow hover:shadow-ws-sm focus:shadow-[0_0_0_2px_var(--ws-focus)] focus:outline-none aria-[invalid=true]:shadow-[0_0_0_2px_var(--ws-danger)] disabled:opacity-60'
 
 export function Field({
   label,
@@ -21,14 +21,14 @@ export function Field({
 }) {
   return (
     <div className={cn('flex flex-col gap-1.5', className)}>
-      <label htmlFor={htmlFor} className="text-[12.5px] font-medium text-ws-ink-2">
+      <label htmlFor={htmlFor} className="text-[12.5px] font-medium text-ws-ink-2 max-md:text-[14px]">
         {label}
       </label>
       {children}
       {error ? (
-        <p className="text-[12px] text-ws-danger">{error}</p>
+        <p className="text-[12px] text-ws-danger max-md:text-[13.5px]">{error}</p>
       ) : hint ? (
-        <p className="text-[12px] text-ws-ink-3">{hint}</p>
+        <p className="text-[12px] text-ws-ink-3 max-md:text-[13.5px]">{hint}</p>
       ) : null}
     </div>
   )
@@ -38,7 +38,7 @@ export const TextInput = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLIn
   { className, ...props },
   ref,
 ) {
-  return <input ref={ref} className={cn(control, 'h-9', className)} {...props} />
+  return <input ref={ref} className={cn(control, 'h-9', className, 'max-md:h-12')} {...props} />
 })
 
 export const TextArea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<HTMLTextAreaElement>>(function TextArea(
@@ -53,7 +53,7 @@ export const SelectInput = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HT
   ref,
 ) {
   return (
-    <select ref={ref} className={cn(control, 'h-9 pr-7', className)} {...props}>
+    <select ref={ref} className={cn(control, 'h-9 pr-7', className, 'max-md:h-12')} {...props}>
       {children}
     </select>
   )
@@ -74,12 +74,12 @@ export function Segmented<T extends string>({
   const name = useId()
 
   return (
-    <div role="radiogroup" aria-label={label} className="inline-flex rounded-ws-sm bg-ws-hover p-0.5">
+    <div role="radiogroup" aria-label={label} className="inline-flex rounded-ws-sm bg-ws-hover p-0.5 max-md:flex max-md:rounded-ws-lg max-md:p-1">
       {options.map((option) => (
         <label
           key={option.value}
           className={cn(
-            'flex cursor-pointer items-center gap-1.5 rounded-[5px] px-2.5 py-1 text-[12.5px] transition-colors',
+            'flex cursor-pointer items-center gap-1.5 rounded-[5px] px-2.5 py-1 text-[12.5px] transition-colors max-md:min-h-10 max-md:flex-1 max-md:justify-center max-md:rounded-ws max-md:text-[15px]',
             value === option.value ? 'bg-ws-panel text-ws-ink font-medium shadow-ws-xs' : 'text-ws-ink-2 hover:text-ws-ink',
           )}
         >

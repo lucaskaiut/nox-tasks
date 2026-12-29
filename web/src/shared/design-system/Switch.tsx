@@ -20,7 +20,7 @@ export function Switch({ checked, onCheckedChange, disabled, label, id, classNam
       disabled={disabled}
       onClick={() => onCheckedChange(!checked)}
       className={cn(
-        'relative inline-flex h-6 w-10.5 shrink-0 cursor-pointer items-center rounded-full transition-colors',
+        'relative inline-flex h-6 w-10.5 shrink-0 cursor-pointer items-center rounded-full transition-colors after:absolute after:-inset-2.5 md:after:hidden',
         checked ? 'bg-primary' : 'bg-surface-3',
         disabled && 'cursor-not-allowed opacity-60',
         className,

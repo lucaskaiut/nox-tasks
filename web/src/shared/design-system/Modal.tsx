@@ -1,6 +1,8 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
+import { BottomSheet } from '@/shared/mobile/BottomSheet'
+import { useIsMobile } from '@/shared/mobile/useIsMobile'
 import { cn } from '@/shared/utils/cn'
 
 export interface ModalProps {
@@ -12,6 +14,7 @@ export interface ModalProps {
   footer?: ReactNode
   size?: 'sm' | 'md' | 'lg'
   dismissable?: boolean
+  role?: 'dialog' | 'alertdialog'
 }
 
 const SIZES = {
@@ -20,7 +23,16 @@ const SIZES = {
   lg: 'max-w-2xl',
 }
 
-export function Modal({
+export function Modal(props: ModalProps) {
+  const isMobile = useIsMobile()
+  if (!isMobile) return <DesktopModal {...props} />
+
+  const { size, ...sheet } = props
+
+  return <BottomSheet {...sheet} full={size === 'lg'} guard={props.role !== 'alertdialog'} />
+}
+
+function DesktopModal({
   open,
   onClose,
   title,
@@ -29,6 +41,7 @@ export function Modal({
   footer,
   size = 'md',
   dismissable = true,
+  role = 'dialog',
 }: ModalProps) {
   const panelRef = useRef<HTMLDivElement>(null)
 
@@ -60,7 +73,7 @@ export function Modal({
       />
       <div
         ref={panelRef}
-        role="dialog"
+        role={role}
         aria-modal="true"
         aria-label={typeof title === 'string' ? title : undefined}
         tabIndex={-1}

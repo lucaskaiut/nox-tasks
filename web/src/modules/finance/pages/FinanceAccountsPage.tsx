@@ -142,12 +142,14 @@ export default function FinanceAccountsPage() {
     {
       key: 'initial_balance',
       header: 'Saldo inicial',
+      mobile: 'hidden',
       className: 'text-right tabular-nums',
       render: (account) => <span className="text-muted">{formatCurrency(account.initial_balance)}</span>,
     },
     {
       key: 'current_balance',
       header: 'Saldo atual',
+      mobile: 'aside',
       className: 'text-right tabular-nums',
       render: (account) => (
         <span
@@ -163,37 +165,7 @@ export default function FinanceAccountsPage() {
       key: 'status',
       header: 'Status',
       render: (account) =>
-        account.is_active ? <Badge variant="success">Ativa</Badge> : <Badge>Inativa</Badge>,
-    },
-    {
-      key: 'actions',
-      header: <span className="sr-only">Ações</span>,
-      className: 'w-24 text-right',
-      render: (account) => (
-        <div className="flex items-center justify-end gap-1">
-          {can(Permission.FINANCE_UPDATE) && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => openEdit(account)}
-              aria-label={`Editar conta ${account.name}`}
-            >
-              <Pencil className="size-4" />
-            </Button>
-          )}
-          {can(Permission.FINANCE_DELETE) && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setToDelete(account)}
-              aria-label={`Remover conta ${account.name}`}
-              className="text-danger hover:bg-danger-soft hover:text-danger"
-            >
-              <Trash2 className="size-4" />
-            </Button>
-          )}
-        </div>
-      ),
+        account.is_active ? <Badge variant="success" className="max-md:hidden">Ativa</Badge> : <Badge>Inativa</Badge>,
     },
   ]
 
@@ -204,14 +176,7 @@ export default function FinanceAccountsPage() {
       <PageHeader
         title="Contas financeiras"
         description="Cadastre contas bancárias, caixa e cartões com acompanhamento de saldo atual."
-        actions={
-          <Can permission={Permission.FINANCE_CREATE}>
-            <Button onClick={openCreate}>
-              <Plus className="size-4" />
-              Nova conta
-            </Button>
-          </Can>
-        }
+        primary={{ label: 'Nova conta', icon: Plus, onSelect: openCreate, hidden: !can(Permission.FINANCE_CREATE) }}
       />
 
       <PageContent>
@@ -220,6 +185,11 @@ export default function FinanceAccountsPage() {
           columns={columns}
           loading={accountsQuery.isLoading}
           rowKey={(account) => account.id}
+          rowLabel={(account) => account.name}
+          rowActions={(account) => [
+            { label: 'Editar', icon: Pencil, onSelect: () => openEdit(account), hidden: !can(Permission.FINANCE_UPDATE) },
+            { label: 'Remover', icon: Trash2, danger: true, onSelect: () => setToDelete(account), hidden: !can(Permission.FINANCE_DELETE) },
+          ]}
           emptyState={
             <EmptyState
               icon={Landmark}

@@ -2,7 +2,7 @@ import { SUGGESTIONS, TINT_CLASSES } from './suggestions'
 
 export function Suggestions({ onSelect }: { onSelect: (prompt: string) => void }) {
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
       {SUGGESTIONS.map((suggestion) => {
         const tint = TINT_CLASSES[suggestion.tint]
 

@@ -61,6 +61,8 @@ export const authService = {
 export const sessionQueryOptions = queryOptions({
   queryKey: queryKeys.session,
   queryFn: authService.me,
+  // Offline deve falhar e avisar, não ficar pausada na tela de carregamento.
+  networkMode: 'always',
   retry: false,
   staleTime: 5 * 60 * 1000,
 })

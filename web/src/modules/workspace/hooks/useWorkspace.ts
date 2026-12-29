@@ -39,8 +39,8 @@ export function useWsMutation<TArgs, TResult>(fn: (args: TArgs) => Promise<TResu
       if (success) toast.success(success)
     },
     onError: (error: { status?: number; message?: string }) => {
-      if (error?.status === 422) toast.error('Verifique os dados', error.message)
-      else if (error?.status === 404) toast.error('Não encontrado', 'O item não existe ou não está acessível.')
+      // 422 e falhas de rede já são avisados em `shared/api/http.ts`.
+      if (error?.status === 404) toast.error('Não encontrado', 'O item não existe ou não está acessível.')
     },
   })
 }
@@ -77,4 +77,4 @@ export const useBoard = (params: Record<string, unknown> = {}) =>
   useQuery({ queryKey: wsKeys.board(params), queryFn: () => wsApi.board.get(params), placeholderData: keepPreviousData })
 
 export const useUnreadCount = () =>
-  useQuery({ queryKey: wsKeys.unread, queryFn: wsApi.notifications.unread, refetchInterval: 60_000 })
+  useQuery({ queryKey: wsKeys.unread, queryFn: wsApi.notifications.unread, refetchInterval: 60_000, meta: { background: true } })

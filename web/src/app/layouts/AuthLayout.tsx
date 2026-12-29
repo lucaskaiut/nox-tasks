@@ -14,7 +14,7 @@ function ThemeSwitch() {
       type="button"
       onClick={() => setTheme(dark ? 'light' : 'dark')}
       aria-label={dark ? 'Usar tema claro' : 'Usar tema escuro'}
-      className="inline-flex size-8 items-center justify-center rounded-ws-sm text-ws-ink-2 hover:bg-ws-hover hover:text-ws-ink"
+      className="inline-flex size-8 items-center justify-center rounded-ws-sm text-ws-ink-2 max-md:size-11 hover:bg-ws-hover hover:text-ws-ink"
     >
       {dark ? <Sun className="size-4" /> : <Moon className="size-4" />}
     </button>
@@ -92,7 +92,7 @@ export function AuthLayout() {
         <p className="relative text-[12px] opacity-40">© {new Date().getFullYear()} Nox</p>
       </aside>
 
-      <main className="relative flex flex-1 flex-col bg-ws-canvas px-4 py-6 sm:px-8">
+      <main className="relative flex flex-1 flex-col bg-ws-canvas px-4 py-6 max-md:px-6 max-md:pt-[calc(16px+env(safe-area-inset-top))] max-md:pb-[calc(16px+env(safe-area-inset-bottom))] sm:px-8">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5 lg:invisible">
             <BrandMark />

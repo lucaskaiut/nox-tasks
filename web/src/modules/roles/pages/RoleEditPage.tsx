@@ -1,4 +1,4 @@
-import { useNavigate, useParams } from 'react-router'
+import { useParams } from 'react-router'
 import { ShieldX } from 'lucide-react'
 import {
   ButtonLink,
@@ -10,6 +10,7 @@ import {
   PageHeader,
   Skeleton,
 } from '@/shared/design-system'
+import { useLeaveScreen } from '@/shared/mobile'
 import { RoleForm } from '../forms/RoleForm'
 import { useRoleQuery, useUpdateRole } from '../hooks/useRoles'
 
@@ -31,7 +32,7 @@ function FormSkeleton() {
 export default function RoleEditPage() {
   const { id } = useParams<{ id: string }>()
   const roleId = Number(id)
-  const navigate = useNavigate()
+  const leave = useLeaveScreen()
 
   const query = useRoleQuery(Number.isFinite(roleId) ? roleId : undefined)
   const updateRole = useUpdateRole(roleId)
@@ -77,7 +78,7 @@ export default function RoleEditPage() {
             submitting={updateRole.isPending}
             onSubmit={async (payload) => {
               await updateRole.mutateAsync(payload)
-              navigate('/roles')
+              leave('/roles')
             }}
           />
         )}

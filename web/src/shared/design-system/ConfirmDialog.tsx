@@ -32,16 +32,17 @@ export function ConfirmDialog({
       title={title}
       description={description}
       size="sm"
+      role="alertdialog"
       dismissable={!loading}
       footer={
-        <>
+        <div className="flex gap-2">
           <Button variant="secondary" onClick={onClose} disabled={loading}>
             {cancelLabel}
           </Button>
           <Button variant={variant} onClick={onConfirm} loading={loading}>
             {confirmLabel}
           </Button>
-        </>
+        </div>
       }
     />
   )

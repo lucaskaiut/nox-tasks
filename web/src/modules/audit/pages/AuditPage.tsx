@@ -11,6 +11,7 @@ import {
   Select,
   type Column,
 } from '@/shared/design-system'
+import { FilterPanel, FilterRow } from '@/shared/mobile'
 import { formatDateTime } from '@/shared/utils/format'
 import type { AuditLog } from '@/shared/types/models'
 import { useAuditQuery } from '../hooks/useAudit'
@@ -34,6 +35,7 @@ export default function AuditPage() {
     {
       key: 'action',
       header: 'Evento',
+      mobile: 'aside',
       render: (log) => {
         const info = ACTION_LABELS[log.action]
         return info ? <Badge variant={info.variant}>{info.label}</Badge> : <Badge variant="neutral">{log.action}</Badge>
@@ -42,6 +44,7 @@ export default function AuditPage() {
     {
       key: 'entity',
       header: 'Entidade',
+      mobile: 'title',
       render: (log) => (
         <div className="min-w-0">
           <p className="truncate text-foreground">{log.entity_type ?? '—'}</p>
@@ -61,6 +64,29 @@ export default function AuditPage() {
     },
   ]
 
+  const setAction = (value: string) =>
+    setSearchParams(
+      (params) => {
+        value ? params.set('action', value) : params.delete('action')
+        params.delete('page')
+        return params
+      },
+      { replace: true },
+    )
+
+  const eventSelect = (className?: string) => (
+      <Select
+        aria-label="Filtrar por evento"
+        className={className}
+        value={action}
+        onChange={(event) => setAction(event.target.value)}
+        options={[
+          { value: '', label: 'Todos os eventos' },
+          ...Object.entries(ACTION_LABELS).map(([value, info]) => ({ value, label: info.label })),
+        ]}
+      />
+  )
+
   return (
     <Page>
       <PageHeader
@@ -70,18 +96,9 @@ export default function AuditPage() {
       />
 
       <PageContent>
-        <div className="flex gap-2">
-          <Select
-            aria-label="Filtrar por evento"
-            className="w-60"
-            value={action}
-            onChange={(e) => setSearchParams((p) => { e.target.value ? p.set('action', e.target.value) : p.delete('action'); p.delete('page'); return p }, { replace: true })}
-            options={[
-              { value: '', label: 'Todos os eventos' },
-              ...Object.entries(ACTION_LABELS).map(([value, info]) => ({ value, label: info.label })),
-            ]}
-          />
-        </div>
+        <FilterPanel active={action ? 1 : 0} onClear={() => setAction('')} desktop={<div className="flex gap-2">{eventSelect('w-60')}</div>}>
+          <FilterRow label="Evento">{eventSelect()}</FilterRow>
+        </FilterPanel>
 
         <DataTable
           caption="Registros de auditoria"

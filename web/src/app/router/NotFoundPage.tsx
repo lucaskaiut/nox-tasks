@@ -8,7 +8,7 @@ export function NotFoundPage() {
         icon={SearchX}
         title="Página não encontrada"
         description="A página que você procura não existe ou foi movida."
-        action={<ButtonLink to="/dashboard">Ir para o dashboard</ButtonLink>}
+        action={<ButtonLink to="/w">Ir para o início</ButtonLink>}
       />
     </div>
   )

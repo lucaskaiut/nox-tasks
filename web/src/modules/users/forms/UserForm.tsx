@@ -1,6 +1,6 @@
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Button, ButtonLink, Card, CardContent, Form, Section, TextField } from '@/shared/design-system'
+import { FormActions, Button, ButtonLink, Card, CardContent, Form, Section, TextField } from '@/shared/design-system'
 import { isApiError } from '@/shared/api/errors'
 import { applyApiErrorsToForm } from '@/shared/utils/forms'
 import { onlyDigits } from '@/shared/utils/document'
@@ -60,8 +60,8 @@ export function UserForm({ mode, defaultValues, submitting, onSubmit }: UserForm
             <div className="grid gap-4 sm:grid-cols-2">
               <TextField name="name" label="Nome completo" required className="sm:col-span-2" />
               <TextField name="email" label="E-mail" type="email" required />
-              <TextField name="phone" label="Telefone" placeholder="(41) 99999-9999" />
-              <TextField name="document" label="CPF" placeholder="Somente números" />
+              <TextField name="phone" type="tel" label="Telefone" placeholder="(41) 99999-9999" />
+              <TextField name="document" inputMode="numeric" label="CPF" placeholder="Somente números" />
             </div>
           </Section>
 
@@ -97,14 +97,14 @@ export function UserForm({ mode, defaultValues, submitting, onSubmit }: UserForm
             </div>
           </Section>
 
-          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+          <FormActions>
             <ButtonLink to="/users" variant="secondary">
               Cancelar
             </ButtonLink>
             <Button type="submit" loading={submitting}>
               {mode === 'create' ? 'Criar usuário' : 'Salvar alterações'}
             </Button>
-          </div>
+          </FormActions>
         </Form>
       </CardContent>
     </Card>

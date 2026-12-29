@@ -1,6 +1,12 @@
 import type { ReactNode } from 'react'
 import type { LucideIcon } from 'lucide-react'
+import { MobileHeader } from '@/shared/mobile/MobileHeader'
+import type { AppAction } from '@/shared/mobile/types'
+import { useIsMobile } from '@/shared/mobile/useIsMobile'
+import { useLoadFailure } from '@/shared/pwa/useLoadFailure'
 import { cn } from '@/shared/utils/cn'
+
+import { Button } from './Button'
 
 type Tone = 'neutral' | 'accent' | 'danger' | 'warn' | 'ok' | 'info'
 
@@ -15,7 +21,7 @@ const tones: Record<Tone, string> = {
 
 export function Pill({ tone = 'neutral', children, className }: { tone?: Tone; children: ReactNode; className?: string }) {
   return (
-    <span className={cn('inline-flex h-5 items-center gap-1 rounded-[5px] px-1.5 text-[11.5px] font-medium', tones[tone], className)}>
+    <span className={cn('inline-flex h-5 items-center gap-1 rounded-[5px] px-1.5 text-[11.5px] font-medium max-md:h-6 max-md:text-[13px]', tones[tone], className)}>
       {children}
     </span>
   )
@@ -66,12 +72,12 @@ export function Panel({
   bodyClassName?: string
 }) {
   return (
-    <section className={cn('rounded-ws bg-ws-panel shadow-ws', className)}>
+    <section className={cn('rounded-ws bg-ws-panel shadow-ws max-md:rounded-ws-lg max-md:shadow-ws-xs', className)}>
       {(title || actions || eyebrow) && (
         <header className="flex min-h-11 items-center justify-between gap-3 px-4 pt-3 pb-1">
           <div className="min-w-0">
-            {eyebrow && <p className="ws-eyebrow">{eyebrow}</p>}
-            {title && <h2 className="truncate text-[13.5px] font-semibold text-ws-ink">{title}</h2>}
+            {eyebrow && <p className="ws-eyebrow max-md:hidden">{eyebrow}</p>}
+            {title && <h2 className="truncate text-[13.5px] font-semibold text-ws-ink max-md:text-[16px]">{title}</h2>}
           </div>
           {actions && <div className="flex shrink-0 items-center gap-1.5">{actions}</div>}
         </header>
@@ -87,13 +93,41 @@ export function PageHeader({
   description,
   actions,
   meta,
+  primary,
+  menu,
+  mobileTitle,
 }: {
   eyebrow?: string
   title: ReactNode
   description?: ReactNode
   actions?: ReactNode
   meta?: ReactNode
+  /** Ação principal: botão no desktop (se `actions` for omitido), FAB no modo aplicativo. */
+  primary?: AppAction
+  /** Ações secundárias no menu da barra superior do modo aplicativo. */
+  menu?: AppAction[]
+  /** Título da barra superior; padrão: o da rota. */
+  mobileTitle?: ReactNode
 }) {
+  const isMobile = useIsMobile()
+
+  if (isMobile) {
+    return (
+      <>
+        <MobileHeader title={mobileTitle} primary={primary} menu={menu} />
+        {meta && <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2.5 text-[14.5px] text-ws-ink-2">{meta}</div>}
+      </>
+    )
+  }
+
+  const desktopActions =
+    actions ??
+    (primary && !primary.hidden && (
+      <Button variant="primary" icon={<primary.icon className="size-3.5" />} onClick={primary.onSelect}>
+        {primary.label}
+      </Button>
+    ))
+
   return (
     <div className="mb-6 flex flex-col gap-4 pb-1 md:flex-row md:items-end md:justify-between">
       <div className="min-w-0">
@@ -102,7 +136,7 @@ export function PageHeader({
         {description && <p className="mt-1.5 max-w-2xl text-[13.5px] text-ws-ink-2">{description}</p>}
         {meta && <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-[12.5px] text-ws-ink-2">{meta}</div>}
       </div>
-      {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
+      {desktopActions && <div className="flex shrink-0 flex-wrap items-center gap-2">{desktopActions}</div>}
     </div>
   )
 }
@@ -120,11 +154,14 @@ export function Empty({
   action?: ReactNode
   className?: string
 }) {
+  const failure = useLoadFailure()
+  if (failure.hasFailure) return <ErrorBlock message="Não foi possível carregar. Verifique sua conexão." onRetry={failure.retry} />
+
   return (
-    <div className={cn('flex flex-col items-start gap-2 rounded-ws bg-ws-panel px-5 py-8 shadow-ws-sm', className)}>
-      {Icon && <Icon className="size-5 text-ws-ink-3" strokeWidth={1.5} aria-hidden="true" />}
-      <p className="text-[14px] font-medium text-ws-ink">{title}</p>
-      {description && <p className="max-w-md text-[13px] text-ws-ink-2">{description}</p>}
+    <div className={cn('flex flex-col items-start gap-2 rounded-ws bg-ws-panel px-5 py-8 shadow-ws-sm app-empty max-md:items-center max-md:rounded-ws-lg max-md:py-14 max-md:text-center', className)}>
+      {Icon && <Icon className="size-5 text-ws-ink-3 max-md:mb-1 max-md:size-8" strokeWidth={1.5} aria-hidden="true" />}
+      <p className="text-[14px] font-medium text-ws-ink max-md:text-[16px]">{title}</p>
+      {description && <p className="max-w-md text-[13px] text-ws-ink-2 max-md:text-[15px]">{description}</p>}
       {action && <div className="mt-2">{action}</div>}
     </div>
   )
@@ -151,7 +188,7 @@ export function Bar({ value, className, tone = 'accent' }: { value: number; clas
 
 export function Stat({ label, value, hint, tone }: { label: string; value: ReactNode; hint?: ReactNode; tone?: 'danger' | 'accent' }) {
   return (
-    <div className="flex flex-col gap-1 px-4 py-1 first:pl-0">
+    <div className="flex flex-col gap-1 px-4 py-1 first:pl-0 max-md:px-0">
       <span className="ws-eyebrow">{label}</span>
       <span
         className={cn(
@@ -161,7 +198,7 @@ export function Stat({ label, value, hint, tone }: { label: string; value: React
       >
         {value}
       </span>
-      {hint && <span className="text-[12px] text-ws-ink-3">{hint}</span>}
+      {hint && <span className="text-[12px] text-ws-ink-3 max-md:text-[13px]">{hint}</span>}
     </div>
   )
 }
@@ -174,7 +211,7 @@ export function LoadingBlock({ rows = 4 }: { rows?: number }) {
   return (
     <div className="flex flex-col gap-2" aria-busy="true" aria-label="Carregando">
       {Array.from({ length: rows }, (_, i) => (
-        <Skeleton key={i} className="h-10" />
+        <Skeleton key={i} className="h-10 max-md:h-18 max-md:rounded-ws-lg max-md:bg-ws-panel" />
       ))}
     </div>
   )

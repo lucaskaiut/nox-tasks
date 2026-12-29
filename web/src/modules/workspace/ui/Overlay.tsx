@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
+import { BottomSheet } from '@/shared/mobile/BottomSheet'
+import { useIsMobile } from '@/shared/mobile/useIsMobile'
 import { cn } from '@/shared/utils/cn'
-import { IconButton } from './Button'
+import { Button, IconButton } from './Button'
 
 function useEscape(open: boolean, onClose: () => void) {
   useEffect(() => {
@@ -28,6 +30,7 @@ export function Sheet({
   children,
   footer,
   wide,
+  guard = true,
 }: {
   open: boolean
   onClose: () => void
@@ -36,8 +39,19 @@ export function Sheet({
   children: ReactNode
   footer?: ReactNode
   wide?: boolean
+  /** No celular, confirma antes de fechar com algo digitado. */
+  guard?: boolean
 }) {
-  useEscape(open, onClose)
+  const isMobile = useIsMobile()
+  useEscape(open && !isMobile, onClose)
+
+  if (isMobile) {
+    return (
+      <BottomSheet open={open} onClose={onClose} title={title} full guard={guard} footer={footer && <div className="flex gap-2">{footer}</div>}>
+        {children}
+      </BottomSheet>
+    )
+  }
 
   if (!open) return null
 
@@ -92,7 +106,35 @@ export function Confirm({
   onClose: () => void
   children?: ReactNode
 }) {
-  useEscape(open, onClose)
+  const isMobile = useIsMobile()
+  useEscape(open && !isMobile, onClose)
+
+  if (isMobile) {
+    return (
+      <BottomSheet
+        open={open}
+        onClose={onClose}
+        role="alertdialog"
+        title={title}
+        description={description}
+        footer={
+          <div className="flex gap-2">
+            <Button onClick={onClose}>Cancelar</Button>
+            <Button
+              variant="primary"
+              loading={loading}
+              onClick={onConfirm}
+              className={cn(destructive && 'bg-ws-danger text-white hover:bg-ws-danger')}
+            >
+              {confirmLabel}
+            </Button>
+          </div>
+        }
+      >
+        {children}
+      </BottomSheet>
+    )
+  }
 
   if (!open) return null
 
@@ -134,7 +176,10 @@ export function Menu({
   children,
   align = 'end',
   className,
+  title,
 }: {
+  /** Título da folha no modo aplicativo. */
+  title?: string
   trigger: (props: { open: boolean; toggle: () => void }) => ReactNode
   children: (close: () => void) => ReactNode
   align?: 'start' | 'end'
@@ -142,23 +187,29 @@ export function Menu({
 }) {
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
+  const isMobile = useIsMobile()
 
-  useEscape(open, () => setOpen(false))
+  useEscape(open && !isMobile, () => setOpen(false))
 
   useEffect(() => {
-    if (!open) return
+    if (!open || isMobile) return
     const handler = (event: MouseEvent) => {
       if (!ref.current?.contains(event.target as Node)) setOpen(false)
     }
     document.addEventListener('mousedown', handler)
 
     return () => document.removeEventListener('mousedown', handler)
-  }, [open])
+  }, [open, isMobile])
 
   return (
     <div ref={ref} className="relative">
       {trigger({ open, toggle: () => setOpen((value) => !value) })}
-      {open && (
+      {isMobile && (
+        <BottomSheet open={open} onClose={() => setOpen(false)} title={title}>
+          {children(() => setOpen(false))}
+        </BottomSheet>
+      )}
+      {open && !isMobile && (
         <div
           role="menu"
           className={cn(
@@ -191,7 +242,7 @@ export function MenuItem({
       role="menuitem"
       onClick={onSelect}
       className={cn(
-        'flex w-full items-center gap-2 rounded-ws-sm px-2.5 py-1.5 text-left text-[13px] hover:bg-ws-hover',
+        'flex w-full items-center gap-2 rounded-ws-sm px-2.5 py-1.5 text-left text-[13px] hover:bg-ws-hover max-md:min-h-13 max-md:gap-4 max-md:text-[16px]',
         danger ? 'text-ws-danger' : 'text-ws-ink',
       )}
     >

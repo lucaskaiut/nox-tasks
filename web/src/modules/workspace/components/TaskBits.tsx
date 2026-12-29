@@ -16,7 +16,7 @@ export function PriorityMark({ priority, withLabel = false }: { priority: Priori
   const { label, icon: Icon, className } = PRIORITY[priority]
 
   return (
-    <span className={cn('inline-flex items-center gap-1 text-[12px]', className)} title={`Prioridade ${label.toLowerCase()}`}>
+    <span className={cn('inline-flex items-center gap-1 text-[12px] max-md:h-5.5', className)} title={`Prioridade ${label.toLowerCase()}`}>
       <Icon className="size-3.5" strokeWidth={2} aria-hidden="true" />
       {withLabel ? <span className="font-medium">{label}</span> : <span className="sr-only">{label}</span>}
     </span>
@@ -83,7 +83,7 @@ export function TaskSignals({ task }: { task: Task }) {
   const recent = task.last_comment_at && Date.now() - new Date(task.last_comment_at).getTime() < 48 * 3600 * 1000
 
   return (
-    <span className="inline-flex items-center gap-2.5 tabular-nums text-[11px] text-ws-ink-3">
+    <span className="inline-flex items-center gap-2.5 tabular-nums text-[11px] text-ws-ink-3 empty:hidden">
       {task.subtasks_summary && task.subtasks_summary.total > 0 && (
         <span
           className={cn('inline-flex items-center gap-1', task.subtasks_summary.percent === 100 && 'text-ws-ok')}

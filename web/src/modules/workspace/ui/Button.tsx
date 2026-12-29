@@ -6,7 +6,7 @@ type Variant = 'primary' | 'secondary' | 'ghost' | 'danger'
 type Size = 'sm' | 'md'
 
 const base =
-  'inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-ws-sm font-medium transition-[background-color,box-shadow,color] duration-100 disabled:pointer-events-none disabled:opacity-50 select-none'
+  'inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-ws-sm font-medium transition-[background-color,box-shadow,color,transform] max-md:active:scale-[0.97] max-md:rounded-ws-lg duration-100 disabled:pointer-events-none disabled:opacity-50 select-none'
 
 const variants: Record<Variant, string> = {
   primary: 'bg-ws-accent text-ws-accent-ink shadow-ws-sm hover:bg-ws-accent-hover',
@@ -16,8 +16,8 @@ const variants: Record<Variant, string> = {
 }
 
 const sizes: Record<Size, string> = {
-  sm: 'h-7 px-2.5 text-[12.5px]',
-  md: 'h-9 px-3.5 text-[13.5px]',
+  sm: 'h-7 px-2.5 text-[12.5px] max-md:h-10 max-md:px-3.5 max-md:text-[14.5px]',
+  md: 'h-9 px-3.5 text-[13.5px] max-md:h-11.5 max-md:text-[15.5px]',
 }
 
 export interface WsButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -70,7 +70,7 @@ export const IconButton = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTM
         aria-label={label}
         title={label}
         className={cn(
-          'inline-flex size-8 items-center justify-center rounded-ws-sm text-ws-ink-2 transition-colors hover:bg-ws-hover hover:text-ws-ink disabled:opacity-40',
+          'inline-flex size-8 max-md:size-11 max-md:rounded-full items-center justify-center rounded-ws-sm text-ws-ink-2 transition-colors hover:bg-ws-hover hover:text-ws-ink disabled:opacity-40',
           className,
         )}
         {...props}

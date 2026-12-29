@@ -13,6 +13,7 @@
     "test:board-move": "node --experimental-strip-types --test scripts/board-move.test.mjs",
     "test:login-visual": "node --test scripts/login-visual-f2.test.mjs",
     "test:task-detail-visual": "node --test scripts/task-detail-visual-f3.test.mjs",
+    "test:mobile": "node --experimental-strip-types --test scripts/mobile-app.test.mjs",
     "test:markdown": "node --experimental-strip-types --test scripts/markdown-parser.test.mjs"
   },
   "dependencies": {

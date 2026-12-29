@@ -1,10 +1,10 @@
-import { useNavigate } from 'react-router'
 import { Page, PageContent, PageHeader } from '@/shared/design-system'
+import { useLeaveScreen } from '@/shared/mobile'
 import { UserForm } from '../forms/UserForm'
 import { useCreateUser } from '../hooks/useUsers'
 
 export default function UserCreatePage() {
-  const navigate = useNavigate()
+  const leave = useLeaveScreen()
   const createUser = useCreateUser()
 
   return (
@@ -25,7 +25,7 @@ export default function UserCreatePage() {
           submitting={createUser.isPending}
           onSubmit={async (payload) => {
             await createUser.mutateAsync(payload)
-            navigate('/users')
+            leave('/users')
           }}
         />
       </PageContent>

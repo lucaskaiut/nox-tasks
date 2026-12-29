@@ -1,8 +1,9 @@
 import { useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useNavigate, useParams } from 'react-router'
+import { useParams } from 'react-router'
 import {
+  FormActions,
   Button,
   ButtonLink,
   Card,
@@ -20,12 +21,13 @@ import {
 } from '@/shared/design-system'
 import { isApiError } from '@/shared/api/errors'
 import { applyApiErrorsToForm } from '@/shared/utils/forms'
+import { useLeaveScreen } from '@/shared/mobile'
 import { usePlanQuery, useUpdatePlan } from '../hooks/useBilling'
 import { planSchema, RECURRENCE_UNITS, type PlanFormInput, type PlanFormValues } from '../schemas/plan.schema'
 
 export default function PlanEditPage() {
   const { id = '' } = useParams()
-  const navigate = useNavigate()
+  const leave = useLeaveScreen()
   const { data: plan, isLoading } = usePlanQuery(id)
   const updatePlan = useUpdatePlan()
 
@@ -63,7 +65,7 @@ export default function PlanEditPage() {
         ...values,
         description: values.description || null,
       })
-      navigate('/billing/plans')
+      leave('/billing/plans')
     } catch (error) {
       if (isApiError(error) && error.status === 422) {
         applyApiErrorsToForm(form, error)
@@ -121,14 +123,14 @@ export default function PlanEditPage() {
                 <CheckboxField name="active" label="Plano ativo" />
               </Section>
 
-              <div className="flex justify-end gap-3">
+              <FormActions>
                 <ButtonLink to="/billing/plans" variant="secondary">
                   Cancelar
                 </ButtonLink>
                 <Button type="submit" loading={updatePlan.isPending}>
                   Salvar alterações
                 </Button>
-              </div>
+              </FormActions>
             </Form>
           </CardContent>
         </Card>

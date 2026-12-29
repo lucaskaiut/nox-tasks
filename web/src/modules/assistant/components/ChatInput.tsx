@@ -38,12 +38,12 @@ export function ChatInput({
   }
 
   return (
-    <div className="flex items-end gap-2 rounded-2xl border border-surface-3 bg-surface p-2.5 shadow-raised transition-all duration-200 focus-within:border-primary/40 focus-within:ring-2 focus-within:ring-ring/40">
+    <div className="flex items-end gap-2 rounded-2xl border border-surface-3 bg-surface p-2.5 shadow-raised max-md:gap-0.5 max-md:p-1.5 transition-all duration-200 focus-within:border-primary/40 focus-within:ring-2 focus-within:ring-ring/40">
       <button
         type="button"
         onClick={() => toast.info('Upload de arquivos', 'Em breve: envio de imagens, PDF e outros arquivos.')}
         aria-label="Anexar arquivo"
-        className="flex size-9 shrink-0 items-center justify-center rounded-lg text-muted transition-colors hover:bg-surface-2 hover:text-foreground"
+        className="flex size-9 shrink-0 max-md:size-11 items-center justify-center rounded-lg text-muted transition-colors hover:bg-surface-2 hover:text-foreground"
       >
         <Paperclip className="size-4.5" />
       </button>
@@ -56,7 +56,7 @@ export function ChatInput({
         rows={1}
         placeholder="Envie uma mensagem..."
         aria-label="Mensagem"
-        className="max-h-[200px] min-h-9 flex-1 resize-none bg-transparent py-2 text-[15px] text-foreground outline-none placeholder:text-subtle"
+        className="max-h-[200px] min-h-9 flex-1 max-md:min-h-11 max-md:py-2.5 resize-none bg-transparent py-2 text-[15px] text-foreground outline-none placeholder:text-subtle"
       />
 
       {disabled ? (
@@ -64,7 +64,7 @@ export function ChatInput({
           type="button"
           onClick={onStop}
           aria-label="Parar geração"
-          className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-surface-2 text-foreground transition-colors hover:bg-surface-3"
+          className="flex size-9 shrink-0 max-md:size-11 items-center justify-center rounded-lg bg-surface-2 text-foreground transition-colors hover:bg-surface-3"
         >
           <span className="size-3 rounded-sm bg-current" />
         </button>
@@ -74,7 +74,7 @@ export function ChatInput({
             type="button"
             onClick={() => toast.info('Entrada por voz', 'Em breve.')}
             aria-label="Entrada por voz"
-            className="flex size-9 shrink-0 items-center justify-center rounded-lg text-muted transition-colors hover:bg-surface-2 hover:text-foreground"
+            className="flex size-9 shrink-0 max-md:size-11 items-center justify-center rounded-lg text-muted transition-colors hover:bg-surface-2 hover:text-foreground"
           >
             <Mic className="size-4.5" />
           </button>
@@ -85,7 +85,7 @@ export function ChatInput({
             disabled={value.trim() === ''}
             aria-label="Enviar mensagem"
             className={cn(
-              'flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-card transition-all duration-200',
+              'flex size-9 shrink-0 max-md:size-11 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-card transition-all duration-200',
               'hover:bg-primary-hover active:scale-95',
               'disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-primary',
             )}

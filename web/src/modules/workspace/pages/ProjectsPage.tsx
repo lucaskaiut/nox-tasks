@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router'
 import { FolderKanban, Plus, Search } from 'lucide-react'
 import { Permission } from '@/shared/constants/permissions'
 import { useDebounce } from '@/shared/hooks/useDebounce'
+import { FilterPanel, FilterRow, useScreenState } from '@/shared/mobile'
 import { Bar, Button, Empty, ErrorBlock, Initials, LoadingBlock, PageHeader, Pill, SelectInput, TextInput } from '../ui'
 import { ProjectFormSheet } from '../components/ProjectForm'
 import { useClients, useMembers, useProfile, useProjects } from '../hooks/useWorkspace'
@@ -18,11 +19,11 @@ function ProjectLine({ project }: { project: Project }) {
   return (
     <Link
       to={`/w/projects/${project.id}`}
-      className="grid grid-cols-1 gap-3 rounded-ws-sm px-3 py-3.5 hover:bg-ws-hover md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_180px_110px_90px] md:items-center"
+      className="grid grid-cols-1 gap-3 rounded-ws-sm px-3 py-3.5 hover:bg-ws-hover max-md:rounded-ws-lg max-md:bg-ws-panel max-md:p-4 max-md:shadow-ws-xs max-md:active:bg-ws-hover md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_180px_110px_90px] md:items-center"
     >
       <div className="min-w-0">
         <div className="flex items-center gap-2">
-          <p className="truncate text-[14px] font-medium text-ws-ink">{project.name}</p>
+          <p className="truncate text-[14px] font-medium text-ws-ink max-md:text-[16.5px]">{project.name}</p>
           {project.is_archived && <Pill>Arquivado</Pill>}
         </div>
         <p className="mt-0.5 truncate text-[12.5px] text-ws-ink-3">{project.client?.name}</p>
@@ -30,6 +31,7 @@ function ProjectLine({ project }: { project: Project }) {
       <div className="flex items-center gap-2">
         <Pill tone={STATUS_TONE[project.status]}>{project.status_label}</Pill>
         {(progress?.overdue ?? 0) > 0 && <Pill tone="danger">{progress?.overdue} atrasada(s)</Pill>}
+        <span className="ml-auto text-[12px] text-ws-ink-2 tabular-nums md:hidden">{project.due_at ? `Entrega ${shortDate(project.due_at)}` : 'Sem prazo'}</span>
       </div>
       <div className="flex items-center gap-2">
         <Bar value={progress?.percent ?? 0} className="flex-1" />
@@ -37,12 +39,12 @@ function ProjectLine({ project }: { project: Project }) {
           {progress?.done ?? 0}/{(progress?.total ?? 0) - (progress?.cancelled ?? 0)}
         </span>
       </div>
-      <div className="flex -space-x-1">
+      <div className="hidden -space-x-1 md:flex">
         {(project.members ?? []).slice(0, 4).map((member) => (
           <Initials key={member.id} name={member.name} size="xs" className="bg-ws-panel" />
         ))}
       </div>
-      <span className="tabular-nums text-[12px] text-ws-ink-2 md:text-right">{shortDate(project.due_at)}</span>
+      <span className="hidden text-right tabular-nums text-[12px] text-ws-ink-2 md:block">{shortDate(project.due_at)}</span>
     </Link>
   )
 }
@@ -51,7 +53,7 @@ export default function ProjectsPage() {
   const { isClient, canManage } = useProfile()
   const [params, setParams] = useSearchParams()
   const [creating, setCreating] = useState(false)
-  const [search, setSearch] = useState(params.get('search') ?? '')
+  const [search, setSearch] = useScreenState('search', params.get('search') ?? '')
   const debounced = useDebounce(search, 300)
 
   const filters = {
@@ -82,6 +84,7 @@ export default function ProjectsPage() {
         eyebrow={isClient ? 'Área do cliente' : 'Portfólio'}
         title="Projetos"
         description={isClient ? 'Projetos em que sua empresa está envolvida.' : 'Acompanhe o andamento de todos os projetos da organização.'}
+        primary={{ label: 'Novo projeto', icon: Plus, onSelect: () => setCreating(true), hidden: !canManage(Permission.PROJECT_CREATE) }}
         actions={
           canManage(Permission.PROJECT_CREATE) && (
             <Button variant="primary" icon={<Plus className="size-3.5" />} onClick={() => setCreating(true)}>
@@ -91,6 +94,11 @@ export default function ProjectsPage() {
         }
       />
 
+      <FilterPanel
+        search={{ value: search, onChange: setSearch, placeholder: 'Buscar projeto' }}
+        active={[filters.client, filters.status, filters.member, filters.archived !== 'exclude'].filter(Boolean).length}
+        onClear={() => setParams(search ? { search } : {}, { replace: true })}
+        desktop={
       <div className="mb-4 flex flex-col gap-2 md:flex-row md:items-center">
         <div className="relative md:w-72">
           <Search className="absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-ws-ink-3" aria-hidden="true" />
@@ -132,6 +140,50 @@ export default function ProjectsPage() {
           </SelectInput>
         </div>
       </div>
+        }
+      >
+{!isClient && (
+<FilterRow label="Cliente">
+<SelectInput aria-label="Cliente" value={filters.client ?? ''} onChange={(e) => set('client', e.target.value)}>
+              <option value="">Todos os clientes</option>
+              {clients.data?.data.map((client) => (
+                <option key={client.id} value={client.id}>
+                  {client.name}
+                </option>
+              ))}
+            </SelectInput>
+</FilterRow>
+)}
+<FilterRow label="Status">
+<SelectInput aria-label="Status" value={filters.status ?? ''} onChange={(e) => set('status', e.target.value)}>
+            <option value="">Todos os status</option>
+            {PROJECT_STATUSES.map((status) => (
+              <option key={status.value} value={status.value}>
+                {status.label}
+              </option>
+            ))}
+          </SelectInput>
+</FilterRow>
+{!isClient && (
+<FilterRow label="Profissional">
+<SelectInput aria-label="Profissional" value={filters.member ?? ''} onChange={(e) => set('member', e.target.value)}>
+              <option value="">Qualquer profissional</option>
+              {members.data?.data.map((member) => (
+                <option key={member.id} value={member.id}>
+                  {member.name}
+                </option>
+              ))}
+            </SelectInput>
+</FilterRow>
+)}
+<FilterRow label="Arquivados">
+<SelectInput aria-label="Arquivados" value={filters.archived} onChange={(e) => set('archived', e.target.value)}>
+            <option value="exclude">Ativos</option>
+            <option value="only">Arquivados</option>
+            <option value="include">Todos</option>
+          </SelectInput>
+</FilterRow>
+      </FilterPanel>
 
       {projects.isLoading ? (
         <LoadingBlock rows={6} />
@@ -139,7 +191,7 @@ export default function ProjectsPage() {
         <ErrorBlock message="Não foi possível carregar os projetos." onRetry={() => projects.refetch()} />
       ) : projects.data?.data.length ? (
         <>
-          <div className="rounded-ws bg-ws-panel p-1.5 shadow-ws">
+          <div className="rounded-ws bg-ws-panel p-1.5 shadow-ws max-md:flex max-md:flex-col max-md:gap-2.5 max-md:bg-transparent max-md:p-0 max-md:shadow-none">
             <div className="hidden grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_180px_110px_90px] gap-3 bg-ws-sunken px-4 py-1.5 md:grid">
               <span className="ws-eyebrow">Projeto</span>
               <span className="ws-eyebrow">Status</span>

@@ -22,7 +22,7 @@ export function SegmentedControl<T extends string>({
   )
 
   return (
-    <div className={cn('relative flex w-full rounded-xl bg-surface-2 p-1', className)}>
+    <div className={cn('relative flex w-full rounded-xl bg-surface-2 p-1 max-md:bg-surface-3/70', className)}>
       <div
         aria-hidden="true"
         className="absolute top-1 bottom-1 left-1 rounded-lg bg-surface shadow-raised transition-transform duration-300 ease-out"
@@ -37,7 +37,7 @@ export function SegmentedControl<T extends string>({
           type="button"
           onClick={() => onChange(option.value)}
           className={cn(
-            'relative z-10 flex-1 truncate rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-200',
+            'relative z-10 flex-1 truncate rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-200 max-md:min-h-10 max-md:px-1.5',
             option.value === value ? 'text-foreground' : 'text-muted hover:text-foreground',
           )}
         >

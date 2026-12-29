@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { KeyRound, Pencil, Plus, Trash2 } from 'lucide-react'
 import {
   Badge,
-  Button,
   ButtonLink,
   ConfirmDialog,
   DataTable,
@@ -52,6 +51,7 @@ export default function ApiTokensListPage() {
     {
       key: 'last_used_at',
       header: 'Último uso',
+      mobile: 'label',
       render: (token) => (
         <span className="text-muted">
           {token.last_used_at ? formatRelative(token.last_used_at) : 'Nunca utilizado'}
@@ -60,7 +60,8 @@ export default function ApiTokensListPage() {
     },
     {
       key: 'expires_at',
-      header: 'Expiração',
+      header: 'Expira',
+      mobile: 'label',
       render: (token) => (
         <span className="text-muted">{token.expires_at ? formatDate(token.expires_at) : 'Nunca'}</span>
       ),
@@ -82,6 +83,7 @@ export default function ApiTokensListPage() {
     {
       key: 'status',
       header: 'Status',
+      mobile: 'aside',
       render: (token) =>
         isTokenExpired(token.expires_at) ? (
           <Badge variant="danger">Expirado</Badge>
@@ -89,40 +91,6 @@ export default function ApiTokensListPage() {
           <Badge variant="success">Ativo</Badge>
         ),
     },
-    ...(canUpdate || canDelete
-      ? [
-          {
-            key: 'actions',
-            header: <span className="sr-only">Ações</span>,
-            className: 'w-24 text-right',
-            render: (token: ApiToken) => (
-              <div className="flex justify-end gap-1">
-                {canUpdate && (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setTokenToEdit(token)}
-                    aria-label={`Editar escopos do token ${token.name}`}
-                  >
-                    <Pencil className="size-4" />
-                  </Button>
-                )}
-                {canDelete && (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setTokenToRevoke(token)}
-                    aria-label={`Revogar token ${token.name}`}
-                    className="text-danger hover:bg-danger-soft hover:text-danger"
-                  >
-                    <Trash2 className="size-4" />
-                  </Button>
-                )}
-              </div>
-            ),
-          } satisfies Column<ApiToken>,
-        ]
-      : []),
   ]
 
   return (
@@ -131,14 +99,7 @@ export default function ApiTokensListPage() {
         title="Tokens de API"
         description="Tokens de integração para acesso à API sem usuário."
         breadcrumb={[{ label: 'Dashboard', to: '/dashboard' }, { label: 'Tokens de API' }]}
-        actions={
-          <Can permission={Permission.API_TOKEN_CREATE}>
-            <ButtonLink to="/api-tokens/create">
-              <Plus className="size-4" />
-              Novo token
-            </ButtonLink>
-          </Can>
-        }
+        primary={{ label: 'Novo token', icon: Plus, to: '/api-tokens/create', hidden: !can(Permission.API_TOKEN_CREATE) }}
       />
 
       <PageContent>
@@ -147,6 +108,15 @@ export default function ApiTokensListPage() {
           columns={columns}
           rows={query.data ?? []}
           rowKey={(token) => token.id}
+          rowLabel={(token) => token.name}
+          rowActions={
+            canUpdate || canDelete
+              ? (token) => [
+                  { label: 'Editar escopos', icon: Pencil, onSelect: () => setTokenToEdit(token), hidden: !canUpdate },
+                  { label: 'Revogar', icon: Trash2, danger: true, onSelect: () => setTokenToRevoke(token), hidden: !canDelete },
+                ]
+              : undefined
+          }
           loading={query.isPending}
           emptyState={
             <EmptyState

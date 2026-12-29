@@ -58,8 +58,8 @@ export function AssistantSidebar({
   const groups = groupByRecency(conversations)
 
   return (
-    <div className="flex h-full flex-col bg-surface">
-      <header className="flex items-center gap-3 px-4 pt-5 pb-3">
+    <div className="flex h-full flex-col bg-surface max-md:h-auto max-md:bg-transparent">
+      <header className="flex items-center gap-3 px-4 pt-5 pb-3 max-md:hidden">
         <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-primary-hover text-primary-foreground shadow-card">
           <Sparkles className="size-5" aria-hidden="true" />
         </span>
@@ -90,7 +90,7 @@ export function AssistantSidebar({
             onChange={(event) => onSearchChange(event.target.value)}
             placeholder="Buscar conversas..."
             aria-label="Buscar conversas"
-            className="h-9 w-full rounded-lg bg-surface-2 pr-3 pl-9 text-[13px] text-foreground transition-colors outline-none placeholder:text-subtle focus:bg-surface focus:ring-2 focus:ring-ring/40"
+            className="h-9 w-full rounded-lg max-md:h-11 bg-surface-2 pr-3 pl-9 text-[13px] text-foreground transition-colors outline-none placeholder:text-subtle focus:bg-surface focus:ring-2 focus:ring-ring/40"
           />
         </div>
       </div>
@@ -115,7 +115,7 @@ export function AssistantSidebar({
                       type="button"
                       onClick={() => onSelect(conversation.id)}
                       className={cn(
-                        'relative flex w-full flex-col gap-0.5 rounded-lg px-3 py-2 text-left transition-colors',
+                        'relative flex w-full flex-col gap-0.5 rounded-lg px-3 py-2 text-left max-md:min-h-14 max-md:pr-12 transition-colors',
                         active ? 'bg-surface-2' : 'hover:bg-surface-2',
                       )}
                     >
@@ -123,7 +123,7 @@ export function AssistantSidebar({
                         <span className="absolute top-1/2 left-0 h-6 w-0.5 -translate-y-1/2 rounded-full bg-primary" aria-hidden="true" />
                       )}
                       <span className="flex w-full items-center gap-2">
-                        <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-foreground">
+                        <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-foreground max-md:text-[15.5px]">
                           {conversation.title}
                         </span>
                         <span className="shrink-0 text-[11px] text-subtle">
@@ -149,7 +149,7 @@ export function AssistantSidebar({
                         type="button"
                         onClick={() => setConfirmingId(conversation.id)}
                         aria-label={`Excluir ${conversation.title}`}
-                        className="absolute top-1/2 right-2 hidden size-7 -translate-y-1/2 items-center justify-center rounded-md text-muted hover:bg-surface-3 hover:text-danger group-hover:flex"
+                        className="absolute top-1/2 right-2 hidden size-7 -translate-y-1/2 max-md:right-0 max-md:flex max-md:size-11 items-center justify-center rounded-md text-muted hover:bg-surface-3 hover:text-danger group-hover:flex"
                       >
                         <Trash2 className="size-3.5" />
                       </button>

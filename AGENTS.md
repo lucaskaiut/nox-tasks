@@ -40,3 +40,13 @@ Exemplos inválidos:
 - Renderer só em React nodes (sem `dangerouslySetInnerHTML`); links passam por `sanitizeHref`.
 - Checklists: `- [ ]` / `- [x]` (também `- [X]`).
 - Teste: `npm run test:markdown` em `web/`.
+
+## Modo aplicativo (celular) e PWA
+
+- Abaixo de 768px o produto é um **aplicativo**, não um site encolhido: `WorkspaceLayout` e `AppLayout` renderizam `MobileShell` (barra superior, abas inferiores, botão flutuante). A decisão é `useIsMobile()`; o desktop não muda.
+- Ferramentas em `@/shared/mobile`: `BottomSheet`/`ActionSheet` (toda superfície modal), `FilterPanel`, `LaneTabs`/`MoveSheet` (quadros), `PullToRefresh`, `MobileHeader`.
+- Tela nova: registrar título e tela pai em `shared/mobile/screens.ts`; passar `primary` (vira o botão flutuante) e `menu` (vira •••) ao `PageHeader` — `actions` só aparece no desktop. Listas usam `DataTable` com `mobile`/`rowActions`; formulários usam `FormActions`.
+- Alvos de toque ≥ 44px, campos com fonte ≥ 16px (evita zoom no iOS), áreas seguras com `env(safe-area-inset-*)`, teclado via `--keyboard-h`. Nada pode depender só de hover.
+- PWA: `public/manifest.webmanifest`, `src/shared/pwa/` e o plugin `pwa()` em `vite.config.ts`, que gera `/sw.js` no build. O service worker guarda **somente** a casca (HTML, assets, fontes); **nunca** cachear respostas da API. Atualização só quando a pessoa toca em "Atualizar".
+- Falha de rede não encerra a sessão (`SessionProvider`).
+- Teste: `npm run test:mobile` em `web/`.

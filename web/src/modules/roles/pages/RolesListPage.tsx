@@ -1,9 +1,7 @@
 import { useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router'
+import { useSearchParams } from 'react-router'
 import { Pencil, Plus, ShieldCheck, Trash2 } from 'lucide-react'
 import {
-  Button,
-  ButtonLink,
   ConfirmDialog,
   DataTable,
   EmptyState,
@@ -13,7 +11,6 @@ import {
   Pagination,
   type Column,
 } from '@/shared/design-system'
-import { Can } from '@/app/guards/PermissionGuard'
 import { Permission } from '@/shared/constants/permissions'
 import { usePermissions } from '@/shared/hooks/usePermissions'
 import type { Role } from '@/shared/types/models'
@@ -23,7 +20,6 @@ export default function RolesListPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const page = Number(searchParams.get('page') ?? 1)
 
-  const navigate = useNavigate()
   const { can } = usePermissions()
 
   const [roleToDelete, setRoleToDelete] = useState<Role | null>(null)
@@ -36,8 +32,6 @@ export default function RolesListPage() {
 
     deleteRole.mutate(roleToDelete.id, { onSettled: () => setRoleToDelete(null) })
   }
-
-  const canMutate = can(Permission.ROLE_UPDATE) || can(Permission.ROLE_DELETE)
 
   const columns: Array<Column<Role>> = [
     {
@@ -59,40 +53,6 @@ export default function RolesListPage() {
         </span>
       ),
     },
-    ...(canMutate
-      ? [
-          {
-            key: 'actions',
-            header: <span className="sr-only">Ações</span>,
-            className: 'w-24 text-right',
-            render: (role: Role) => (
-              <div className="flex items-center justify-end gap-1">
-                {can(Permission.ROLE_UPDATE) && (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => navigate(`/roles/${role.id}/edit`)}
-                    aria-label={`Editar ${role.name}`}
-                  >
-                    <Pencil className="size-4" />
-                  </Button>
-                )}
-                {can(Permission.ROLE_DELETE) && (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setRoleToDelete(role)}
-                    aria-label={`Excluir ${role.name}`}
-                    className="text-danger hover:bg-danger-soft hover:text-danger"
-                  >
-                    <Trash2 className="size-4" />
-                  </Button>
-                )}
-              </div>
-            ),
-          } satisfies Column<Role>,
-        ]
-      : []),
   ]
 
   return (
@@ -101,14 +61,7 @@ export default function RolesListPage() {
         title="Perfis de acesso"
         description="Defina o que cada grupo de usuários pode fazer."
         breadcrumb={[{ label: 'Dashboard', to: '/dashboard' }, { label: 'Perfis de acesso' }]}
-        actions={
-          <Can permission={Permission.ROLE_CREATE}>
-            <ButtonLink to="/roles/create">
-              <Plus className="size-4" />
-              Novo perfil
-            </ButtonLink>
-          </Can>
-        }
+        primary={{ label: 'Novo perfil', icon: Plus, to: '/roles/create', hidden: !can(Permission.ROLE_CREATE) }}
       />
 
       <PageContent>
@@ -117,6 +70,16 @@ export default function RolesListPage() {
           columns={columns}
           rows={query.data?.data ?? []}
           rowKey={(role) => role.id}
+          rowLabel={(role) => role.name}
+          rowTo={can(Permission.ROLE_UPDATE) ? (role) => `/roles/${role.id}/edit` : undefined}
+          rowActions={
+            can(Permission.ROLE_UPDATE) || can(Permission.ROLE_DELETE)
+              ? (role) => [
+                  { label: 'Editar', icon: Pencil, to: `/roles/${role.id}/edit`, hidden: !can(Permission.ROLE_UPDATE) },
+                  { label: 'Excluir', icon: Trash2, danger: true, onSelect: () => setRoleToDelete(role), hidden: !can(Permission.ROLE_DELETE) },
+                ]
+              : undefined
+          }
           loading={query.isPending}
           emptyState={
             <EmptyState

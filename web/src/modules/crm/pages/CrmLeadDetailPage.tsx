@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import {
   ArrowLeft,
+  ArrowLeftRight,
+  MessageCircle,
   Building2,
   CalendarClock,
   CheckCircle2,
@@ -35,6 +37,8 @@ import {
   Skeleton,
   Textarea,
 } from '@/shared/design-system'
+import { isUnreachable } from '@/shared/api/errors'
+import { MoveSheet, useIsMobile, useLeaveScreen } from '@/shared/mobile'
 import { Can } from '@/app/guards/PermissionGuard'
 import { Permission } from '@/shared/constants/permissions'
 import { usePermissions } from '@/shared/hooks/usePermissions'
@@ -61,6 +65,7 @@ import {
   getCrmColorHex,
   whatsappUrl,
   type CrmFollowUp,
+  type CrmLead,
   type CrmLeadActivity,
   type CrmManualActivityType,
 } from '../types/crm.types'
@@ -85,9 +90,39 @@ function extractOriginRef(meta: Record<string, unknown> | null | undefined): {
   return { taskId, email }
 }
 
+/** Atalhos de contato do modo aplicativo. */
+function ContactShortcuts({ lead }: { lead: CrmLead }) {
+  const isMobile = useIsMobile()
+  const shortcuts = [
+    { label: 'WhatsApp', icon: MessageCircle, href: lead.whatsapp_number ? whatsappUrl(lead.whatsapp_number) : null, external: true },
+    { label: 'Ligar', icon: Phone, href: lead.phone ? `tel:${lead.phone}` : null },
+    { label: 'E-mail', icon: Mail, href: lead.email ? `mailto:${lead.email}` : null },
+  ].filter((item) => item.href)
+
+  if (!isMobile || shortcuts.length === 0) return null
+
+  return (
+    <div className="flex gap-2.5">
+      {shortcuts.map((item) => (
+        <a
+          key={item.label}
+          href={item.href!}
+          {...(item.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+          className="flex min-h-16 flex-1 flex-col items-center justify-center gap-1 rounded-xl bg-surface text-[14px] font-medium text-primary shadow-card active:bg-surface-2"
+        >
+          <item.icon className="size-5.5" aria-hidden="true" />
+          {item.label}
+        </a>
+      ))}
+    </div>
+  )
+}
+
 export default function CrmLeadDetailPage() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
+  const isMobile = useIsMobile()
+  const leave = useLeaveScreen()
   const { can } = usePermissions()
 
   const leadQuery = useCrmLead(id)
@@ -105,6 +140,7 @@ export default function CrmLeadDetailPage() {
 
   const [editOpen, setEditOpen] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)
+  const [moveOpen, setMoveOpen] = useState(false)
 
   // Activity modal
   const [activityOpen, setActivityOpen] = useState(false)
@@ -118,9 +154,11 @@ export default function CrmLeadDetailPage() {
   const [followUpDueAt, setFollowUpDueAt] = useState('')
   const [followUpAssignee, setFollowUpAssignee] = useState('')
   const [followUpNotes, setFollowUpNotes] = useState('')
-  const [followUpError, setFollowUpError] = useState('')
+  const [followUpError, setFollowUpError] = useState<{ title?: string; dueAt?: string }>({})
+  const [followUpToDelete, setFollowUpToDelete] = useState<CrmFollowUp | null>(null)
 
   // Convert modal
+  const [convertError, setConvertError] = useState('')
   const [convertOpen, setConvertOpen] = useState(false)
   const [clientName, setClientName] = useState('')
   const [clientEmail, setClientEmail] = useState('')
@@ -164,11 +202,12 @@ export default function CrmLeadDetailPage() {
 
   const handleCreateFollowUp = () => {
     if (!lead) return
-    if (!followUpTitle.trim() || !followUpDueAt) {
-      setFollowUpError('Informe o título e a data/hora do follow-up.')
-      return
+    const errors = {
+      title: followUpTitle.trim() ? undefined : 'Informe o título.',
+      dueAt: followUpDueAt ? undefined : 'Informe a data e a hora.',
     }
-    setFollowUpError('')
+    setFollowUpError(errors)
+    if (errors.title || errors.dueAt) return
     createFollowUp.mutate(
       {
         lead_id: lead.id,
@@ -191,6 +230,11 @@ export default function CrmLeadDetailPage() {
 
   const handleConvert = () => {
     if (!lead) return
+    if (!clientEmail.trim()) {
+      setConvertError('Informe o e-mail: ele é obrigatório no cadastro do cliente.')
+      return
+    }
+    setConvertError('')
     convertLead.mutate(
       {
         leadId: lead.id,
@@ -239,8 +283,9 @@ export default function CrmLeadDetailPage() {
         <PageContent>
           <EmptyState
             icon={User}
-            title="Lead não encontrado"
-            description="O lead solicitado não existe ou foi removido."
+            title={isUnreachable(leadQuery.error) ? 'Não foi possível carregar' : 'Lead não encontrado'}
+            description={isUnreachable(leadQuery.error) ? 'Verifique sua conexão e tente de novo.' : 'O lead solicitado não existe ou foi removido.'}
+            action={isUnreachable(leadQuery.error) ? <Button onClick={() => leadQuery.refetch()}>Tentar de novo</Button> : undefined}
           />
         </PageContent>
       </Page>
@@ -260,6 +305,20 @@ export default function CrmLeadDetailPage() {
             ? `${lead.company_name} · ${CRM_STAGE_OUTCOME_LABEL[lead.status]}`
             : CRM_STAGE_OUTCOME_LABEL[lead.status]
         }
+        mobileTitle={lead.name}
+        primary={{ label: 'Registrar atividade', icon: MessageSquarePlus, onSelect: () => setActivityOpen(true), hidden: !can(Permission.CRM_UPDATE) }}
+        menu={[
+          { label: 'Editar lead', icon: Pencil, onSelect: () => setEditOpen(true), hidden: !can(Permission.CRM_UPDATE) },
+          { label: 'Mover de etapa', icon: ArrowLeftRight, onSelect: () => setMoveOpen(true), hidden: !can(Permission.CRM_UPDATE) },
+          { label: 'Agendar follow-up', icon: CalendarClock, onSelect: () => setFollowUpOpen(true), hidden: !can(Permission.CRM_CREATE) },
+          {
+            label: 'Converter em cliente',
+            icon: UserCheck,
+            onSelect: openConvertModal,
+            hidden: Boolean(lead.converted_at) || !can(Permission.CRM_MANAGE),
+          },
+          { label: 'Remover lead', icon: Trash2, danger: true, onSelect: () => setDeleteOpen(true), hidden: !can(Permission.CRM_DELETE) },
+        ]}
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <Link to="/crm">
@@ -308,9 +367,10 @@ export default function CrmLeadDetailPage() {
       />
 
       <PageContent>
-        <div className="grid gap-5 lg:grid-cols-3">
+        <ContactShortcuts lead={lead} />
+        <div className="grid gap-5 max-md:gap-3 lg:grid-cols-3">
           {/* Coluna principal */}
-          <div className="space-y-5 lg:col-span-2">
+          <div className="space-y-5 max-md:space-y-3 lg:col-span-2">
             {/* Resumo & Dados principais */}
             <Card>
               <CardHeader
@@ -331,7 +391,7 @@ export default function CrmLeadDetailPage() {
                 }
               />
               <CardContent>
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid gap-4 sm:grid-cols-2 max-md:grid-cols-1 max-md:gap-0 max-md:divide-y max-md:divide-surface-3 max-md:[&>div]:flex max-md:[&>div]:min-h-12 max-md:[&>div]:items-center max-md:[&>div]:justify-between max-md:[&>div]:gap-4 max-md:[&>div]:py-2 max-md:[&>div>:last-child]:text-right">
                   <div>
                     <p className="text-xs font-medium text-muted">Empresa</p>
                     <p className="mt-0.5 flex items-center gap-1.5 text-sm text-foreground">
@@ -543,7 +603,7 @@ export default function CrmLeadDetailPage() {
           </div>
 
           {/* Coluna lateral: Follow-ups */}
-          <div className="space-y-5">
+          <div className="space-y-5 max-md:row-start-1">
             <Card>
               <CardHeader
                 title={`Follow-ups (${followUps.length})`}
@@ -581,7 +641,7 @@ export default function CrmLeadDetailPage() {
                                   payload: { completed: !item.is_completed },
                                 })
                               }
-                              className="mt-0.5 shrink-0 text-muted transition-colors hover:text-primary disabled:cursor-default"
+                              className="mt-0.5 shrink-0 text-muted max-md:-m-3 max-md:flex max-md:size-11 max-md:items-center max-md:justify-center max-md:[&>svg]:size-5.5 transition-colors hover:text-primary disabled:cursor-default"
                               aria-label={
                                 item.is_completed ? 'Reabrir follow-up' : 'Concluir follow-up'
                               }
@@ -623,7 +683,7 @@ export default function CrmLeadDetailPage() {
                               <Button
                                 variant="ghost"
                                 size="sm"
-                                onClick={() => deleteFollowUp.mutate(item.id)}
+                                onClick={() => setFollowUpToDelete(item)}
                                 aria-label={`Remover follow-up ${item.title}`}
                                 className="text-danger hover:bg-danger-soft hover:text-danger"
                               >
@@ -716,7 +776,7 @@ export default function CrmLeadDetailPage() {
         }
       >
         <div className="space-y-4">
-          <Field label="Título" required error={followUpError}>
+          <Field label="Título" required error={followUpError.title}>
             <Input
               value={followUpTitle}
               onChange={(e) => setFollowUpTitle(e.target.value)}
@@ -725,7 +785,7 @@ export default function CrmLeadDetailPage() {
           </Field>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Data e hora" required>
+            <Field label="Data e hora" required error={followUpError.dueAt}>
               <Input
                 type="datetime-local"
                 value={followUpDueAt}
@@ -784,7 +844,7 @@ export default function CrmLeadDetailPage() {
             <Input value={clientName} onChange={(e) => setClientName(e.target.value)} />
           </Field>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="E-mail do cliente">
+            <Field label="E-mail do cliente" required error={convertError}>
               <Input
                 type="email"
                 value={clientEmail}
@@ -792,7 +852,7 @@ export default function CrmLeadDetailPage() {
               />
             </Field>
             <Field label="Telefone do cliente">
-              <Input value={clientPhone} onChange={(e) => setClientPhone(e.target.value)} />
+              <Input type="tel" value={clientPhone} onChange={(e) => setClientPhone(e.target.value)} />
             </Field>
           </div>
           <Field label="Nome do projeto inicial">
@@ -808,13 +868,35 @@ export default function CrmLeadDetailPage() {
         </div>
       </Modal>
 
+      <MoveSheet
+        open={moveOpen}
+        onClose={() => setMoveOpen(false)}
+        itemName={lead.name}
+        lanes={(stagesQuery.data ?? []).map((stage) => ({ id: stage.id, label: stage.name, color: getCrmColorHex(stage.color) }))}
+        currentId={lead.stage?.id}
+        onMove={(stageId) => updateLead.mutate({ id: lead.id, payload: { stage_id: stageId } })}
+      />
+
+      <ConfirmDialog
+        open={Boolean(followUpToDelete)}
+        onClose={() => setFollowUpToDelete(null)}
+        onConfirm={() => {
+          if (followUpToDelete) deleteFollowUp.mutate(followUpToDelete.id, { onSettled: () => setFollowUpToDelete(null) })
+        }}
+        loading={deleteFollowUp.isPending}
+        title="Remover follow-up"
+        description={`Tem certeza que deseja remover "${followUpToDelete?.title}"?`}
+        confirmLabel="Remover"
+        variant="danger"
+      />
+
       {/* Confirmar Exclusão */}
       <ConfirmDialog
         open={deleteOpen}
         onClose={() => setDeleteOpen(false)}
         onConfirm={() => {
           deleteLead.mutate(lead.id, {
-            onSuccess: () => navigate('/crm'),
+            onSuccess: () => (isMobile ? leave('/crm') : navigate('/crm')),
           })
         }}
         loading={deleteLead.isPending}

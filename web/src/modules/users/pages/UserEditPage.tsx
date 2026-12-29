@@ -1,4 +1,4 @@
-import { useNavigate, useParams } from 'react-router'
+import { useParams } from 'react-router'
 import { UserX } from 'lucide-react'
 import {
   ButtonLink,
@@ -10,6 +10,7 @@ import {
   PageHeader,
   Skeleton,
 } from '@/shared/design-system'
+import { useLeaveScreen } from '@/shared/mobile'
 import { UserForm } from '../forms/UserForm'
 import { useUpdateUser, useUserQuery } from '../hooks/useUsers'
 
@@ -36,7 +37,7 @@ function FormSkeleton() {
 
 export default function UserEditPage() {
   const { id } = useParams<{ id: string }>()
-  const navigate = useNavigate()
+  const leave = useLeaveScreen()
 
   const query = useUserQuery(id)
   const updateUser = useUpdateUser(id ?? '')
@@ -86,7 +87,7 @@ export default function UserEditPage() {
             submitting={updateUser.isPending}
             onSubmit={async (payload) => {
               await updateUser.mutateAsync(payload)
-              navigate('/users')
+              leave('/users')
             }}
           />
         )}

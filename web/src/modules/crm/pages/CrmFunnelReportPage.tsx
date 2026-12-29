@@ -14,7 +14,7 @@ import {
   Skeleton,
   type Column,
 } from '@/shared/design-system'
-import { formatCurrency } from '@/shared/utils/format'
+import { formatCurrency, formatPercent } from '@/shared/utils/format'
 import { useCrmFunnelReport } from '../hooks/useCrm'
 import {
   CRM_STAGE_OUTCOME_LABEL,
@@ -68,7 +68,7 @@ export default function CrmFunnelReportPage() {
       key: 'share_rate',
       header: 'Participação',
       className: 'text-right tabular-nums',
-      render: (stage) => <span className="text-muted">{stage.share_rate.toFixed(1)}%</span>,
+      render: (stage) => <span className="text-muted">{formatPercent(stage.share_rate)}</span>,
     },
     {
       key: 'total_value',
@@ -97,7 +97,7 @@ export default function CrmFunnelReportPage() {
 
       <PageContent>
         {reportQuery.isLoading ? (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
             {[1, 2, 3, 4].map((i) => (
               <Skeleton key={i} className="h-28 rounded-2xl" />
             ))}
@@ -109,20 +109,20 @@ export default function CrmFunnelReportPage() {
             description="Não foi possível carregar os dados do funil."
           />
         ) : (
-          <div className="space-y-6">
+          <div className="space-y-4 sm:space-y-6">
             {/* KPIs */}
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
               <Card>
                 <CardContent>
                   <div className="flex items-center justify-between text-xs font-medium text-muted">
                     <span>Total de leads</span>
                     <Users className="size-4" aria-hidden="true" />
                   </div>
-                  <p className="mt-2 text-2xl font-bold tabular-nums text-foreground">
+                  <p className="mt-2 text-2xl font-bold max-sm:text-[19px] tabular-nums text-foreground">
                     {report.summary.total_leads}
                   </p>
                   <p className="mt-1 text-xs text-muted">
-                    {report.summary.open_leads} em aberto · {report.summary.lost_leads} perdidos
+                    {report.summary.open_leads} em aberto · {report.summary.lost_leads} {report.summary.lost_leads === 1 ? 'perdido' : 'perdidos'}
                   </p>
                 </CardContent>
               </Card>
@@ -133,7 +133,7 @@ export default function CrmFunnelReportPage() {
                     <span>Valor em pipeline</span>
                     <DollarSign className="size-4" aria-hidden="true" />
                   </div>
-                  <p className="mt-2 text-2xl font-bold tabular-nums text-foreground">
+                  <p className="mt-2 text-2xl font-bold max-sm:text-[19px] tabular-nums text-foreground">
                     {formatCurrency(report.summary.pipeline_value)}
                   </p>
                   <p className="mt-1 text-xs text-muted">Leads em aberto e qualificados</p>
@@ -146,11 +146,11 @@ export default function CrmFunnelReportPage() {
                     <span>Valor ganho</span>
                     <CheckCircle2 className="size-4 text-success" aria-hidden="true" />
                   </div>
-                  <p className="mt-2 text-2xl font-bold tabular-nums text-success">
+                  <p className="mt-2 text-2xl font-bold max-sm:text-[19px] tabular-nums text-success">
                     {formatCurrency(report.summary.won_value)}
                   </p>
                   <p className="mt-1 text-xs text-muted">
-                    {report.summary.won_leads} ganhos · {report.summary.converted_leads} convertidos
+                    {report.summary.won_leads} {report.summary.won_leads === 1 ? 'ganho' : 'ganhos'} · {report.summary.converted_leads} {report.summary.converted_leads === 1 ? 'convertido' : 'convertidos'}
                   </p>
                 </CardContent>
               </Card>
@@ -161,8 +161,8 @@ export default function CrmFunnelReportPage() {
                     <span>Taxa de conversão</span>
                     <TrendingUp className="size-4 text-primary" aria-hidden="true" />
                   </div>
-                  <p className="mt-2 text-2xl font-bold tabular-nums text-foreground">
-                    {report.summary.conversion_rate.toFixed(1)}%
+                  <p className="mt-2 text-2xl font-bold max-sm:text-[19px] tabular-nums text-foreground">
+                    {formatPercent(report.summary.conversion_rate)}
                   </p>
                   <p className="mt-1 text-xs text-muted">Ganhos sobre o total de leads</p>
                 </CardContent>
@@ -181,7 +181,7 @@ export default function CrmFunnelReportPage() {
                           <span className="font-medium text-foreground">{stage.name}</span>
                           <span className="tabular-nums text-xs text-muted">
                             {stage.leads_count} lead(s) · {formatCurrency(stage.total_value)} (
-                            {stage.share_rate.toFixed(1)}%)
+                            {formatPercent(stage.share_rate)})
                           </span>
                         </div>
                         <div className="h-2.5 w-full overflow-hidden rounded-full bg-surface-2">

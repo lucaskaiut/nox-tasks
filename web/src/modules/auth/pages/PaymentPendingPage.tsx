@@ -238,8 +238,8 @@ export default function PaymentPendingPage() {
     invoice?.payment_method === 'credit_card'
 
   return (
-    <div className="relative flex min-h-dvh flex-col items-center justify-center px-4 py-10">
-      <div className="absolute top-4 right-4">
+    <div className="relative flex min-h-dvh flex-col items-center justify-center px-4 py-10 max-md:pt-[calc(56px+env(safe-area-inset-top))]">
+      <div className="absolute top-[calc(16px+env(safe-area-inset-top))] right-4">
         <ThemeToggle />
       </div>
 

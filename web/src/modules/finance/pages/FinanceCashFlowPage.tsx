@@ -21,7 +21,8 @@ import {
   PageHeader,
   type Column,
 } from '@/shared/design-system'
-import { formatCurrency, toLocalIsoDate } from '@/shared/utils/format'
+import { FilterPanel, FilterRow } from '@/shared/mobile'
+import { formatCurrency, formatDate, toLocalIsoDate } from '@/shared/utils/format'
 import { useCashFlowReport } from '../hooks/useFinance'
 import type { CashFlowReport } from '../types/finance.types'
 
@@ -101,6 +102,14 @@ export default function FinanceCashFlowPage() {
       />
 
       <PageContent>
+        <FilterPanel desktop={null} label={`${formatDate(startDate)} – ${formatDate(endDate)}`}>
+          <FilterRow label="Data inicial">
+            <Input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
+          </FilterRow>
+          <FilterRow label="Data final">
+            <Input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
+          </FilterRow>
+        </FilterPanel>
         {report.isLoading ? (
           <Loading />
         ) : !data ? (
@@ -112,16 +121,16 @@ export default function FinanceCashFlowPage() {
             />
           </Card>
         ) : (
-          <div className="space-y-6">
+          <div className="space-y-4 sm:space-y-6">
             {/* KPIs principais */}
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-3 max-md:grid-cols-2 max-md:[&>:first-child]:col-span-2 max-md:[&>:last-child]:col-span-2 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
               <Card>
                 <CardContent className="p-5">
                   <div className="flex items-center justify-between text-xs font-medium text-muted">
                     <span>Saldo consolidado</span>
                     <Landmark className="size-4 text-primary" />
                   </div>
-                  <p className="mt-2 text-2xl font-semibold tabular-nums text-foreground">
+                  <p className="mt-2 text-2xl font-semibold max-md:mt-1 max-md:text-xl tabular-nums text-foreground">
                     {formatCurrency(data.consolidated_balance)}
                   </p>
                   <p className="mt-1 text-xs text-muted">
@@ -137,13 +146,13 @@ export default function FinanceCashFlowPage() {
                     <TrendingUp className="size-4 text-success" />
                   </div>
                   <p
-                    className={`mt-2 text-2xl font-semibold tabular-nums ${
+                    className={`mt-2 text-2xl font-semibold max-md:mt-1 max-md:text-xl tabular-nums ${
                       data.realized.net >= 0 ? 'text-success' : 'text-danger'
                     }`}
                   >
                     {formatCurrency(data.realized.net)}
                   </p>
-                  <div className="mt-1 flex items-center gap-3 text-xs text-muted tabular-nums">
+                  <div className="mt-1 flex items-center gap-3 text-xs text-muted tabular-nums max-md:flex-col max-md:items-start max-md:gap-0.5">
                     <span className="inline-flex items-center gap-0.5 text-success">
                       <ArrowUpRight className="size-3.5" />
                       {formatCurrency(data.realized.income)}
@@ -163,13 +172,13 @@ export default function FinanceCashFlowPage() {
                     <Wallet className="size-4 text-primary" />
                   </div>
                   <p
-                    className={`mt-2 text-2xl font-semibold tabular-nums ${
+                    className={`mt-2 text-2xl font-semibold max-md:mt-1 max-md:text-xl tabular-nums ${
                       data.projected.net >= 0 ? 'text-foreground' : 'text-danger'
                     }`}
                   >
                     {formatCurrency(data.projected.net)}
                   </p>
-                  <div className="mt-1 flex items-center gap-3 text-xs text-muted tabular-nums">
+                  <div className="mt-1 flex items-center gap-3 text-xs text-muted tabular-nums max-md:flex-col max-md:items-start max-md:gap-0.5">
                     <span className="inline-flex items-center gap-0.5 text-success">
                       <ArrowUpRight className="size-3.5" />
                       {formatCurrency(data.projected.income)}

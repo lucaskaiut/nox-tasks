@@ -2,7 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { queryKeys } from '@/shared/constants/query-keys'
 import { toast } from '@/shared/stores/toast.store'
 import { crmApi } from '../api/crm.api'
-import type { CrmLeadsParams, CrmProspectsParams } from '../types/crm.types'
+import type { CrmLead, CrmLeadsParams, CrmPipelineStage, CrmProspectsParams } from '../types/crm.types'
 
 // Stages
 export function useCrmStages() {
@@ -126,6 +126,35 @@ export function useUpdateCrmLead(options?: { silent?: boolean }) {
         toast.success('Lead atualizado', 'As alterações foram salvas.')
       }
     },
+  })
+}
+
+/** Muda o lead de etapa na hora; se a API recusar, ele volta para a etapa anterior. */
+export function useMoveCrmLead() {
+  const qc = useQueryClient()
+  const leads = { queryKey: ['crm', 'leads'] }
+
+  return useMutation({
+    mutationFn: ({ id, stage }: { id: string; stage: CrmPipelineStage }) => crmApi.updateLead(id, { stage_id: stage.id }),
+    onMutate: async ({ id, stage }) => {
+      await qc.cancelQueries(leads)
+      const previous = qc.getQueriesData<{ data: CrmLead[] }>(leads)
+      qc.setQueriesData<{ data: CrmLead[] }>(leads, (current) =>
+        current && {
+          ...current,
+          data: current.data.map((lead) =>
+            lead.id === id ? { ...lead, stage, stage_changed_at: new Date().toISOString() } : lead,
+          ),
+        },
+      )
+
+      return { previous }
+    },
+    onError: (_error, _variables, context) => {
+      context?.previous.forEach(([key, data]) => qc.setQueryData(key, data))
+      toast.error('Não foi possível mover o lead', 'A alteração foi desfeita.')
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: queryKeys.crm.all }),
   })
 }
 

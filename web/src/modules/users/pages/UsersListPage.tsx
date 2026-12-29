@@ -1,10 +1,9 @@
 import { useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router'
+import { useSearchParams } from 'react-router'
 import { Pencil, Plus, Trash2, Users } from 'lucide-react'
 import {
   Avatar,
   Badge,
-  Button,
   ButtonLink,
   ConfirmDialog,
   DataTable,
@@ -18,6 +17,7 @@ import {
   type Column,
 } from '@/shared/design-system'
 import { Can } from '@/app/guards/PermissionGuard'
+import { FilterPanel, useScreenState } from '@/shared/mobile'
 import { Permission } from '@/shared/constants/permissions'
 import { usePermissions } from '@/shared/hooks/usePermissions'
 import { useDebounce } from '@/shared/hooks/useDebounce'
@@ -31,11 +31,10 @@ const PER_PAGE = 10
 
 export default function UsersListPage() {
   const [searchParams, setSearchParams] = useSearchParams()
-  const [search, setSearch] = useState(searchParams.get('search') ?? '')
+  const [search, setSearch] = useScreenState('search', searchParams.get('search') ?? '')
   const debouncedSearch = useDebounce(search)
   const page = Number(searchParams.get('page') ?? 1)
 
-  const navigate = useNavigate()
   const { can } = usePermissions()
   const currentUser = useSessionStore((state) => state.user)
 
@@ -71,8 +70,6 @@ export default function UsersListPage() {
     deleteUser.mutate(userToDelete.id, { onSettled: () => setUserToDelete(null) })
   }
 
-  const canMutate = can(Permission.USER_UPDATE) || can(Permission.USER_DELETE)
-
   const columns: Array<Column<User>> = [
     {
       key: 'name',
@@ -90,6 +87,7 @@ export default function UsersListPage() {
     {
       key: 'document',
       header: 'CPF',
+      mobile: 'hidden',
       render: (user) => <span className="text-muted">{formatDocument(user.document)}</span>,
     },
     {
@@ -112,42 +110,9 @@ export default function UsersListPage() {
     {
       key: 'created_at',
       header: 'Criado em',
+      mobile: 'hidden',
       render: (user) => <span className="text-muted">{formatDate(user.created_at)}</span>,
     },
-    ...(canMutate
-      ? [
-          {
-            key: 'actions',
-            header: <span className="sr-only">Ações</span>,
-            className: 'w-24 text-right',
-            render: (user: User) => (
-              <div className="flex items-center justify-end gap-1">
-                {can(Permission.USER_UPDATE) && (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => navigate(`/users/${user.id}/edit`)}
-                    aria-label={`Editar ${user.name}`}
-                  >
-                    <Pencil className="size-4" />
-                  </Button>
-                )}
-                {can(Permission.USER_DELETE) && user.id !== currentUser?.id && (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setUserToDelete(user)}
-                    aria-label={`Excluir ${user.name}`}
-                    className="text-danger hover:bg-danger-soft hover:text-danger"
-                  >
-                    <Trash2 className="size-4" />
-                  </Button>
-                )}
-              </div>
-            ),
-          } satisfies Column<User>,
-        ]
-      : []),
   ]
 
   return (
@@ -156,17 +121,13 @@ export default function UsersListPage() {
         title="Usuários"
         description="Gerencie os usuários da sua organização."
         breadcrumb={[{ label: 'Dashboard', to: '/dashboard' }, { label: 'Usuários' }]}
-        actions={
-          <Can permission={Permission.USER_CREATE}>
-            <ButtonLink to="/users/create">
-              <Plus className="size-4" />
-              Novo usuário
-            </ButtonLink>
-          </Can>
-        }
+        primary={{ label: 'Novo usuário', icon: Plus, to: '/users/create', hidden: !can(Permission.USER_CREATE) }}
       />
 
       <PageContent>
+        <FilterPanel
+          search={{ value: search, onChange: handleSearch, placeholder: 'Buscar nome ou e-mail' }}
+          desktop={
         <FilterBar>
           <SearchInput
             placeholder="Buscar por nome ou e-mail..."
@@ -175,12 +136,30 @@ export default function UsersListPage() {
             onChange={(event) => handleSearch(event.target.value)}
           />
         </FilterBar>
+          }
+        />
 
         <DataTable
           caption="Lista de usuários"
           columns={columns}
           rows={query.data?.data ?? []}
           rowKey={(user) => user.id}
+          rowLabel={(user) => user.name}
+          rowTo={can(Permission.USER_UPDATE) ? (user) => `/users/${user.id}/edit` : undefined}
+          rowActions={
+            can(Permission.USER_UPDATE) || can(Permission.USER_DELETE)
+              ? (user) => [
+                  { label: 'Editar', icon: Pencil, to: `/users/${user.id}/edit`, hidden: !can(Permission.USER_UPDATE) },
+                  {
+                    label: 'Excluir',
+                    icon: Trash2,
+                    danger: true,
+                    onSelect: () => setUserToDelete(user),
+                    hidden: !can(Permission.USER_DELETE) || user.id === currentUser?.id,
+                  },
+                ]
+              : undefined
+          }
           loading={query.isPending}
           emptyState={
             <EmptyState

@@ -4,7 +4,7 @@ import {
   DndContext,
   DragOverlay,
   KeyboardSensor,
-  PointerSensor,
+  MouseSensor,
   TouchSensor,
   useDroppable,
   useSensor,
@@ -15,8 +15,9 @@ import {
 } from '@dnd-kit/core'
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { Lock, Plus } from 'lucide-react'
+import { ArrowLeftRight, Lock, Plus } from 'lucide-react'
 import { useNavigate } from 'react-router'
+import { LaneTabs, MoveSheet, useFillHeight, useIsMobile } from '@/shared/mobile'
 import { cn } from '@/shared/utils/cn'
 import { Dot, IconButton, Initials } from '../ui'
 import { useCardFlip } from '../hooks/useCardFlip'
@@ -75,6 +76,10 @@ export function KanbanBoard({
   const [activeId, setActiveId] = useState<string | null>(null)
   const origin = useRef<{ lane: string; index: number } | null>(null)
   const scrollerRef = useRef<HTMLDivElement>(null)
+  const boardRef = useRef<HTMLDivElement>(null)
+  const isMobile = useIsMobile()
+  const fillHeight = useFillHeight(boardRef, isMobile)
+  const [moving, setMoving] = useState<Task | null>(null)
 
   // Espelha o arraste em andamento para o efeito abaixo e para a animação.
   const dragging = useRef<string | null>(null)
@@ -104,8 +109,9 @@ export function KanbanBoard({
   )
 
   const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
-    useSensor(TouchSensor, { activationConstraint: { delay: 220, tolerance: 6 } }),
+    // Mouse e toque separados: o PointerSensor também capturaria o toque e impediria a rolagem.
+    useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 260, tolerance: 8 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   )
 
@@ -160,11 +166,6 @@ export function KanbanBoard({
     onMove(id, lane, index > 0 ? next[lane][index - 1] : null)
   }
 
-  const jumpToColumn = (columnId: string) => {
-    const lane = scrollerRef.current?.querySelector<HTMLElement>(`[data-column-id="${columnId}"]`)
-    lane?.scrollIntoView({ behavior: 'smooth', inline: 'start', block: 'nearest' })
-  }
-
   const active = activeId ? byId.get(activeId) : undefined
   const allowAdd = Boolean(onAdd) && canMove
 
@@ -182,28 +183,21 @@ export function KanbanBoard({
         resetLanes()
       }}
     >
-      <div className={cn('flex min-h-0 flex-1 flex-col', className)}>
-        <nav
+      <div ref={boardRef} data-fill style={{ height: fillHeight }} className={cn('flex min-h-0 flex-1 flex-col', className, 'max-md:flex-none')}>
+        <LaneTabs
           aria-label="Colunas do quadro"
-          className="sticky top-0 z-10 -mx-4 mb-2 flex gap-1.5 overflow-x-auto bg-ws-canvas/95 px-4 py-1.5 backdrop-blur-sm md:hidden"
-        >
-          {columns.map((column) => (
-            <button
-              key={column.id}
-              type="button"
-              onClick={() => jumpToColumn(column.id)}
-              className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-ws-sm bg-ws-panel px-2.5 text-[12px] text-ws-ink-2 shadow-ws-xs transition-colors hover:text-ws-ink"
-            >
-              <Dot color={column.color} />
-              <span className="max-w-[9rem] truncate">{column.name}</span>
-              <span className="ws-mono text-[11px] text-ws-ink-3">{counts[column.id] ?? 0}</span>
-            </button>
-          ))}
-        </nav>
+          className="md:hidden"
+          scroller={scrollerRef}
+          lanes={columns.map((column) => ({ id: column.id, label: column.name, color: column.color, count: counts[column.id] ?? 0 }))}
+        />
 
         <div
           ref={scrollerRef}
-          className="ws-scroll-x -mx-4 flex min-h-0 flex-1 snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-4 md:mx-0 md:snap-none md:px-0"
+          className={cn(
+            'ws-scroll-x -mx-4 flex min-h-0 flex-1 gap-3 overflow-x-auto px-4 pb-3 md:mx-0 md:px-0 md:pb-4',
+            // O encaixe brigaria com a rolagem automática durante o arraste.
+            !activeId && 'max-md:snap-x max-md:snap-mandatory',
+          )}
         >
           {columns.map((column) => (
             <Lane
@@ -214,6 +208,7 @@ export function KanbanBoard({
               canMove={canMove}
               onAdd={allowAdd ? onAdd : undefined}
               showProject={showProject}
+              onMoveRequest={isMobile && canMove ? setMoving : undefined}
             />
           ))}
         </div>
@@ -221,6 +216,14 @@ export function KanbanBoard({
       <DragOverlay dropAnimation={{ duration: 200, easing: 'cubic-bezier(0.2, 0, 0, 1)' }}>
         {active ? <Card task={active} dragging showProject={showProject} /> : null}
       </DragOverlay>
+      <MoveSheet
+        open={moving !== null}
+        onClose={() => setMoving(null)}
+        itemName={moving?.title}
+        lanes={columns.map((column) => ({ id: column.id, label: column.name, color: column.color }))}
+        currentId={moving?.status?.id}
+        onMove={(columnId) => moving && onMove(moving.id, columnId, null)}
+      />
     </DndContext>
   )
 }
@@ -232,6 +235,7 @@ function Lane({
   canMove,
   onAdd,
   showProject,
+  onMoveRequest,
 }: {
   column: BoardColumn
   ids: string[]
@@ -239,6 +243,7 @@ function Lane({
   canMove: boolean
   onAdd?: (columnId: string) => void
   showProject: boolean
+  onMoveRequest?: (task: Task) => void
 }) {
   const { setNodeRef, isOver } = useDroppable({ id: column.id })
   const closed = column.kind === 'done' || column.kind === 'cancelled'
@@ -249,13 +254,13 @@ function Lane({
       aria-label={`Coluna ${column.name}`}
       data-column-id={column.id}
       className={cn(
-        'relative flex min-h-0 w-[84vw] shrink-0 snap-start flex-col overflow-hidden rounded-ws-lg bg-ws-sunken transition-colors duration-100 sm:w-[300px]',
+        'relative flex min-h-0 w-[min(calc(100vw-48px),384px)] shrink-0 snap-center flex-col overflow-hidden rounded-ws-lg bg-ws-sunken transition-colors duration-100 md:w-[300px]',
         isOver && 'bg-ws-accent-tint',
         closed && 'opacity-90',
       )}
     >
       <span aria-hidden="true" className="absolute inset-y-0 left-0 w-[3px]" style={{ background: column.color }} />
-      <header className="flex items-center gap-2 py-3 pr-3 pl-3.5">
+      <header className="flex items-center gap-2 py-3 pr-3 pl-3.5 max-md:sr-only">
         <Dot color={column.color} />
         <h3
           className={cn('flex-1 truncate text-[12.5px] font-medium text-ws-ink', closed && 'text-ws-ink-2')}
@@ -271,11 +276,11 @@ function Lane({
         )}
       </header>
       <SortableContext id={column.id} items={ids} strategy={verticalListSortingStrategy}>
-        <div ref={setNodeRef} className="ws-scroll-y flex min-h-24 flex-1 flex-col gap-2 overflow-y-auto p-2 pl-2.5 touch-pan-y">
+        <div ref={setNodeRef} className="ws-scroll-y flex min-h-24 flex-1 flex-col gap-2 overflow-y-auto p-2 pl-2.5 max-md:overscroll-y-contain max-md:p-3 max-md:pb-24">
           {ids.map((id) => {
             const task = byId.get(id)
 
-            return task ? <SortableCard key={id} task={task} disabled={!canMove} showProject={showProject} /> : null
+            return task ? <SortableCard key={id} task={task} disabled={!canMove} showProject={showProject} onMoveRequest={onMoveRequest} /> : null
           })}
           {ids.length === 0 && (
             <div className="px-1 py-6 text-center">
@@ -289,7 +294,17 @@ function Lane({
   )
 }
 
-function SortableCard({ task, disabled, showProject }: { task: Task; disabled: boolean; showProject: boolean }) {
+function SortableCard({
+  task,
+  disabled,
+  showProject,
+  onMoveRequest,
+}: {
+  task: Task
+  disabled: boolean
+  showProject: boolean
+  onMoveRequest?: (task: Task) => void
+}) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: task.id,
     disabled,
@@ -307,14 +322,25 @@ function SortableCard({ task, disabled, showProject }: { task: Task; disabled: b
       {...(disabled ? {} : listeners)}
     >
       <div data-card-id={task.id}>
-        <Card task={task} showProject={showProject} />
+        <Card task={task} showProject={showProject} onMoveRequest={onMoveRequest} />
       </div>
     </div>
   )
 }
 
 /** Memoizado: durante o arraste o dnd-kit re-renderiza os wrappers a cada movimento. */
-const Card = memo(function Card({ task, dragging, showProject }: { task: Task; dragging?: boolean; showProject?: boolean }) {
+const Card = memo(function Card({
+  task,
+  dragging,
+  showProject,
+  onMoveRequest,
+}: {
+  task: Task
+  dragging?: boolean
+  showProject?: boolean
+  /** Abre a escolha de coluna (modo aplicativo). */
+  onMoveRequest?: (task: Task) => void
+}) {
   const navigate = useNavigate()
   const closed = task.status?.kind === 'done' || task.status?.kind === 'cancelled'
 
@@ -331,7 +357,7 @@ const Card = memo(function Card({ task, dragging, showProject }: { task: Task; d
         }
       }}
       className={cn(
-        'min-h-11 cursor-pointer rounded-ws bg-ws-panel p-3 text-left shadow-ws-sm transition-shadow hover:shadow-ws',
+        'min-h-11 cursor-pointer rounded-ws bg-ws-panel p-3 text-left shadow-ws-sm transition-shadow hover:shadow-ws max-md:rounded-ws-lg max-md:p-3.5',
         dragging && 'rotate-[1deg] cursor-grabbing shadow-ws-pop',
       )}
     >
@@ -356,6 +382,20 @@ const Card = memo(function Card({ task, dragging, showProject }: { task: Task; d
         <span className="ml-auto">
           <DueMark due={task.due_at} closed={closed} />
         </span>
+        {onMoveRequest && (
+          <button
+            type="button"
+            aria-label={`Mover ${task.title}`}
+            onClick={(event) => {
+              event.stopPropagation()
+              onMoveRequest(task)
+            }}
+            onKeyDown={(event) => event.stopPropagation()}
+            className="-my-2.5 -mr-2 flex size-11 items-center justify-center rounded-full text-ws-ink-3 active:bg-ws-hover"
+          >
+            <ArrowLeftRight className="size-4.5" aria-hidden="true" />
+          </button>
+        )}
       </div>
     </article>
   )

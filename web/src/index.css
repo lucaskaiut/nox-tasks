@@ -2,7 +2,22 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Celular deitado também é aplicativo. Manter igual a shared/mobile/useIsMobile.ts. */
+@custom-variant max-md {
+  @media (max-width: 767.98px), (pointer: coarse) and (max-device-height: 500px), (pointer: coarse) and (max-device-width: 500px) {
+    @slot;
+  }
+}
+
+@custom-variant md {
+  @media (min-width: 768px) and (not ((pointer: coarse) and (max-device-height: 500px))) and (not ((pointer: coarse) and (max-device-width: 500px))) {
+    @slot;
+  }
+}
+
+
 :root {
+  color-scheme: light;
   --app-bg: #f6f7f9;
   --app-surface: #ffffff;
   --app-surface-2: #eef0f3;
@@ -30,6 +45,7 @@
 }
 
 .dark {
+  color-scheme: dark;
   --app-bg: #101114;
   --app-surface: #17181c;
   --app-surface-2: #212327;
@@ -395,5 +411,285 @@ body {
   .ws-rise,
   .ws-slide-in {
     animation: none;
+  }
+}
+
+/*
+ * ---------------------------------------------------------------------------
+ * Modo aplicativo (< 768px): um único app, com a identidade do Workspace
+ * também nas telas administrativas. O desktop não é afetado.
+ * ---------------------------------------------------------------------------
+ */
+:root {
+  --appbar-h: calc(56px + env(safe-area-inset-top));
+  --tabbar-h: calc(58px + env(safe-area-inset-bottom));
+  --keyboard-h: 0px;
+}
+
+@media (max-width: 767.98px), (pointer: coarse) and (max-device-height: 500px), (pointer: coarse) and (max-device-width: 500px) {
+  :root {
+    --app-bg: #e7e9ec;
+    --app-surface: #f7f8f9;
+    --app-surface-2: #eceef1;
+    --app-surface-3: #d8dce1;
+    --app-border: #d8dce1;
+    --app-fg: #17191c;
+    --app-fg-muted: #5a6068;
+    --app-fg-subtle: #757b84;
+    --app-primary: #1a5f4a;
+    --app-primary-hover: #144a3a;
+    --app-primary-soft: #dceae4;
+    --app-primary-fg: #f4f7f5;
+    --app-ring: rgb(26 95 74 / 0.45);
+  }
+
+  .dark {
+    --app-bg: #0b0f17;
+    --app-surface: #141a26;
+    --app-surface-2: #1d2535;
+    --app-surface-3: #2a3448;
+    --app-border: #232c3d;
+    --app-fg: #e6ebf4;
+    --app-fg-muted: #a0aabd;
+    --app-fg-subtle: #8792a8;
+    --app-primary: #6cc3a0;
+    --app-primary-hover: #86d1b2;
+    --app-primary-soft: rgb(108 195 160 / 0.14);
+    --app-primary-fg: #0d1a14;
+    --app-ring: rgb(108 195 160 / 0.5);
+  }
+
+  /* Contraste do texto terciário em telas pequenas e sob luz forte. */
+  .ws {
+    --ws-ink-3: #6b727b;
+  }
+
+  .dark .ws {
+    --ws-ink-3: #8792a8;
+  }
+
+  html {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    /* O app tem o próprio "puxar para atualizar". */
+    overscroll-behavior-y: none;
+  }
+
+  body {
+    font-family: var(--font-ws);
+  }
+
+  html.sheet-open {
+    overflow: hidden;
+  }
+
+  /* Abaixo de 16px o iOS dá zoom ao focar o campo. */
+  input:not([type='checkbox']):not([type='radio']),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  button,
+  a,
+  label,
+  summary {
+    touch-action: manipulation;
+  }
+
+  /* Elementos de interface não são texto selecionável; o conteúdo continua sendo. */
+  button,
+  nav,
+  [role='tab'],
+  [role='menuitem'] {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  .ws-scroll-x,
+  .app-scroll-x {
+    scrollbar-width: none;
+  }
+
+  .ws-scroll-x::-webkit-scrollbar,
+  .app-scroll-x::-webkit-scrollbar {
+    display: none;
+  }
+
+  .app-main {
+    min-height: 100dvh;
+    padding: calc(var(--appbar-h) + 8px) 16px calc(var(--tabbar-h) + 88px);
+  }
+
+  /* Telas que ocupam a altura toda (quadros) rolam por dentro. */
+  .app-main:has([data-fill]) {
+    padding-bottom: 0;
+  }
+
+  /* Formulários e conversas trocam as abas pela própria barra de ação. */
+  .app-shell:has([data-hide-tabbar]) {
+    --tabbar-h: env(safe-area-inset-bottom);
+  }
+
+  .app-shell:has([data-hide-tabbar]) .app-tabbar,
+  .keyboard-open .app-tabbar,
+  .keyboard-open .app-fab {
+    display: none;
+  }
+
+  .app-header-slot:not(:empty) + .app-header-fallback {
+    display: none;
+  }
+
+  .app-sheet-footer > div {
+    display: flex;
+    width: 100%;
+  }
+
+  .app-sheet-footer button {
+    height: 48px;
+    flex: 1;
+    font-size: 16px;
+    border-radius: 12px;
+  }
+
+  /*
+   * Rampa tipográfica do aplicativo: o desktop é denso (11–14px); no celular os
+   * mesmos papéis sobem para leitura a um braço de distância. Elementos com
+   * tamanho próprio (`max-md:text-*`) ficam de fora.
+   */
+  :root {
+    --text-xs: 0.84375rem;
+    --text-sm: 0.9375rem;
+  }
+
+  :where(.ws) :is(.text-\[10\.5px\], .text-\[11px\]):not([class*='max-md:text-[']) {
+    font-size: 12.5px;
+  }
+
+  :where(.ws) :is(.text-\[11\.5px\], .text-\[12px\]):not([class*='max-md:text-[']) {
+    font-size: 13.5px;
+  }
+
+  :where(.ws) .text-\[12\.5px\]:not([class*='max-md:text-[']) {
+    font-size: 14px;
+  }
+
+  :where(.ws) :is(.text-\[13px\], .text-\[13\.5px\], .text-\[14px\]):not([class*='max-md:text-[']) {
+    font-size: 15.5px;
+  }
+
+  .ws-eyebrow {
+    font-size: 13.5px;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .ws-rise {
+    animation: none;
+  }
+
+  /* Propriedades editáveis no estilo de lista de ajustes: valor à direita, sem caixa. */
+  .app-props > dl > div {
+    border-bottom: 1px solid var(--ws-line);
+    min-height: 52px;
+    padding-block: 2px;
+  }
+
+  .app-props > dl > div:last-child {
+    border-bottom: 0;
+  }
+
+  .app-props dt {
+    font-size: 15.5px;
+    color: var(--ws-ink-2);
+  }
+
+  .app-props dd {
+    text-align: right;
+    font-size: 15.5px;
+  }
+
+  .app-props :is(select, input),
+  .app-props dd > div > button {
+    height: 48px;
+    background-color: transparent;
+    box-shadow: none;
+    padding-left: 0;
+    padding-right: 0;
+    text-align: right;
+    text-align-last: right;
+    justify-content: flex-end;
+  }
+
+  .app-props dd > div > button > span {
+    flex: 0 1 auto;
+  }
+
+  .app-props input[type='date'] {
+    font-family: inherit;
+    max-width: 150px;
+    margin-left: auto;
+  }
+
+  .app-props input::-webkit-date-and-time-value {
+    text-align: right;
+  }
+
+  /* Em pilhas com espaçamento próprio a margem do filtro sobraria. */
+  [class*='gap-'] > .app-filter {
+    margin-bottom: 0;
+  }
+
+  /* Estado vazio dentro de um cartão não precisa ser outro cartão. */
+  section .app-empty,
+  .app-card .app-card {
+    box-shadow: none;
+    background: transparent;
+  }
+
+  section .app-empty {
+    padding-block: 24px;
+  }
+
+  /* A faixa "Sem conexão" cresce a barra superior; tudo que depende dela acompanha. */
+  :root:has(.app-offline) {
+    --appbar-h: calc(84px + env(safe-area-inset-top));
+  }
+
+  :root:has(.app-shell) .app-notice[data-kind='offline'],
+  :root:has([data-hide-tabbar]) .app-notice[data-kind='update'] {
+    display: none;
+  }
+
+  /* O campo de busca já traz o próprio botão de limpar. */
+  .ws input[type='search']::-webkit-search-cancel-button {
+    display: none;
+  }
+
+  [data-hide-tabbar] label {
+    white-space: nowrap;
+  }
+
+  /* O campo em foco não pode parar atrás da barra superior nem do botão fixo. */
+  html {
+    scroll-padding: calc(var(--appbar-h) + 32px) 0 calc(var(--tabbar-h) + 96px);
+  }
+
+  /* Verde e vermelho legíveis (≥ 4,5:1) em textos pequenos sobre os fundos do app. */
+  :root:not(.dark) {
+    --app-success: #047857;
+    --app-danger: #b42318;
+  }
+
+  :root.dark {
+    --app-danger: #f87171;
+  }
+
+  /* Link ou palavra sem espaços não pode alargar a tela e deslocar as barras fixas. */
+  .app-main {
+    overflow-wrap: anywhere;
   }
 }
