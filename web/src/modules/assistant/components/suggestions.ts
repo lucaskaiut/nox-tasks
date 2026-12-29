@@ -31,7 +31,7 @@ export const SUGGESTIONS: SuggestionCard[] = [
     description: 'Entenda como funciona esta plataforma',
     prompt: 'Como funciona esta plataforma?',
     icon: BookOpenCheck,
-    tint: 'success',
+    tint: 'primary',
   },
   {
     title: 'Me ajude a navegar',

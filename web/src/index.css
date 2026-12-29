@@ -26,9 +26,9 @@
   --app-fg: #16181d;
   --app-fg-muted: #667085;
   --app-fg-subtle: #98a2b3;
-  --app-primary: #4f46e5;
-  --app-primary-hover: #4338ca;
-  --app-primary-soft: #eef2ff;
+  --app-primary: #820ad1;
+  --app-primary-hover: #6607a6;
+  --app-primary-soft: #f3e9fa;
   --app-primary-fg: #ffffff;
   --app-danger: #dc2626;
   --app-danger-hover: #b91c1c;
@@ -37,7 +37,7 @@
   --app-success-soft: #ecfdf5;
   --app-warning: #b45309;
   --app-warning-soft: #fffbeb;
-  --app-ring: rgb(79 70 229 / 0.45);
+  --app-ring: rgb(130 10 209 / 0.45);
   --app-overlay: rgb(15 18 25 / 0.45);
   --app-shadow-card: 0 1px 2px rgb(16 24 40 / 0.05), 0 2px 8px rgb(16 24 40 / 0.04);
   --app-shadow-raised: 0 2px 4px rgb(16 24 40 / 0.05), 0 8px 20px rgb(16 24 40 / 0.08);
@@ -54,10 +54,10 @@
   --app-fg: #f2f3f5;
   --app-fg-muted: #9aa1ac;
   --app-fg-subtle: #6c737e;
-  --app-primary: #6366f1;
-  --app-primary-hover: #7679f3;
-  --app-primary-soft: rgb(99 102 241 / 0.14);
-  --app-primary-fg: #ffffff;
+  --app-primary: #c58bf0;
+  --app-primary-hover: #d3a6f5;
+  --app-primary-soft: rgb(197 139 240 / 0.14);
+  --app-primary-fg: #1c0628;
   --app-danger: #ef4444;
   --app-danger-hover: #f26a6a;
   --app-danger-soft: rgb(239 68 68 / 0.12);
@@ -65,7 +65,7 @@
   --app-success-soft: rgb(52 211 153 / 0.12);
   --app-warning: #fbbf24;
   --app-warning-soft: rgb(251 191 36 / 0.12);
-  --app-ring: rgb(99 102 241 / 0.55);
+  --app-ring: rgb(197 139 240 / 0.55);
   --app-overlay: rgb(0 0 0 / 0.6);
   --app-shadow-card: 0 1px 2px rgb(0 0 0 / 0.5);
   --app-shadow-raised: 0 2px 6px rgb(0 0 0 / 0.45), 0 10px 24px rgb(0 0 0 / 0.35);
@@ -234,7 +234,7 @@ body {
  * Workspace — identidade visual própria (projetos, tarefas, Kanban).
  * Escopo: elementos dentro de `.ws`. Não compartilha tokens com o painel
  * administrativo. Nox Workspace Guide v1: mesa de trabalho — pedra fria,
- * tinta grafite, acento florestal; Source Sans 3 + IBM Plex Mono.
+ * tinta grafite, acento roxo da Nox (#820ad1); Source Sans 3 + IBM Plex Mono.
  * ---------------------------------------------------------------------------
  */
 .ws {
@@ -247,10 +247,10 @@ body {
   --ws-ink: #17191c;
   --ws-ink-2: #5a6068;
   --ws-ink-3: #8b919a;
-  --ws-accent: #1a5f4a;
-  --ws-accent-hover: #144a3a;
-  --ws-accent-ink: #f4f7f5;
-  --ws-accent-tint: #dceae4;
+  --ws-accent: #820ad1;
+  --ws-accent-hover: #6607a6;
+  --ws-accent-ink: #ffffff;
+  --ws-accent-tint: #f0e2fa;
   --ws-danger: #b42318;
   --ws-danger-tint: #f8e3e0;
   --ws-warn: #a15c07;
@@ -259,15 +259,15 @@ body {
   --ws-ok-tint: #dcecdf;
   --ws-info: #2c5aa0;
   --ws-info-tint: #e0e8f4;
-  --ws-focus: #1a5f4a;
+  --ws-focus: #820ad1;
   --ws-scrim: rgb(23 25 28 / 0.38);
   --ws-shadow-xs: 0 1px 2px rgb(23 25 28 / 0.07);
   --ws-shadow-sm: 0 1px 2px rgb(23 25 28 / 0.05), 0 2px 6px rgb(23 25 28 / 0.05);
   --ws-shadow: 0 1px 3px rgb(23 25 28 / 0.05), 0 6px 18px -4px rgb(23 25 28 / 0.08);
   --ws-shadow-pop: 0 2px 6px rgb(23 25 28 / 0.06), 0 18px 40px -8px rgb(23 25 28 / 0.22);
   --ws-shadow-up: 0 -2px 12px rgb(23 25 28 / 0.07);
-  /* Auth stage: floresta profunda; independente do tema claro/escuro do formulário */
-  --ws-auth-stage: #13211c;
+  /* Auth stage: roxo-noite da Nox; independente do tema claro/escuro do formulário */
+  --ws-auth-stage: #22052f;
 
   font-family: var(--font-ws);
   color: var(--ws-ink);
@@ -286,10 +286,10 @@ body {
   --ws-ink: #e6ebf4;
   --ws-ink-2: #a0aabd;
   --ws-ink-3: #6d788e;
-  --ws-accent: #6cc3a0;
-  --ws-accent-hover: #86d1b2;
-  --ws-accent-ink: #0d1a14;
-  --ws-accent-tint: rgb(108 195 160 / 0.14);
+  --ws-accent: #c58bf0;
+  --ws-accent-hover: #d3a6f5;
+  --ws-accent-ink: #1c0628;
+  --ws-accent-tint: rgb(197 139 240 / 0.14);
   --ws-danger: #f0776b;
   --ws-danger-tint: rgb(240 119 107 / 0.14);
   --ws-warn: #e7a94b;
@@ -298,7 +298,7 @@ body {
   --ws-ok-tint: rgb(120 200 148 / 0.14);
   --ws-info: #86a9e0;
   --ws-info-tint: rgb(134 169 224 / 0.14);
-  --ws-focus: rgb(108 195 160 / 0.5);
+  --ws-focus: rgb(197 139 240 / 0.5);
   --ws-scrim: rgb(0 0 0 / 0.6);
   --ws-shadow-xs: 0 1px 2px rgb(0 0 0 / 0.4);
   --ws-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.35), 0 2px 8px rgb(0 0 0 / 0.25);
@@ -436,11 +436,11 @@ body {
     --app-fg: #17191c;
     --app-fg-muted: #5a6068;
     --app-fg-subtle: #757b84;
-    --app-primary: #1a5f4a;
-    --app-primary-hover: #144a3a;
-    --app-primary-soft: #dceae4;
-    --app-primary-fg: #f4f7f5;
-    --app-ring: rgb(26 95 74 / 0.45);
+    --app-primary: #820ad1;
+    --app-primary-hover: #6607a6;
+    --app-primary-soft: #f0e2fa;
+    --app-primary-fg: #ffffff;
+    --app-ring: rgb(130 10 209 / 0.45);
   }
 
   .dark {
@@ -452,11 +452,11 @@ body {
     --app-fg: #e6ebf4;
     --app-fg-muted: #a0aabd;
     --app-fg-subtle: #8792a8;
-    --app-primary: #6cc3a0;
-    --app-primary-hover: #86d1b2;
-    --app-primary-soft: rgb(108 195 160 / 0.14);
-    --app-primary-fg: #0d1a14;
-    --app-ring: rgb(108 195 160 / 0.5);
+    --app-primary: #c58bf0;
+    --app-primary-hover: #d3a6f5;
+    --app-primary-soft: rgb(197 139 240 / 0.14);
+    --app-primary-fg: #1c0628;
+    --app-ring: rgb(197 139 240 / 0.5);
   }
 
   /* Contraste do texto terciário em telas pequenas e sob luz forte. */

@@ -69,7 +69,7 @@ function renderListItem(item: ListItem, index: number): ReactNode {
           checked={item.checked}
           readOnly
           disabled
-          className="mt-1 size-3.5 shrink-0 accent-[var(--color-primary,var(--ws-accent,#1a5f4a))]"
+          className="mt-1 size-3.5 shrink-0 accent-[var(--color-primary,var(--ws-accent,#820ad1))]"
           aria-label={item.checked ? 'Concluído' : 'Pendente'}
         />
         <span className={item.checked ? 'text-muted line-through' : undefined}>{renderInline(item.text)}</span>

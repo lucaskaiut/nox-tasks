@@ -38,7 +38,7 @@ function BoardPreview() {
     { title: 'Em andamento', cards: [60, 80] },
     { title: 'Concluído', cards: [48, 66] },
   ]
-  const rails = ['#e7a94b', '#86a9e0', '#6cc3a0']
+  const rails = ['#e7a94b', '#86a9e0', '#c58bf0']
 
   return (
     <div aria-hidden="true" className="grid grid-cols-3 gap-3">
@@ -65,12 +65,12 @@ export function AuthLayout() {
     <div className="ws flex min-h-dvh">
       <aside
         className="relative hidden w-[46%] max-w-[640px] flex-col justify-between overflow-hidden p-10 lg:flex"
-        style={{ background: 'var(--ws-auth-stage)', color: 'var(--ws-accent-ink)' }}
+        style={{ background: 'var(--ws-auth-stage)', color: '#ffffff' }}
       >
         <div className="relative flex items-center gap-2.5">
           <span
             className="flex size-8 items-center justify-center rounded-ws tabular-nums text-[13px] font-medium"
-            style={{ background: 'var(--ws-accent-ink)', color: 'var(--ws-auth-stage)' }}
+            style={{ background: '#ffffff', color: 'var(--ws-auth-stage)' }}
           >
             n/
           </span>

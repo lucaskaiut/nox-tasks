@@ -23,7 +23,8 @@ Exemplos inválidos:
 ## Workspace visual (Nox Workspace Guide v1)
 
 - Tokens `.ws` em `web/src/index.css`: canvas pedra fria `#e7e9ec` (nunca creme `#eeece7`), UI **Source Sans 3**, contagens **IBM Plex Mono** (`.ws-mono`).
-- Auth: `--ws-auth-stage: #13211c` no stage de `AuthLayout` — superfície plana **sem** blur/orb; o theme toggle **não** recolore o stage.
+- Cor da marca: roxo Nox `#820ad1` (hover `#6607a6`; tema escuro `#c58bf0`) em `--ws-accent` e `--app-primary`. Verde só com significado (`--ws-ok`/`--app-success`: sucesso, entrada, concluído), nunca como marca ou decoração.
+- Auth: `--ws-auth-stage: #22052f` no stage de `AuthLayout` — superfície plana **sem** blur/orb; o theme toggle **não** recolore o stage.
 - Quadro (`BoardPage` + `KanbanBoard`): colunas em sentence case + rail 3px; card ≤2 tags; loading = `BoardColumnSkeleton`; empty de filtro ≠ empty de coluna.
 - Login (`LoginPage`): sem eyebrow ALL-CAPS; CTA `h-10` full-width; seta só fora de loading; erro geral `role="alert"` vs erro de Field.
 - Detalhe (`TaskPage`): painéis `shadow-ws-sm` sem eyebrow; header com `StatusTag` + chip somente leitura; título riscado se `done`/`completed_at`; tags todas visíveis; loading = esqueleto 2 colunas; mobile: Propriedades antes dos comentários (`order-*` + grid `lg`).

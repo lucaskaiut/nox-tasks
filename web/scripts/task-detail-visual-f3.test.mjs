@@ -17,9 +17,9 @@ function isTaskClosed(task) {
 }
 
 describe('Nox Workspace Guide v1 — Fatia 3 tokens reuse', () => {
-  it('keeps cold-stone canvas and forest accent (no new color tokens)', () => {
+  it('keeps cold-stone canvas and nox purple accent (no new color tokens)', () => {
     assert.match(css, /\.ws\s*\{[^}]*--ws-canvas:\s*#e7e9ec;/s)
-    assert.match(css, /\.ws\s*\{[^}]*--ws-accent:\s*#1a5f4a;/s)
+    assert.match(css, /\.ws\s*\{[^}]*--ws-accent:\s*#820ad1;/s)
     assert.doesNotMatch(page, /--ws-[a-z-]+:\s*#/)
   })
 })

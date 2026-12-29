@@ -100,7 +100,7 @@ export default function DashboardPage() {
             icon={ShieldCheck}
             stat={stats.roles}
             to="/roles"
-            accent="bg-success-soft text-success"
+            accent="bg-primary-soft text-primary"
           />
           <StatCard
             label="Tokens de API"

@@ -10,13 +10,13 @@ const login = readFileSync(join(root, 'src/modules/auth/pages/LoginPage.tsx'), '
 const layout = readFileSync(join(root, 'src/app/layouts/AuthLayout.tsx'), 'utf8')
 
 describe('Nox Workspace Guide v1 — Fatia 2 auth tokens', () => {
-  it('documents --ws-auth-stage as flat forest stage color', () => {
-    assert.match(css, /\.ws\s*\{[^}]*--ws-auth-stage:\s*#13211c;/s)
+  it('documents --ws-auth-stage as flat night purple stage color', () => {
+    assert.match(css, /\.ws\s*\{[^}]*--ws-auth-stage:\s*#22052f;/s)
   })
 
-  it('keeps cold-stone canvas and forest accent from Guide v1', () => {
+  it('keeps cold-stone canvas and nox purple accent from Guide v1', () => {
     assert.match(css, /\.ws\s*\{[^}]*--ws-canvas:\s*#e7e9ec;/s)
-    assert.match(css, /\.ws\s*\{[^}]*--ws-accent:\s*#1a5f4a;/s)
+    assert.match(css, /\.ws\s*\{[^}]*--ws-accent:\s*#820ad1;/s)
   })
 })
 
@@ -24,8 +24,8 @@ describe('Fatia 2 — AuthLayout stage contracts', () => {
   it('uses --ws-auth-stage without blur/orb glow', () => {
     assert.match(layout, /var\(--ws-auth-stage\)/)
     assert.doesNotMatch(layout, /blur-3xl/)
-    assert.doesNotMatch(layout, /rounded-full bg-\[#6cc3a0/)
-    assert.doesNotMatch(layout, /bg-\[#13211c\]/)
+    assert.doesNotMatch(layout, /rounded-full bg-\[#c58bf0/)
+    assert.doesNotMatch(layout, /bg-\[#22052f\]/)
   })
 
   it('board preview is sentence case with 3px rail, no ALL-CAPS chrome', () => {

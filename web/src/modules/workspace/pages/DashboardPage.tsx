@@ -137,7 +137,7 @@ export default function DashboardPage() {
         <Stat label="Atrasadas" value={m.overdue_tasks} tone={m.overdue_tasks > 0 ? 'danger' : undefined} />
         <Stat label={isClient ? 'Aguardando você' : 'Aguardando retorno'} value={m.waiting_tasks} />
         <Stat label="Aguardando publicação" value={m.publishing_tasks} />
-        <Stat label="Concluídas" value={m.completed_tasks} hint={`${m.completed_last_7_days} nos últimos 7 dias`} tone="accent" />
+        <Stat label="Concluídas" value={m.completed_tasks} hint={`${m.completed_last_7_days} nos últimos 7 dias`} tone="ok" />
       </div>
 
       <div className="grid gap-6 max-md:gap-3 lg:grid-cols-[minmax(0,1fr)_380px]">

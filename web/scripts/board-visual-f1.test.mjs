@@ -13,13 +13,13 @@ const boardPage = readFileSync(join(root, 'src/modules/workspace/pages/BoardPage
 const helpers = readFileSync(join(root, 'src/modules/workspace/lib/boardVisual.ts'), 'utf8')
 
 describe('Nox Workspace Guide v1 — Fatia 1 tokens', () => {
-  it('uses cold-stone canvas (not cream #eeece7) and forest accent', () => {
+  it('uses cold-stone canvas (not cream #eeece7) and nox purple accent', () => {
     assert.match(css, /\.ws\s*\{[^}]*--ws-canvas:\s*#e7e9ec;/s)
     assert.doesNotMatch(css, /\.ws\s*\{[^}]*--ws-canvas:\s*#eeece7;/s)
     assert.match(css, /\.ws\s*\{[^}]*--ws-panel:\s*#f7f8f9;/s)
     assert.match(css, /\.ws\s*\{[^}]*--ws-sunken:\s*#eef0f3;/s)
     assert.match(css, /\.ws\s*\{[^}]*--ws-ink:\s*#17191c;/s)
-    assert.match(css, /\.ws\s*\{[^}]*--ws-accent:\s*#1a5f4a;/s)
+    assert.match(css, /\.ws\s*\{[^}]*--ws-accent:\s*#820ad1;/s)
   })
 
   it('loads Source Sans 3 + IBM Plex Mono (not Inter as workspace face)', () => {

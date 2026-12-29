@@ -186,14 +186,14 @@ export function Bar({ value, className, tone = 'accent' }: { value: number; clas
   )
 }
 
-export function Stat({ label, value, hint, tone }: { label: string; value: ReactNode; hint?: ReactNode; tone?: 'danger' | 'accent' }) {
+export function Stat({ label, value, hint, tone }: { label: string; value: ReactNode; hint?: ReactNode; tone?: 'danger' | 'ok' }) {
   return (
     <div className="flex flex-col gap-1 px-4 py-1 first:pl-0 max-md:px-0">
       <span className="ws-eyebrow">{label}</span>
       <span
         className={cn(
           'tabular-nums text-[28px] leading-none font-medium tracking-[-0.02em]',
-          tone === 'danger' ? 'text-ws-danger' : tone === 'accent' ? 'text-ws-accent' : 'text-ws-ink',
+          tone === 'danger' ? 'text-ws-danger' : tone === 'ok' ? 'text-ws-ok' : 'text-ws-ink',
         )}
       >
         {value}
