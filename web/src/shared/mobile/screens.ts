@@ -49,6 +49,7 @@ const SCREENS: Screen[] = [
   { match: /^\/finance\/profitability$/, title: 'Rentabilidade', parent: MENU },
   { match: /^\/crm$/, title: 'Funil de vendas', parent: MENU },
   { match: /^\/crm\/leads\//, title: 'Lead', parent: '/crm' },
+  { match: /^\/crm\/follow-ups$/, title: 'Follow-ups', parent: MENU },
   { match: /^\/crm\/prospects$/, title: 'Lista de WhatsApp', parent: MENU },
   { match: /^\/crm\/tags$/, title: 'Tags do CRM', parent: MENU },
   { match: /^\/crm\/stages$/, title: 'Etapas do funil', parent: MENU },

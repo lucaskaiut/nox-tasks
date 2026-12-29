@@ -60,9 +60,9 @@ export default function MobileMenuPage() {
             <Link key={item.to} to={item.to} className="flex min-h-13 items-center gap-3.5 px-4 text-[16px] text-ws-ink active:bg-ws-hover">
               <item.icon className="size-5 shrink-0 text-ws-ink-2" aria-hidden="true" />
               <span className="min-w-0 flex-1 truncate">{item.label}</span>
-              {item.to === '/w/notifications' && unread > 0 && (
+              {(item.to === '/w/notifications' ? unread : (item.count ?? 0)) > 0 && (
                 <span className="min-w-6 rounded-full bg-ws-danger px-1.5 text-center text-[13px] leading-6 font-medium text-white tabular-nums">
-                  {unread > 99 ? '99+' : unread}
+                  {Math.min(item.to === '/w/notifications' ? unread : (item.count ?? 0), 99)}
                 </span>
               )}
               <ChevronRight className="size-4.5 shrink-0 text-ws-ink-3" aria-hidden="true" />

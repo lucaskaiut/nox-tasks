@@ -166,6 +166,7 @@ export interface WsNotification {
   task_title?: string
   project_id?: string
   project_name?: string
+  lead_id?: string
   actor?: string | null
   read_at: string | null
   created_at: string

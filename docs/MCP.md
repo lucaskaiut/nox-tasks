@@ -76,6 +76,8 @@ IDs são UUIDs. Listagens aceitam `page` e `per_page` e retornam `{ data, meta: 
 | `create_board_column` / `update_board_column` / `move_board_column` | profissional | Configuração de colunas |
 | `delete_board_column` | profissional | Destrutiva. Exige `move_tasks_to` se houver tarefas na coluna |
 | `list_task_comments` / `create_task_comment` | todos | Comentários (`internal` nunca chega ao cliente) |
+| `list_crm_follow_ups` | `crm.read` | Follow-ups com o lead; `due_until` com a data de hoje traz os do dia e os atrasados |
+| `create_crm_follow_up` / `update_crm_follow_up` | `crm.create` / `crm.update` | Agenda, conclui, reabre e remarca. Sem fuso, o horário é o de Brasília |
 | `list_task_activity` / `list_project_activity` | todos | Histórico com antes/depois, autor e origem |
 
 "Profissional" significa um usuário sem vínculo com cliente que tem a permissão correspondente (`client.*`, `project.*`, `task.*`, `board.manage`).

@@ -39,6 +39,7 @@ export default function NotificationsPage() {
                 onClick={async () => {
                   if (!item.read_at) await read.mutateAsync(item.id)
                   if (item.task_id) navigate(`/w/tasks/${item.task_id}${/coment/i.test(item.title) ? '?tab=comments' : ''}`)
+                  else if (item.lead_id) navigate(`/crm/leads/${item.lead_id}`)
                   else if (item.project_id) navigate(`/w/projects/${item.project_id}`)
                 }}
                 className={cn('flex w-full gap-3 rounded-ws-sm px-3 py-3 text-left hover:bg-ws-hover max-md:rounded-none max-md:border-b max-md:border-ws-line max-md:px-4 max-md:py-3.5', !item.read_at && 'bg-ws-accent-tint/40')}

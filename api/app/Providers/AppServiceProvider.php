@@ -14,6 +14,7 @@ use App\Modules\Billing\Models\Subscription;
 use App\Modules\Billing\Policies\InvoicePolicy;
 use App\Modules\Billing\Policies\PlanPolicy;
 use App\Modules\Billing\Policies\SubscriptionPolicy;
+use App\Modules\Crm\Console\Commands\SendFollowUpRemindersCommand;
 use App\Modules\Finance\Console\Commands\GenerateFinanceRecurrencesCommand;
 use App\Modules\Tenant\Models\Tenant;
 use App\Modules\Tenant\Policies\TenantPolicy;
@@ -52,6 +53,7 @@ class AppServiceProvider extends ServiceProvider
         if ($this->app->runningInConsole()) {
             $this->commands([
                 GenerateFinanceRecurrencesCommand::class,
+                SendFollowUpRemindersCommand::class,
             ]);
         }
     }

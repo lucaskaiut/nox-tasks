@@ -19,6 +19,14 @@ class CrmFollowUpResource extends JsonResource
         return [
             'id' => $this->uuid,
             'lead_id' => $this->lead?->uuid,
+            'lead' => $this->whenLoaded('lead', fn () => $this->lead ? [
+                'id' => $this->lead->uuid,
+                'name' => $this->lead->name,
+                'company_name' => $this->lead->company_name,
+                'phone' => $this->lead->phone,
+                'whatsapp_number' => $this->lead->phone_key !== null ? '55'.$this->lead->phone_key : null,
+                'stage' => $this->lead->stage?->name,
+            ] : null),
             'title' => $this->title,
             'notes' => $this->notes,
             'due_at' => $this->due_at?->toIso8601String(),

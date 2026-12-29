@@ -1,8 +1,10 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Permission } from '@/shared/constants/permissions'
 import { queryKeys } from '@/shared/constants/query-keys'
+import { usePermissions } from '@/shared/hooks/usePermissions'
 import { toast } from '@/shared/stores/toast.store'
 import { crmApi } from '../api/crm.api'
-import type { CrmLead, CrmLeadsParams, CrmPipelineStage, CrmProspectsParams } from '../types/crm.types'
+import type { CrmFollowUpsParams, CrmLead, CrmLeadsParams, CrmPipelineStage, CrmProspectsParams } from '../types/crm.types'
 
 // Stages
 export function useCrmStages() {
@@ -243,6 +245,32 @@ export function useDiscardProspect() {
 }
 
 // Follow-ups
+export function useCrmFollowUps(params: CrmFollowUpsParams, options: { enabled?: boolean; refetchInterval?: number } = {}) {
+  return useQuery({
+    queryKey: queryKeys.crm.followUps({ ...params }),
+    queryFn: () => crmApi.listFollowUps({ ...params }),
+    placeholderData: keepPreviousData,
+    ...options,
+  })
+}
+
+/** Follow-ups pendentes de hoje ou atrasados. */
+export function useDueFollowUpCount(): number {
+  const { can } = usePermissions()
+  const due = useCrmFollowUps(
+    { pending: 1, due_until: endOfToday(), per_page: 1 },
+    { enabled: can(Permission.CRM_READ), refetchInterval: 5 * 60_000 },
+  )
+
+  return due.data?.meta.total ?? 0
+}
+
+export function endOfToday(): string {
+  const date = new Date()
+  date.setHours(23, 59, 59, 0)
+  return date.toISOString()
+}
+
 export function useCreateCrmFollowUp() {
   const qc = useQueryClient()
   return useMutation({

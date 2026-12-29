@@ -23,6 +23,7 @@ class CrmFollowUp extends Model
         'notes',
         'due_at',
         'completed_at',
+        'notified_at',
     ];
 
     protected function casts(): array
@@ -30,6 +31,7 @@ class CrmFollowUp extends Model
         return [
             'due_at' => 'datetime',
             'completed_at' => 'datetime',
+            'notified_at' => 'datetime',
         ];
     }
 

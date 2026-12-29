@@ -43,6 +43,14 @@ export interface CrmLeadActivity {
 export interface CrmFollowUp {
   id: string
   lead_id: string | null
+  lead?: {
+    id: string
+    name: string
+    company_name: string | null
+    phone: string | null
+    whatsapp_number: string | null
+    stage: string | null
+  } | null
   title: string
   notes: string | null
   due_at: string | null
@@ -93,6 +101,15 @@ export interface CrmLead {
   converted_at: string | null
   created_at: string | null
   updated_at: string | null
+}
+
+export interface CrmFollowUpsParams {
+  /** `1` pendentes, `0` concluídos. */
+  pending?: 0 | 1
+  due_from?: string
+  due_until?: string
+  page?: number
+  per_page?: number
 }
 
 export interface CrmLeadsParams {

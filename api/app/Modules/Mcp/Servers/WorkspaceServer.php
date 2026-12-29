@@ -20,6 +20,7 @@ Servidor MCP do Nox Tasks — gestão de clientes, projetos, tarefas, subtarefas
 - Há um único quadro Kanban geral, compartilhado por todos os projetos. O status de uma tarefa é a coluna desse quadro; use `move_task` para alterá-lo e `get_board` (opcionalmente com project_id) para ver as colunas e tarefas.
 - Tarefas e comentários "internal" nunca são vistos por usuários de cliente; use "shared" apenas para o que o cliente deve acompanhar.
 - Arquivos anexados a tarefas e comentários aparecem em `attachments` (get_task, list_task_comments) e em `list_task_attachments`; leia o conteúdo com `read_task_attachment` sempre que for relevante para entender a tarefa.
+- No CRM, o próximo contato com um lead é um follow-up (create_crm_follow_up), não uma tarefa.
 - Listagens são paginadas (page, per_page ≤ 50).
 - Antes de ações destrutivas (delete_*) ou alterações em massa, peça confirmação ao usuário.
 - "Recurso não encontrado" significa que o recurso não existe ou não está acessível para este usuário.
@@ -49,10 +50,13 @@ class WorkspaceServer extends Server
         Tools\Comments\ListTaskActivity::class,
         Tools\Comments\ListTaskComments::class,
         Tools\Crm\AddCrmLeadNote::class,
+        Tools\Crm\CreateCrmFollowUp::class,
         Tools\Crm\CreateCrmLead::class,
         Tools\Crm\GetCrmFunnel::class,
+        Tools\Crm\ListCrmFollowUps::class,
         Tools\Crm\ListCrmLeads::class,
         Tools\Crm\MoveCrmLead::class,
+        Tools\Crm\UpdateCrmFollowUp::class,
         Tools\Finance\CreateFinanceTransaction::class,
         Tools\Finance\GetCashFlow::class,
         Tools\Finance\GetProfitability::class,

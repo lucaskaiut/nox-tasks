@@ -2,6 +2,7 @@ import {
   BarChart3,
   Bell,
   Bot,
+  CalendarClock,
   Building2,
   Columns3,
   CreditCard,
@@ -24,6 +25,7 @@ import {
   Webhook,
   type LucideIcon,
 } from 'lucide-react'
+import { useDueFollowUpCount } from '@/modules/crm/hooks/useCrm'
 import { useIsOwnerOrAdmin } from '@/modules/owner-panel/hooks/useOwnerPanel'
 import { Permission } from '@/shared/constants/permissions'
 import { useIsUmbrellaTenant } from '@/shared/hooks/useIsUmbrellaTenant'
@@ -37,6 +39,8 @@ export interface NavItem {
   /** Só destaca na rota exata, não nas filhas. */
   end?: boolean
   show: boolean
+  /** Pendências que pedem atenção; zero não aparece. */
+  count?: number
 }
 
 export interface NavGroup {
@@ -52,6 +56,7 @@ export function useAdminNavigation(): NavGroup[] {
   const { can } = usePermissions()
   const isOwnerOrAdmin = useIsOwnerOrAdmin()
   const isUmbrella = useIsUmbrellaTenant()
+  const dueFollowUps = useDueFollowUpCount()
 
   return visible([
     {
@@ -67,6 +72,7 @@ export function useAdminNavigation(): NavGroup[] {
       label: 'CRM',
       items: [
         { to: '/crm', end: true, icon: Kanban, label: 'Funil', show: can(Permission.CRM_READ) },
+        { to: '/crm/follow-ups', icon: CalendarClock, label: 'Follow-ups', show: can(Permission.CRM_READ), count: dueFollowUps },
         { to: '/crm/prospects', icon: MessageCircle, label: 'Lista de WhatsApp', show: can(Permission.CRM_READ) },
         { to: '/crm/reports/funnel', icon: TrendingUp, label: 'Relatório de funil', show: can(Permission.CRM_READ) },
         { to: '/crm/tags', icon: Tag, label: 'Tags', show: can(Permission.CRM_READ) },

@@ -43,6 +43,7 @@ export function SidebarItem({
   icon: Icon,
   label,
   end = false,
+  count = 0,
   onNavigate,
 }: {
   to: string
@@ -50,6 +51,8 @@ export function SidebarItem({
   label: string
   /** Só destaca o item na rota exata, não nas filhas. */
   end?: boolean
+  /** Pendências ao lado do nome; zero não aparece. */
+  count?: number
   onNavigate?: () => void
 }) {
   return (
@@ -68,6 +71,11 @@ export function SidebarItem({
     >
       <Icon className="size-4.5 shrink-0" aria-hidden="true" />
       <span className="truncate">{label}</span>
+      {count > 0 && (
+        <span className="ml-auto min-w-5 rounded-full bg-danger-soft px-1.5 text-center text-xs leading-5 font-medium text-danger tabular-nums">
+          {count > 99 ? '99+' : count}
+        </span>
+      )}
     </NavLink>
   )
 }

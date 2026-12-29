@@ -58,7 +58,7 @@ function SidebarNavigation({ onNavigate }: { onNavigate?: () => void }) {
       {groups.map((group) => (
         <SidebarGroup key={group.label} label={group.label}>
           {group.items.map((item) => (
-            <SidebarItem key={item.to} to={item.to} end={item.end} icon={item.icon} label={item.label} onNavigate={onNavigate} />
+            <SidebarItem key={item.to} to={item.to} end={item.end} icon={item.icon} label={item.label} count={item.count} onNavigate={onNavigate} />
           ))}
         </SidebarGroup>
       ))}
