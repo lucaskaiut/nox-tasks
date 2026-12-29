@@ -123,7 +123,7 @@ export default function FinanceAccountsPage() {
           <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-surface-2 text-muted">
             <Landmark className="size-4" aria-hidden="true" />
           </span>
-          <div>
+          <div className="min-w-0">
             <span className="font-medium text-foreground">{account.name}</span>
             {account.notes && (
               <span className="mt-0.5 block max-w-72 truncate text-xs text-muted">

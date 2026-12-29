@@ -236,7 +236,7 @@ function Comments({ task }: { task: Task }) {
           className={cn(
             'mt-5 rounded-ws bg-ws-sunken p-3',
             // No aplicativo a conversa tem o campo fixo na base, no lugar das abas.
-            'max-md:fixed max-md:inset-x-0 max-md:bottom-[var(--keyboard-h)] max-md:z-30 max-md:mt-0 max-md:rounded-none max-md:border-t max-md:border-ws-line max-md:bg-ws-panel max-md:px-2 max-md:pt-2 max-md:pb-[calc(8px+env(safe-area-inset-bottom))]',
+            'max-md:fixed max-md:inset-x-0 max-md:bottom-[var(--keyboard-h)] max-md:z-30 max-md:mt-0 max-md:rounded-none max-md:border-t max-md:border-ws-line max-md:bg-ws-canvas max-md:px-2 max-md:pt-2 max-md:pb-[calc(8px+env(safe-area-inset-bottom))]',
             dragging && 'ring-2 ring-[var(--ws-accent)]')}
           onDragOver={(event) => {
             if (!event.dataTransfer.types.includes('Files')) return

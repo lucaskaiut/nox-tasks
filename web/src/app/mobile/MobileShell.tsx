@@ -49,7 +49,8 @@ function TabBar() {
   return (
     <nav
       aria-label="Principal"
-      className="app-tabbar fixed inset-x-0 bottom-0 z-30 flex h-[var(--tabbar-h)] border-t border-ws-line bg-ws-panel/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md"
+      // Mesma cor do fundo: o Android pinta com ela a faixa de gestos, e o menu encosta na base.
+      className="app-tabbar fixed inset-x-0 bottom-0 z-30 flex h-[var(--tabbar-h)] border-t border-ws-line-strong bg-ws-canvas pb-[env(safe-area-inset-bottom)]"
     >
       {tabs
         .filter((tab) => tab.show)
@@ -68,12 +69,12 @@ function TabBar() {
                 window.scrollTo({ top: 0, behavior: 'smooth' })
               }}
               className={cn(
-                'flex flex-1 flex-col items-center justify-center gap-0.5 text-[11.5px] font-medium transition-transform active:scale-95',
+                'flex flex-1 flex-col items-center justify-center gap-0.5 text-[13px] font-medium transition-transform active:scale-95',
                 current ? 'text-ws-accent' : 'text-ws-ink-2',
               )}
             >
-              <span className={cn('relative flex h-7 w-14 items-center justify-center rounded-full transition-colors', current && 'bg-ws-accent-tint')}>
-                <tab.icon className="size-5.5" strokeWidth={current ? 2.2 : 1.8} aria-hidden="true" />
+              <span className={cn('relative flex h-8 w-15 items-center justify-center rounded-full transition-colors', current && 'bg-ws-accent-tint')}>
+                <tab.icon className="size-6.5" strokeWidth={current ? 2.2 : 1.8} aria-hidden="true" />
               </span>
               {tab.label}
             </Link>

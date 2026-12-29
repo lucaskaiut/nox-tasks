@@ -27,7 +27,7 @@ export function CardHeader({
         <h3 className="font-semibold text-foreground">{title}</h3>
         {description && <p className="mt-0.5 text-sm text-muted">{description}</p>}
       </div>
-      {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
+      {actions && <div className="flex shrink-0 items-center gap-2 max-md:max-w-full">{actions}</div>}
     </div>
   )
 }

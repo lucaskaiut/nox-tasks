@@ -86,4 +86,10 @@ describe('pwa', () => {
     await assert.rejects(install, /Indisponível/)
     assert.deepEqual(stored, [])
   })
+
+  it('texto longo não alarga a tela', () => {
+    const css = read('src/index.css')
+    assert.match(css, /\.app-main \{\s*overflow-wrap: anywhere;\s*overflow-x: clip;/)
+    assert.match(css, /:is\(\.app-main, \[aria-modal\]\) \.grid > \* \{\s*min-width: 0;/)
+  })
 })

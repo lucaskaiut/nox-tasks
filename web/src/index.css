@@ -422,7 +422,7 @@ body {
  */
 :root {
   --appbar-h: calc(56px + env(safe-area-inset-top));
-  --tabbar-h: calc(58px + env(safe-area-inset-bottom));
+  --tabbar-h: calc(66px + env(safe-area-inset-bottom));
   --keyboard-h: 0px;
 }
 
@@ -691,5 +691,13 @@ body {
   /* Link ou palavra sem espaços não pode alargar a tela e deslocar as barras fixas. */
   .app-main {
     overflow-wrap: anywhere;
+    overflow-x: clip;
+  }
+
+  /* Coluna de grade cresce até o maior texto se o item não puder encolher. */
+  @layer base {
+    :is(.app-main, [aria-modal]) .grid > * {
+      min-width: 0;
+    }
   }
 }

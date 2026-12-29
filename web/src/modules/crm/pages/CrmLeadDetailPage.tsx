@@ -376,11 +376,11 @@ export default function CrmLeadDetailPage() {
               <CardHeader
                 title="Dados do lead"
                 actions={
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 max-md:flex-wrap">
                     {lead.stage && (
                       <Badge>
                         <span
-                          className="mr-1.5 inline-block size-2 rounded-full"
+                          className="mr-1.5 inline-block size-2 shrink-0 rounded-full"
                           style={{ backgroundColor: getCrmColorHex(lead.stage.color) }}
                         />
                         {lead.stage.name}

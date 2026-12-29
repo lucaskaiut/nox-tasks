@@ -79,7 +79,7 @@ export function FormActions({ children }: { children: ReactNode }) {
       data-hide-tabbar
       className={cn(
         'flex flex-col-reverse gap-2 sm:flex-row sm:justify-end',
-        'max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-30 max-md:border-t max-md:border-border max-md:bg-surface max-md:px-4 max-md:pt-3 max-md:pb-[calc(12px+env(safe-area-inset-bottom))]',
+        'max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-30 max-md:border-t max-md:border-border max-md:bg-background max-md:px-4 max-md:pt-3 max-md:pb-[calc(12px+env(safe-area-inset-bottom))]',
         // "Cancelar" já é o voltar da barra superior.
         'max-md:[&>*:not([type=submit])]:hidden max-md:[&>[type=submit]]:h-12 max-md:[&>[type=submit]]:text-base',
       )}
