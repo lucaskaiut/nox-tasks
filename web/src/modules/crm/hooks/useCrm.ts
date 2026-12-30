@@ -244,6 +244,30 @@ export function useDiscardProspect() {
   })
 }
 
+// WhatsApp
+export function useCrmWhatsAppMessages(leadId: string) {
+  return useQuery({
+    queryKey: queryKeys.crm.whatsappMessages(leadId),
+    queryFn: () => crmApi.listWhatsAppMessages(leadId),
+    refetchInterval: 15_000,
+  })
+}
+
+export function useCrmWhatsAppSettings() {
+  return useQuery({ queryKey: queryKeys.crm.whatsappSettings(), queryFn: crmApi.getWhatsAppSettings })
+}
+
+export function useUpdateCrmWhatsAppSettings() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (payload: Record<string, unknown>) => crmApi.updateWhatsAppSettings(payload),
+    onSuccess: (settings) => {
+      qc.setQueryData(queryKeys.crm.whatsappSettings(), settings)
+      toast.success('WhatsApp salvo', 'O número comercial foi atualizado.')
+    },
+  })
+}
+
 // Follow-ups
 export function useCrmFollowUps(params: CrmFollowUpsParams, options: { enabled?: boolean; refetchInterval?: number } = {}) {
   return useQuery({

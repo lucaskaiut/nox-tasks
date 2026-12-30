@@ -24,6 +24,9 @@ class CrmLead extends Model
     /** Origem dos leads da lista de prospecção por WhatsApp. */
     public const SOURCE_WHATSAPP_PROSPECTING = 'prospeccao-whatsapp';
 
+    /** Origem de quem escreveu primeiro para o número comercial. */
+    public const SOURCE_WHATSAPP_INBOUND = 'whatsapp';
+
     protected $table = 'crm_leads';
 
     protected $fillable = [
@@ -114,6 +117,11 @@ class CrmLead extends Model
     public function followUps(): HasMany
     {
         return $this->hasMany(CrmFollowUp::class, 'lead_id')->orderBy('due_at');
+    }
+
+    public function whatsappMessages(): HasMany
+    {
+        return $this->hasMany(CrmWhatsAppMessage::class, 'lead_id');
     }
 
     public function isConverted(): bool

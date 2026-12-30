@@ -103,6 +103,26 @@ export interface CrmLead {
   updated_at: string | null
 }
 
+export interface CrmWhatsAppMessage {
+  id: string
+  author: 'lead' | 'team' | 'sdr'
+  type: string
+  body: string | null
+  transcription: string | null
+  status: 'pending' | 'sent' | 'delivered' | 'read' | 'failed' | null
+  error: string | null
+  occurred_at: string
+}
+
+export interface CrmWhatsAppSettings {
+  phone_number_id: string | null
+  falow_account_id: string | null
+  has_falow_token: boolean
+  notify_user_id: string | null
+  checked_at: string | null
+  check_error: string | null
+}
+
 export interface CrmFollowUpsParams {
   /** `1` pendentes, `0` concluídos. */
   pending?: 0 | 1

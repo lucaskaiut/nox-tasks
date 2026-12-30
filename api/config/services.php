@@ -55,6 +55,11 @@ return [
         'media_download_timeout' => (int) env('WHATSAPP_MEDIA_DOWNLOAD_TIMEOUT', 30),
     ],
 
+    'falow' => [
+        'base_url' => env('FALOW_BASE_URL', 'https://api.falow.api.br/api'),
+        'timeout' => (int) env('FALOW_TIMEOUT', 25),
+    ],
+
     'paperclip' => [
         'activity_hmac_secret' => env('PAPERCLIP_ACTIVITY_HMAC_SECRET'),
         'default_tenant_uuid' => env('PAPERCLIP_DEFAULT_TENANT_UUID'),

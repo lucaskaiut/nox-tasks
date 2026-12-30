@@ -86,6 +86,8 @@ export const queryKeys = {
     prospects: (params: Record<string, unknown>) => ['crm', 'prospects', params] as const,
     prospectSummary: () => ['crm', 'prospects', 'summary'] as const,
     followUps: (params: Record<string, unknown>) => ['crm', 'follow-ups', params] as const,
+    whatsappMessages: (leadId: string) => ['crm', 'whatsapp-messages', leadId] as const,
+    whatsappSettings: () => ['crm', 'whatsapp-settings'] as const,
     funnelReport: () => ['crm', 'reports', 'funnel'] as const,
     assignees: () => ['crm', 'assignees'] as const,
   },

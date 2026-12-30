@@ -56,6 +56,7 @@ import {
   useUpdateCrmFollowUp,
   useUpdateCrmLead,
 } from '../hooks/useCrm'
+import { LeadConversation } from '../components/LeadConversation'
 import { LeadFormModal } from '../components/LeadFormModal'
 import {
   CRM_ACTIVITY_LABEL,
@@ -534,6 +535,8 @@ export default function CrmLeadDetailPage() {
                 )}
               </CardContent>
             </Card>
+
+            <LeadConversation leadId={lead.id} />
 
             {/* Histórico de atividades */}
             <Card>

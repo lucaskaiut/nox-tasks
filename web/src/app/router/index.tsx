@@ -43,6 +43,7 @@ const FinanceProfitabilityPage = lazy(() => import('@/modules/finance/pages/Fina
 
 const CrmFunnelPage = lazy(() => import('@/modules/crm/pages/CrmFunnelPage'))
 const CrmFollowUpsPage = lazy(() => import('@/modules/crm/pages/CrmFollowUpsPage'))
+const CrmWhatsAppPage = lazy(() => import('@/modules/crm/pages/CrmWhatsAppPage'))
 const CrmProspectsPage = lazy(() => import('@/modules/crm/pages/CrmProspectsPage'))
 const CrmLeadDetailPage = lazy(() => import('@/modules/crm/pages/CrmLeadDetailPage'))
 const CrmTagsPage = lazy(() => import('@/modules/crm/pages/CrmTagsPage'))
@@ -337,6 +338,14 @@ export const router = createBrowserRouter([
                 element: (
                   <PermissionGuard permission={Permission.CRM_READ}>
                     <CrmFollowUpsPage />
+                  </PermissionGuard>
+                ),
+              },
+              {
+                path: '/crm/whatsapp',
+                element: (
+                  <PermissionGuard permission={Permission.CRM_MANAGE}>
+                    <CrmWhatsAppPage />
                   </PermissionGuard>
                 ),
               },

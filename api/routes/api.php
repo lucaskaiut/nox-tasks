@@ -17,6 +17,7 @@ use App\Modules\Crm\Http\Controllers\CrmLeadTagController;
 use App\Modules\Crm\Http\Controllers\CrmPipelineStageController;
 use App\Modules\Crm\Http\Controllers\CrmProspectController;
 use App\Modules\Crm\Http\Controllers\CrmReportController;
+use App\Modules\Crm\Http\Controllers\CrmWhatsAppController;
 use App\Modules\Finance\Http\Controllers\FinanceAccountController;
 use App\Modules\Finance\Http\Controllers\FinanceCategoryController;
 use App\Modules\Finance\Http\Controllers\FinanceContractController;
@@ -202,12 +203,16 @@ Route::middleware(['auth.multi:sanctum', 'tenant', 'subscription.active'])->grou
         Route::match(['put', 'patch'], 'leads/{lead}', [CrmLeadController::class, 'update'])->middleware('permission:crm.update');
         Route::delete('leads/{lead}', [CrmLeadController::class, 'destroy'])->middleware('permission:crm.delete');
         Route::post('leads/{lead}/activities', [CrmLeadController::class, 'storeActivity'])->middleware('permission:crm.update');
+        Route::get('leads/{lead}/whatsapp-messages', [CrmWhatsAppController::class, 'messages'])->middleware('permission:crm.read');
         Route::post('leads/{lead}/convert', [CrmLeadController::class, 'convert'])->middleware('permission:crm.manage');
 
         Route::get('follow-ups', [CrmFollowUpController::class, 'index'])->middleware('permission:crm.read');
         Route::post('follow-ups', [CrmFollowUpController::class, 'store'])->middleware('permission:crm.create');
         Route::match(['put', 'patch'], 'follow-ups/{followUp}', [CrmFollowUpController::class, 'update'])->middleware('permission:crm.update');
         Route::delete('follow-ups/{followUp}', [CrmFollowUpController::class, 'destroy'])->middleware('permission:crm.delete');
+
+        Route::get('whatsapp-settings', [CrmWhatsAppController::class, 'settings'])->middleware('permission:crm.manage');
+        Route::put('whatsapp-settings', [CrmWhatsAppController::class, 'updateSettings'])->middleware('permission:crm.manage');
 
         Route::get('reports/funnel', [CrmReportController::class, 'funnel'])->middleware('permission:crm.read');
     });

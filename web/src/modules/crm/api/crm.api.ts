@@ -12,6 +12,8 @@ import type {
   CrmPipelineStage,
   CrmProspectsParams,
   CrmProspectSummary,
+  CrmWhatsAppMessage,
+  CrmWhatsAppSettings,
 } from '../types/crm.types'
 
 function cleanParams<T extends Record<string, unknown>>(params: T): Record<string, unknown> {
@@ -133,6 +135,22 @@ export const crmApi = {
 
   async discardProspect(id: string, reason: string): Promise<CrmLead> {
     const { data } = await http.post<ApiResponse<CrmLead>>(`/crm/prospects/${id}/discard`, { reason })
+    return data.data
+  },
+
+  // WhatsApp
+  async listWhatsAppMessages(leadId: string): Promise<CrmWhatsAppMessage[]> {
+    const { data } = await http.get<ApiResponse<CrmWhatsAppMessage[]>>(`/crm/leads/${leadId}/whatsapp-messages`)
+    return data.data
+  },
+
+  async getWhatsAppSettings(): Promise<CrmWhatsAppSettings> {
+    const { data } = await http.get<ApiResponse<CrmWhatsAppSettings>>('/crm/whatsapp-settings')
+    return data.data
+  },
+
+  async updateWhatsAppSettings(payload: Record<string, unknown>): Promise<CrmWhatsAppSettings> {
+    const { data } = await http.put<ApiResponse<CrmWhatsAppSettings>>('/crm/whatsapp-settings', payload)
     return data.data
   },
 

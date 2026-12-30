@@ -2,6 +2,7 @@
 
 namespace App\Modules\Integrations\Http\Controllers;
 
+use App\Modules\Crm\Services\CrmWhatsAppInboundService;
 use App\Modules\Shared\Http\Controllers\ApiController;
 use App\Modules\Tenant\Models\Tenant;
 use App\Modules\Tenant\Support\Facades\TenantContext;
@@ -16,6 +17,7 @@ class WhatsAppInboundEventController extends ApiController
 {
     public function __construct(
         private readonly WhatsAppInboundTriageService $triage,
+        private readonly CrmWhatsAppInboundService $crmWhatsApp,
     ) {}
 
     public function store(Request $request): JsonResponse
@@ -52,6 +54,9 @@ class WhatsAppInboundEventController extends ApiController
             'data.contact.phone' => ['required_unless:event,whatsapp.message.status', 'nullable', 'string', 'max:40'],
             'data.contact.name' => ['nullable', 'string', 'max:160'],
             'data.message.id' => ['required', 'string', 'max:191'],
+            'data.message.internal_id' => ['nullable'],
+            'data.message.direction' => ['nullable', 'string', 'max:20'],
+            'data.message.error' => ['nullable'],
             'data.message.type' => ['nullable', 'string', 'max:40'],
             'data.message.text' => ['nullable', 'string', 'max:10000'],
             'data.message.status' => ['nullable', 'string', 'max:40'],
@@ -67,7 +72,11 @@ class WhatsAppInboundEventController extends ApiController
 
         TenantContext::set($tenant);
 
-        $result = $this->triage->handleEvent($validated['event'], $validated['data']);
+        // O número comercial alimenta o CRM; os demais seguem para a triagem.
+        $phoneNumberId = $validated['data']['account']['phone_number_id'] ?? null;
+        $result = $this->crmWhatsApp->handles($phoneNumberId)
+            ? $this->crmWhatsApp->handleEvent($validated['event'], $validated['data'])
+            : $this->triage->handleEvent($validated['event'], $validated['data']);
 
         return response()->json([
             'success' => true,
@@ -76,6 +85,7 @@ class WhatsAppInboundEventController extends ApiController
                 : 'Evento WhatsApp processado com sucesso.',
             'data' => [
                 'action' => $result['action'],
+                'lead_id' => ($result['lead'] ?? null)?->uuid,
                 'task_id' => $result['task']?->uuid,
                 'project_id' => $result['task']?->project?->uuid,
                 'assignee_id' => $result['task']?->assignee?->uuid,

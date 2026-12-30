@@ -143,7 +143,7 @@ class CrmProspectService
     /**
      * @return array<string, int>
      */
-    private function clientPhoneKeys(): array
+    public function clientPhoneKeys(): array
     {
         return Client::query()->whereNotNull('phone')->pluck('phone')
             ->concat(WhatsAppClientPhone::query()->pluck('phone_normalized'))
