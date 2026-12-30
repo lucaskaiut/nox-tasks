@@ -56,6 +56,8 @@ export interface CrmFollowUp {
   due_at: string | null
   completed_at: string | null
   is_completed: boolean
+  /** O SDR envia sozinho na hora marcada. */
+  sent_by_sdr: boolean
   assignee: { id: string; name: string } | null
   created_at?: string | null
   updated_at?: string | null
@@ -161,6 +163,7 @@ export interface CrmSdrOffer {
 export interface CrmSdrSettings {
   enabled: boolean
   mode: 'draft' | 'auto'
+  follow_ups: boolean
   channel_id: string | null
   instructions: string
   offers: CrmSdrOffer[]

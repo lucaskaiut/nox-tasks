@@ -31,6 +31,7 @@ class CrmSdrController extends ApiController
         $data = $request->validate([
             'enabled' => ['required', 'boolean'],
             'mode' => ['required', Rule::in([CrmSdrSetting::DRAFT, CrmSdrSetting::AUTO])],
+            'follow_ups' => ['sometimes', 'boolean'],
             'channel_id' => ['nullable', 'uuid', 'required_if:enabled,true'],
             'instructions' => ['nullable', 'string', 'max:12000'],
             'offers' => ['present', 'array', 'max:30'],
@@ -114,6 +115,7 @@ class CrmSdrController extends ApiController
         return [
             'enabled' => $settings->enabled,
             'mode' => $settings->mode,
+            'follow_ups' => $settings->follow_ups,
             'channel_id' => $settings->channel?->uuid,
             'instructions' => $settings->instructions ?? CrmSdrPrompt::DEFAULT_INSTRUCTIONS,
             'offers' => $settings->offers ?? [],

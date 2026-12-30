@@ -116,7 +116,7 @@ class CrmSdrTest extends TestCase
     /** @return array<string, mixed> */
     private function decision(string $text = 'Fica R$ 697 por mês.', string $action = 'responder', array $extra = []): array
     {
-        return ['acao' => $action, 'texto' => $text, 'motivo' => 'Motivo', 'resumo' => 'Resumo', 'nao_contatar' => false, ...$extra];
+        return ['acao' => $action, 'texto' => $text, 'motivo' => 'Motivo', 'resumo' => 'Resumo', 'nao_contatar' => false, 'retomar_em' => '', ...$extra];
     }
 
     private function draftMode(): void

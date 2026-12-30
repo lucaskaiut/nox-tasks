@@ -42,6 +42,30 @@ final class FalowClient
     }
 
     /**
+     * Modelos de mensagem com a situação na Meta.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function templates(string $token, string $accountId): array
+    {
+        return $this->get($token, '/whatsapp/templates', ['account_id' => $accountId]);
+    }
+
+    /**
+     * @return array{id: int|string, meta_message_id?: ?string}
+     */
+    public function sendTemplate(string $token, string $accountId, string $to, string $template, string $variable): array
+    {
+        return $this->request($token)
+            ->post('/whatsapp/messages/template', [
+                'account_id' => $accountId, 'to' => $to, 'template_name' => $template, 'language_code' => 'pt_BR',
+                'components' => [['type' => 'body', 'parameters' => [['type' => 'text', 'text' => $variable]]]],
+            ])
+            ->throw()
+            ->json('data');
+    }
+
+    /**
      * @param  array<string, mixed>  $query
      * @return list<array<string, mixed>>
      */

@@ -91,6 +91,10 @@ class CrmFollowUpService
             $changes['completed_at'] = now();
         } elseif (array_key_exists('completed', $data) && ! $data['completed']) {
             $changes['completed_at'] = null;
+            if ($followUp->sending_at !== null) {
+                // Já saiu pelo SDR: reaberto, é de uma pessoa e não é enviado de novo.
+                $changes = [...$changes, 'kind' => null, 'sending_at' => null, 'message_id' => null];
+            }
         }
 
         return DB::transaction(function () use ($followUp, $changes, $completing, $actor): CrmFollowUp {

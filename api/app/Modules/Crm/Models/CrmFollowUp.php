@@ -2,6 +2,7 @@
 
 namespace App\Modules\Crm\Models;
 
+use App\Modules\Crm\Enums\SdrFollowUpKind;
 use App\Modules\Shared\Models\Concerns\HasUuid;
 use App\Modules\Tenant\Models\Concerns\BelongsToTenant;
 use App\Modules\User\Models\User;
@@ -21,15 +22,22 @@ class CrmFollowUp extends Model
         'created_by',
         'title',
         'notes',
+        'kind',
         'due_at',
+        'anchor_at',
         'completed_at',
+        'sending_at',
+        'message_id',
         'notified_at',
     ];
 
     protected function casts(): array
     {
         return [
+            'kind' => SdrFollowUpKind::class,
             'due_at' => 'datetime',
+            'anchor_at' => 'datetime',
+            'sending_at' => 'datetime',
             'completed_at' => 'datetime',
             'notified_at' => 'datetime',
         ];

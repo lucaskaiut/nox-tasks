@@ -26,6 +26,7 @@ class CrmSdrRun extends Model
         'text',
         'reason',
         'closes',
+        'call_back_at',
         'warning',
         'attempts',
         'model',
@@ -41,6 +42,7 @@ class CrmSdrRun extends Model
             'status' => SdrRunStatus::class,
             'action' => SdrAction::class,
             'closes' => 'boolean',
+            'call_back_at' => 'datetime',
             'attempts' => 'integer',
         ];
     }

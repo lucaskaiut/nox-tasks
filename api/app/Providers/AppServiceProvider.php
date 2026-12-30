@@ -16,6 +16,7 @@ use App\Modules\Billing\Policies\PlanPolicy;
 use App\Modules\Billing\Policies\SubscriptionPolicy;
 use App\Modules\Crm\Console\Commands\RescueSdrCommand;
 use App\Modules\Crm\Console\Commands\SendFollowUpRemindersCommand;
+use App\Modules\Crm\Console\Commands\SendSdrFollowUpsCommand;
 use App\Modules\Crm\Console\Commands\SyncCrmWhatsAppCommand;
 use App\Modules\Finance\Console\Commands\GenerateFinanceRecurrencesCommand;
 use App\Modules\Tenant\Models\Tenant;
@@ -56,6 +57,7 @@ class AppServiceProvider extends ServiceProvider
             $this->commands([
                 GenerateFinanceRecurrencesCommand::class,
                 RescueSdrCommand::class,
+                SendSdrFollowUpsCommand::class,
                 SendFollowUpRemindersCommand::class,
                 SyncCrmWhatsAppCommand::class,
             ]);

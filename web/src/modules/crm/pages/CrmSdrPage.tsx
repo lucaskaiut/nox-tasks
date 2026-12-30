@@ -113,6 +113,7 @@ function SettingsForm({ settings }: { settings: CrmSdrSettings }) {
   const payload = (values: CrmSdrSettings) => ({
     enabled: values.enabled,
     mode: values.mode,
+    follow_ups: values.follow_ups,
     channel_id: values.channel_id,
     instructions: values.instructions,
     offers: offers.map(({ name, price, details }) => ({ name, price, details })),
@@ -130,6 +131,7 @@ function SettingsForm({ settings }: { settings: CrmSdrSettings }) {
       {
         enabled,
         mode: settings.mode,
+        follow_ups: settings.follow_ups,
         channel_id: enabled ? form.channel_id : settings.channel_id,
         instructions: settings.instructions,
         offers: settings.offers,
@@ -183,6 +185,16 @@ function SettingsForm({ settings }: { settings: CrmSdrSettings }) {
               ]}
             />
           </Field>
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <p className="text-sm font-medium text-foreground">Retomar quem parou de responder</p>
+              <p className="mt-0.5 text-sm text-muted">
+                No mesmo dia, em 3 e em 7 dias, ou na data que o lead pedir. Em dias úteis, das 9h às 18h. Depois de 24 horas sem resposta, usa modelos aprovados pela Meta, que são cobrados.
+                {form.mode === 'draft' && ' Com aprovação, você recebe o texto para enviar.'}
+              </p>
+            </div>
+            <Switch label="Retomar quem parou de responder" checked={form.follow_ups} onCheckedChange={(follow_ups) => set({ follow_ups })} />
+          </div>
         </CardContent>
       </Card>
 

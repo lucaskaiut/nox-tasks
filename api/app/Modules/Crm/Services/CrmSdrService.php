@@ -24,6 +24,7 @@ use App\Modules\Crm\Models\CrmWhatsAppSetting;
 use App\Modules\Crm\Support\OptOut;
 use App\Modules\Crm\Support\ReplyGuard;
 use App\Modules\User\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -42,7 +43,7 @@ class CrmSdrService
     private const QUIET_SECONDS = 30;
 
     /** Janela de atendimento do WhatsApp, com folga para o envio. */
-    private const WINDOW_MINUTES = 24 * 60 - 5;
+    public const WINDOW_MINUTES = 24 * 60 - 5;
 
     private const TRANSCRIPTION_MINUTES = 3;
 
@@ -60,6 +61,7 @@ class CrmSdrService
         private readonly CrmProspectService $prospects,
         private readonly CrmWhatsAppNotifier $notifier,
         private readonly FalowClient $falow,
+        private readonly CrmSdrFollowUpPlanner $followUps,
     ) {}
 
     // --- Entradas vindas da conversa ---
@@ -67,6 +69,8 @@ class CrmSdrService
     /** O lead escreveu. Devolve se o SDR cuida disso, para não haver dois avisos. */
     public function leadWrote(CrmLead $lead): bool
     {
+        $this->followUps->cancel($lead);
+
         if (! $this->isOn($this->settings()) || ! $this->mayHandle($lead)) {
             return false;
         }
@@ -205,6 +209,7 @@ class CrmSdrService
             'text' => $text ?: null,
             'reason' => $reason,
             'closes' => $action === SdrAction::CLOSE,
+            'call_back_at' => $this->callBackAt($decision['retomar_em']),
             'model' => $response->model,
             'input_tokens' => $response->inputTokens,
             'output_tokens' => $response->outputTokens,
@@ -233,15 +238,12 @@ class CrmSdrService
             if ($action === SdrAction::CLOSE) {
                 $this->setState($lead, SdrState::CLOSED, $reason);
             }
+            $this->planFollowUp($run);
 
             return;
         }
 
-        $warning = mb_strlen($text) > self::MAX_TEXT ? 'A resposta ficou longa demais.' : ReplyGuard::problem(
-            $text,
-            implode("\n", [$this->prompt->offers($settings), $settings->instructions, ...$this->texts($history, CrmMessageAuthor::TEAM)]),
-            implode("\n", $this->texts($history, CrmMessageAuthor::LEAD)),
-        );
+        $warning = $this->textProblem($settings, $history, $text);
 
         if ($settings->mode !== CrmSdrSetting::AUTO) {
             $run->update(['status' => SdrRunStatus::DRAFT, 'warning' => $warning]);
@@ -343,8 +345,39 @@ class CrmSdrService
         if ($run->closes) {
             $this->setState($lead, SdrState::CLOSED, $run->reason);
         }
+        $this->planFollowUp($run);
 
         return null;
+    }
+
+    /** @param  Collection<int, CrmWhatsAppMessage>  $history */
+    public function textProblem(CrmSdrSetting $settings, Collection $history, string $text): ?string
+    {
+        return mb_strlen($text) > self::MAX_TEXT ? 'A resposta ficou longa demais.' : ReplyGuard::problem(
+            $text,
+            implode("\n", [$this->prompt->offers($settings), $settings->instructions, ...$this->texts($history, CrmMessageAuthor::TEAM)]),
+            implode("\n", $this->texts($history, CrmMessageAuthor::LEAD)),
+        );
+    }
+
+    /** Conversa encerrada só volta se o lead tiver dito quando. */
+    private function planFollowUp(CrmSdrRun $run): void
+    {
+        if ($this->settings()->follow_ups && (! $run->closes || $run->call_back_at !== null)) {
+            $this->followUps->plan($run->lead, $run->call_back_at);
+        }
+    }
+
+    /** Data impossível ou já passada é ignorada. */
+    private function callBackAt(string $value): ?CarbonImmutable
+    {
+        try {
+            $at = filled($value) ? CarbonImmutable::parse($value, CrmFollowUpService::TIMEZONE)->utc() : null;
+        } catch (Throwable) {
+            return null;
+        }
+
+        return $at !== null && $at->isFuture() && $at->lt(now()->addYear()) ? $at : null;
     }
 
     // --- Ações de uma pessoa ---
@@ -515,11 +548,16 @@ class CrmSdrService
 
     private function setState(CrmLead $lead, SdrState $state, ?string $reason = null): CrmSdrConversation
     {
+        if ($state !== SdrState::ACTIVE) {
+            $this->followUps->cancel($lead);
+        }
+
         return CrmSdrConversation::query()->updateOrCreate(['lead_id' => $lead->id], ['state' => $state, 'reason' => Str::limit((string) $reason, 490) ?: null]);
     }
 
-    private function handOff(CrmLead $lead, string $reason, ?CrmSdrRun $run, SdrRunStatus $status = SdrRunStatus::HANDED_OFF): void
+    public function handOff(CrmLead $lead, string $reason, ?CrmSdrRun $run, SdrRunStatus $status = SdrRunStatus::HANDED_OFF, bool $failed = false): void
     {
+        $status = $failed ? SdrRunStatus::FAILED : $status;
         $run?->update(['status' => $status, 'reason' => Str::limit($reason, 490)]);
         // Quem já assumiu ou encerrou não precisa de nova passagem, mas uma falha de entrega sempre avisa.
         $state = $this->conversation($lead)->state;
@@ -544,7 +582,7 @@ class CrmSdrService
     }
 
     /** O pedido vale para o telefone, mesmo que ele apareça em outro lead. */
-    private function optedOut(CrmLead $lead): bool
+    public function optedOut(CrmLead $lead): bool
     {
         return CrmSdrConversation::query()->where('state', SdrState::OPTED_OUT)
             ->whereIn('lead_id', CrmLead::withTrashed()
@@ -565,7 +603,7 @@ class CrmSdrService
     }
 
     /** Respostas do SDR nas últimas 24 horas. */
-    private function sentSince(?CrmLead $lead = null): int
+    public function sentSince(?CrmLead $lead = null): int
     {
         return CrmWhatsAppMessage::query()->where('author', CrmMessageAuthor::SDR)
             ->when($lead !== null, fn ($q) => $q->where('lead_id', $lead->id))
@@ -590,7 +628,7 @@ class CrmSdrService
     /**
      * @return Collection<int, CrmWhatsAppMessage>
      */
-    private function history(CrmLead $lead): Collection
+    public function history(CrmLead $lead): Collection
     {
         return CrmWhatsAppMessage::query()->where('lead_id', $lead->id)->where('type', '!=', 'reaction')
             ->where(fn ($q) => $q->whereNull('status')->orWhere('status', '!=', CrmMessageStatus::FAILED))

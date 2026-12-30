@@ -2,6 +2,7 @@
 
 namespace App\Modules\Crm\Http\Resources;
 
+use App\Modules\Crm\Enums\SdrFollowUpKind;
 use App\Modules\Crm\Models\CrmFollowUp;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -29,6 +30,8 @@ class CrmFollowUpResource extends JsonResource
             ] : null),
             'title' => $this->title,
             'notes' => $this->notes,
+            // O SDR envia na hora marcada, sem ninguém fazer nada.
+            'sent_by_sdr' => in_array($this->kind, SdrFollowUpKind::sendable(), true),
             'due_at' => $this->due_at?->toIso8601String(),
             'completed_at' => $this->completed_at?->toIso8601String(),
             'is_completed' => $this->completed_at !== null,

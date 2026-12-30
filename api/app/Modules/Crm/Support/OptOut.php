@@ -11,7 +11,7 @@ final class OptOut
     {
         $text = Str::squish((string) preg_replace('/[^a-z0-9]+/', ' ', Str::lower(Str::ascii($text))));
 
-        return preg_match('/^(?:sair|parar|pare|stop|descadastrar|cancelar inscricao)$'
+        return preg_match('/^(?:sair|parar|parar mensagens|pare|stop|descadastrar|cancelar inscricao)$'
             .'|\bnao (?:quero|desejo|gostaria de) (?:mais )?receber (?:mais )?(?:(?:as|suas|essas|nenhuma) )?(?:mensage(?:m|ns)|contatos?|propaganda|nada)\b(?! (?:hoje|agora))'
             .'|\bnao (?:quero|desejo) mais (?:contato|mensage(?:m|ns)|ser (?:chamad|contatad|incomodad|procurad)[oa]|que (?:me )?(?:chame|mande|escreva|procure)m?)\b'
             .'|\bnao (?:me )?(?:mandem?|enviem?|chamem?|escrevam?|procurem?|incomodem?|perturbem?) (?:me )?mais(?! (?:hoje|agora|cedo|tarde))\b'

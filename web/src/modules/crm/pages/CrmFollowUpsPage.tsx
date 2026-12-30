@@ -45,6 +45,8 @@ function startOfTomorrow(): string {
   return date.toISOString()
 }
 
+const sdrLabel = (item: CrmFollowUp) => (item.is_completed ? 'Pelo SDR' : 'O SDR envia sozinho')
+
 /** Valor de um campo `datetime-local`, no fuso de quem usa. */
 function toLocalInput(value: string | null): string {
   if (!value) return ''
@@ -70,7 +72,7 @@ export default function CrmFollowUpsPage() {
   }
 
   const renderDue = (item: CrmFollowUp) => {
-    const overdue = !item.is_completed && item.due_at !== null && new Date(item.due_at).getTime() < Date.now()
+    const overdue = !item.is_completed && !item.sent_by_sdr && item.due_at !== null && new Date(item.due_at).getTime() < Date.now()
 
     return (
       <div className="whitespace-nowrap">
@@ -78,7 +80,7 @@ export default function CrmFollowUpsPage() {
           {formatDateTime(item.due_at)}
         </span>
         <p className={cn('mt-0.5 text-xs', overdue ? 'text-danger' : 'text-muted')}>
-          {overdue ? 'Atrasado' : (item.assignee?.name ?? 'Sem responsável')}
+          {overdue ? 'Atrasado' : item.sent_by_sdr ? sdrLabel(item) : (item.assignee?.name ?? 'Sem responsável')}
         </p>
       </div>
     )
@@ -160,7 +162,7 @@ export default function CrmFollowUpsPage() {
 
   return (
     <Page>
-      <PageHeader title="Follow-ups" description="Próximos contatos com os leads. O responsável recebe um aviso na hora marcada." />
+      <PageHeader title="Follow-ups" description="Próximos contatos com os leads. O responsável recebe um aviso na hora marcada. Os do SDR saem sozinhos." />
 
       <PageContent>
         <SegmentedControl

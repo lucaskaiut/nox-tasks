@@ -627,6 +627,7 @@ export default function CrmLeadDetailPage() {
                     {followUps.map((item) => {
                       const overdue =
                         !item.is_completed &&
+                        !item.sent_by_sdr &&
                         item.due_at !== null &&
                         new Date(item.due_at).getTime() < Date.now()
                       return (
@@ -671,6 +672,11 @@ export default function CrmLeadDetailPage() {
                                 {formatDateTime(item.due_at)}
                                 {overdue ? ' · Atrasado' : ''}
                               </p>
+                              {item.sent_by_sdr && (
+                                <p className="mt-0.5 text-xs text-muted">
+                                  {item.is_completed ? 'Pelo SDR' : 'O SDR envia sozinho'}
+                                </p>
+                              )}
                               {item.assignee && (
                                 <p className="mt-0.5 text-xs text-muted">
                                   Resp.: {item.assignee.name}

@@ -26,4 +26,13 @@ A API o encontra em `AI_CLAUDE_RUNNER_URL` (padrão `http://claude-runner:8080`)
 - Toda falha (IA, limite, envio, entrega) passa a conversa para a equipe com aviso. Um envio sem confirmação nunca é repetido. `crm:rescue-sdr` cuida do que parou no meio.
 - O modelo recebe só as instruções, as ofertas, os dados do lead e a conversa (`CrmSdrPrompt`).
 
-O envio exige que o token do Falow tenha `whatsapp.message.send`.
+## Follow-ups do SDR
+
+- `CrmSdrFollowUpPlanner` agenda depois de cada mensagem do SDR: 4 horas depois, 3 dias e 7 dias após a última mensagem do lead. Sem resposta, uma pessoa decide se marca como perdido. Há uma retomada pendente por vez (`crm_follow_ups.kind`).
+- Se o lead diz quando quer ser chamado (`retomar_em`), essa data substitui as retomadas e continua valendo mesmo que ele volte a escrever.
+- Resposta do lead, da equipe, pausa, passagem ou pedido para parar cancelam as retomadas. O envio confere tudo de novo.
+- `crm:send-sdr-follow-ups` roda a cada 5 minutos. `Support/BusinessTime` só deixa sair em dia útil, das 9h às 18h.
+- Dentro de 24 horas da última mensagem do lead, a IA escreve e o texto passa pelo `ReplyGuard`. Depois, só modelos aprovados pela Meta: `nox_retomada_3_dias`, `nox_retomada_7_dias` e `nox_retorno_combinado`. O texto em `Enums/SdrFollowUpKind` precisa ser igual ao cadastrado.
+- Modelo não aprovado, modo com aprovação ou SDR desligado: vira um follow-up comum, com aviso e texto pronto.
+
+O token do Falow precisa de `whatsapp.message.send`, `whatsapp.template.read` e `whatsapp.template.create`.

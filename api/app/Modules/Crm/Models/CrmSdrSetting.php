@@ -21,6 +21,7 @@ class CrmSdrSetting extends Model
         'ai_channel_id',
         'enabled',
         'mode',
+        'follow_ups',
         'instructions',
         'offers',
         'max_replies_per_lead',
@@ -30,6 +31,7 @@ class CrmSdrSetting extends Model
     protected $attributes = [
         'enabled' => false,
         'mode' => self::DRAFT,
+        'follow_ups' => true,
         'max_replies_per_lead' => 15,
         'max_replies_per_day' => 100,
     ];
@@ -38,6 +40,7 @@ class CrmSdrSetting extends Model
     {
         return [
             'enabled' => 'boolean',
+            'follow_ups' => 'boolean',
             'offers' => 'array',
             'max_replies_per_lead' => 'integer',
             'max_replies_per_day' => 'integer',

@@ -3,6 +3,7 @@
 namespace App\Modules\Crm\Services;
 
 use App\Modules\ACL\Enums\Permission;
+use App\Modules\Crm\Enums\SdrFollowUpKind;
 use App\Modules\Crm\Models\CrmFollowUp;
 use App\Modules\Notification\DTOs\NotificationMessage;
 use App\Modules\Notification\Services\NotificationDispatcher;
@@ -29,6 +30,8 @@ class CrmFollowUpReminderService
             ->with('tenant')
             ->whereNull('completed_at')
             ->whereNull('notified_at')
+            // Os que o SDR envia não pedem nada a ninguém.
+            ->where(fn ($q) => $q->whereNull('kind')->orWhere('kind', SdrFollowUpKind::DECISION))
             ->where('due_at', '<=', now())
             ->whereHas('lead', fn ($q) => $q->withoutTenancy())
             ->orderBy('id')
