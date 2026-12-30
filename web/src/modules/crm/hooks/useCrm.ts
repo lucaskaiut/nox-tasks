@@ -268,6 +268,65 @@ export function useUpdateCrmWhatsAppSettings() {
   })
 }
 
+// SDR
+export function useLeadSdr(leadId: string, enabled: boolean) {
+  return useQuery({
+    queryKey: queryKeys.crm.leadSdr(leadId),
+    queryFn: () => crmApi.getLeadSdr(leadId),
+    refetchInterval: 15_000,
+    enabled,
+  })
+}
+
+export type LeadSdrAction = { type: 'pause' | 'resume' } | { type: 'approve'; id: string; text: string } | { type: 'discard'; id: string }
+
+export function useLeadSdrAction(leadId: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (action: LeadSdrAction) => {
+      if (action.type === 'approve') return crmApi.approveSdrDraft(action.id, action.text)
+      if (action.type === 'discard') return crmApi.discardSdrDraft(action.id)
+
+      return crmApi.setLeadSdr(leadId, action.type)
+    },
+    onSuccess: (sdr) => {
+      qc.setQueryData(queryKeys.crm.leadSdr(leadId), sdr)
+    },
+    // Também depois de um erro: o motivo costuma ser a conversa ter andado.
+    onSettled: () => {
+      qc.invalidateQueries({ queryKey: queryKeys.crm.leadSdr(leadId) })
+      qc.invalidateQueries({ queryKey: queryKeys.crm.whatsappMessages(leadId) })
+      qc.invalidateQueries({ queryKey: queryKeys.crm.sdrQueue() })
+    },
+  })
+}
+
+/** Conversas em que o SDR espera uma pessoa. */
+export function useSdrQueue() {
+  const { can } = usePermissions()
+  return useQuery({
+    queryKey: queryKeys.crm.sdrQueue(),
+    queryFn: crmApi.sdrQueue,
+    refetchInterval: 60_000,
+    enabled: can(Permission.CRM_READ),
+  })
+}
+
+export function useSdrSettings(enabled: boolean) {
+  return useQuery({ queryKey: queryKeys.crm.sdrSettings(), queryFn: crmApi.getSdrSettings, enabled })
+}
+
+export function useUpdateSdrSettings() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: crmApi.updateSdrSettings,
+    onSuccess: (settings) => {
+      qc.setQueryData(queryKeys.crm.sdrSettings(), settings)
+      toast.success('SDR salvo', settings.enabled ? 'O SDR está ligado.' : 'O SDR está desligado.')
+    },
+  })
+}
+
 // Follow-ups
 export function useCrmFollowUps(params: CrmFollowUpsParams, options: { enabled?: boolean; refetchInterval?: number } = {}) {
   return useQuery({

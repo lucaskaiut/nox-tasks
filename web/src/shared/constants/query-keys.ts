@@ -77,6 +77,11 @@ export const queryKeys = {
     projects: () => ['finance', 'projects'] as const,
   },
 
+  aiChannels: {
+    all: ['ai-channels'] as const,
+    drivers: () => ['ai-channels', 'drivers'] as const,
+    list: () => ['ai-channels', 'list'] as const,
+  },
   crm: {
     all: ['crm'] as const,
     stages: () => ['crm', 'stages'] as const,
@@ -88,6 +93,9 @@ export const queryKeys = {
     followUps: (params: Record<string, unknown>) => ['crm', 'follow-ups', params] as const,
     whatsappMessages: (leadId: string) => ['crm', 'whatsapp-messages', leadId] as const,
     whatsappSettings: () => ['crm', 'whatsapp-settings'] as const,
+    leadSdr: (leadId: string) => ['crm', 'lead-sdr', leadId] as const,
+    sdrQueue: () => ['crm', 'sdr-queue'] as const,
+    sdrSettings: () => ['crm', 'sdr-settings'] as const,
     funnelReport: () => ['crm', 'reports', 'funnel'] as const,
     assignees: () => ['crm', 'assignees'] as const,
   },

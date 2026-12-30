@@ -7,11 +7,14 @@ import type {
   CrmLead,
   CrmLeadActivity,
   CrmLeadConvertResult,
+  CrmLeadSdr,
   CrmLeadTag,
   CrmLeadsParams,
   CrmPipelineStage,
   CrmProspectsParams,
   CrmProspectSummary,
+  CrmSdrQueueItem,
+  CrmSdrSettings,
   CrmWhatsAppMessage,
   CrmWhatsAppSettings,
 } from '../types/crm.types'
@@ -151,6 +154,42 @@ export const crmApi = {
 
   async updateWhatsAppSettings(payload: Record<string, unknown>): Promise<CrmWhatsAppSettings> {
     const { data } = await http.put<ApiResponse<CrmWhatsAppSettings>>('/crm/whatsapp-settings', payload)
+    return data.data
+  },
+
+  // SDR
+  async getLeadSdr(leadId: string): Promise<CrmLeadSdr> {
+    const { data } = await http.get<ApiResponse<CrmLeadSdr>>(`/crm/leads/${leadId}/sdr`)
+    return data.data
+  },
+
+  async setLeadSdr(leadId: string, action: 'pause' | 'resume'): Promise<CrmLeadSdr> {
+    const { data } = await http.post<ApiResponse<CrmLeadSdr>>(`/crm/leads/${leadId}/sdr/${action}`)
+    return data.data
+  },
+
+  async approveSdrDraft(id: string, text: string): Promise<CrmLeadSdr> {
+    const { data } = await http.post<ApiResponse<CrmLeadSdr>>(`/crm/sdr/runs/${id}/approve`, { text })
+    return data.data
+  },
+
+  async discardSdrDraft(id: string): Promise<CrmLeadSdr> {
+    const { data } = await http.post<ApiResponse<CrmLeadSdr>>(`/crm/sdr/runs/${id}/discard`)
+    return data.data
+  },
+
+  async sdrQueue(): Promise<CrmSdrQueueItem[]> {
+    const { data } = await http.get<ApiResponse<CrmSdrQueueItem[]>>('/crm/sdr/queue')
+    return data.data
+  },
+
+  async getSdrSettings(): Promise<CrmSdrSettings> {
+    const { data } = await http.get<ApiResponse<CrmSdrSettings>>('/crm/sdr/settings')
+    return data.data
+  },
+
+  async updateSdrSettings(payload: Omit<CrmSdrSettings, 'channels'>): Promise<CrmSdrSettings> {
+    const { data } = await http.put<ApiResponse<CrmSdrSettings>>('/crm/sdr/settings', payload)
     return data.data
   },
 

@@ -19,6 +19,7 @@ class CrmWhatsAppMessage extends Model
     protected $fillable = [
         'lead_id',
         'phone_number_id',
+        'contact_phone',
         'external_id',
         'falow_message_id',
         'author',
@@ -37,6 +38,12 @@ class CrmWhatsAppMessage extends Model
             'status' => CrmMessageStatus::class,
             'occurred_at' => 'datetime',
         ];
+    }
+
+    /** O que foi dito, por escrito ou em áudio. */
+    public function text(): ?string
+    {
+        return trim($this->body."\n".$this->transcription) ?: null;
     }
 
     public function lead(): BelongsTo

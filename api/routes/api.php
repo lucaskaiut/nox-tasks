@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\ACL\Http\Controllers\RoleController;
+use App\Modules\Ai\Http\Controllers\AiChannelController;
 use App\Modules\ApiToken\Http\Controllers\ApiTokenController;
 use App\Modules\Assistant\Http\Controllers\ChatController;
 use App\Modules\Assistant\Http\Controllers\ConversationController;
@@ -17,6 +18,7 @@ use App\Modules\Crm\Http\Controllers\CrmLeadTagController;
 use App\Modules\Crm\Http\Controllers\CrmPipelineStageController;
 use App\Modules\Crm\Http\Controllers\CrmProspectController;
 use App\Modules\Crm\Http\Controllers\CrmReportController;
+use App\Modules\Crm\Http\Controllers\CrmSdrController;
 use App\Modules\Crm\Http\Controllers\CrmWhatsAppController;
 use App\Modules\Finance\Http\Controllers\FinanceAccountController;
 use App\Modules\Finance\Http\Controllers\FinanceCategoryController;
@@ -24,7 +26,10 @@ use App\Modules\Finance\Http\Controllers\FinanceContractController;
 use App\Modules\Finance\Http\Controllers\FinanceRecurrenceController;
 use App\Modules\Finance\Http\Controllers\FinanceReportController;
 use App\Modules\Finance\Http\Controllers\FinanceTransactionController;
+use App\Modules\Integrations\Http\Controllers\PaperclipActivityController;
+use App\Modules\Integrations\Http\Controllers\WhatsAppInboundEventController;
 use App\Modules\Mcp\Http\Controllers\McpTokenController;
+use App\Modules\OwnerPanel\Http\Controllers\OwnerPanelController;
 use App\Modules\Shared\Http\Controllers\FileUploadController;
 use App\Modules\Tenant\Http\Controllers\TenantController;
 use App\Modules\User\Http\Controllers\UserController;
@@ -36,9 +41,6 @@ use App\Modules\Workspace\Http\Controllers\CommentController;
 use App\Modules\Workspace\Http\Controllers\NotificationController;
 use App\Modules\Workspace\Http\Controllers\ProjectController;
 use App\Modules\Workspace\Http\Controllers\SubtaskController;
-use App\Modules\Integrations\Http\Controllers\PaperclipActivityController;
-use App\Modules\Integrations\Http\Controllers\WhatsAppInboundEventController;
-use App\Modules\OwnerPanel\Http\Controllers\OwnerPanelController;
 use App\Modules\Workspace\Http\Controllers\TaskController;
 use App\Modules\Workspace\Http\Controllers\WorkspaceController;
 use App\Modules\Workspace\Models\Board;
@@ -178,6 +180,16 @@ Route::middleware(['auth.multi:sanctum', 'tenant', 'subscription.active'])->grou
     });
 
     // CRM (funil de leads, atividades, tags, follow-ups e conversão)
+    // Provedor, modelo e credencial de IA: só administradores.
+    Route::prefix('ai-channels')->middleware('permission:ai.manage')->group(function (): void {
+        Route::get('/', [AiChannelController::class, 'index']);
+        Route::post('/', [AiChannelController::class, 'store']);
+        Route::get('drivers', [AiChannelController::class, 'drivers']);
+        Route::put('{channel}', [AiChannelController::class, 'update']);
+        Route::delete('{channel}', [AiChannelController::class, 'destroy']);
+        Route::post('{channel}/check', [AiChannelController::class, 'check']);
+    });
+
     Route::prefix('crm')->group(function (): void {
         Route::get('stages', [CrmPipelineStageController::class, 'index'])->middleware('permission:crm.read');
         Route::post('stages', [CrmPipelineStageController::class, 'store'])->middleware('permission:crm.manage');
@@ -213,6 +225,15 @@ Route::middleware(['auth.multi:sanctum', 'tenant', 'subscription.active'])->grou
 
         Route::get('whatsapp-settings', [CrmWhatsAppController::class, 'settings'])->middleware('permission:crm.manage');
         Route::put('whatsapp-settings', [CrmWhatsAppController::class, 'updateSettings'])->middleware('permission:crm.manage');
+
+        Route::get('sdr/settings', [CrmSdrController::class, 'settings'])->middleware('permission:crm.manage');
+        Route::put('sdr/settings', [CrmSdrController::class, 'updateSettings'])->middleware('permission:crm.manage');
+        Route::get('sdr/queue', [CrmSdrController::class, 'queue'])->middleware('permission:crm.read');
+        Route::post('sdr/runs/{run}/approve', [CrmSdrController::class, 'approve'])->middleware('permission:crm.update');
+        Route::post('sdr/runs/{run}/discard', [CrmSdrController::class, 'discard'])->middleware('permission:crm.update');
+        Route::get('leads/{lead}/sdr', [CrmSdrController::class, 'show'])->middleware('permission:crm.read');
+        Route::post('leads/{lead}/sdr/pause', [CrmSdrController::class, 'pause'])->middleware('permission:crm.update');
+        Route::post('leads/{lead}/sdr/resume', [CrmSdrController::class, 'resume'])->middleware('permission:crm.update');
 
         Route::get('reports/funnel', [CrmReportController::class, 'funnel'])->middleware('permission:crm.read');
     });

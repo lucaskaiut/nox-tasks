@@ -81,6 +81,9 @@ enum Permission: string
     case CRM_DELETE = 'crm.delete';
     case CRM_MANAGE = 'crm.manage';
 
+    // --- Projeto: canais de IA (provedor, modelo e credencial) ---
+    case AI_MANAGE = 'ai.manage';
+
     /**
      * @return list<string>
      */

@@ -123,6 +123,52 @@ export interface CrmWhatsAppSettings {
   check_error: string | null
 }
 
+export type CrmSdrState = 'active' | 'paused' | 'handed_off' | 'closed' | 'opted_out'
+
+export interface CrmSdrDraft {
+  id: string
+  text: string
+  reason: string | null
+  /** O que o sistema estranhou no texto, como um preço fora do cadastro. */
+  warning: string | null
+  closes: boolean
+  created_at: string
+}
+
+export interface CrmLeadSdr {
+  enabled: boolean
+  state: CrmSdrState
+  reason: string | null
+  summary: string | null
+  suggestion: string | null
+  draft: CrmSdrDraft | null
+}
+
+export interface CrmSdrQueueItem {
+  lead_id: string
+  lead_name: string
+  kind: 'draft' | 'handed_off'
+  text: string | null
+  since: string
+}
+
+export interface CrmSdrOffer {
+  name: string
+  price: string
+  details: string | null
+}
+
+export interface CrmSdrSettings {
+  enabled: boolean
+  mode: 'draft' | 'auto'
+  channel_id: string | null
+  instructions: string
+  offers: CrmSdrOffer[]
+  max_replies_per_lead: number
+  max_replies_per_day: number
+  channels: Array<{ id: string; name: string; is_active: boolean }>
+}
+
 export interface CrmFollowUpsParams {
   /** `1` pendentes, `0` concluídos. */
   pending?: 0 | 1

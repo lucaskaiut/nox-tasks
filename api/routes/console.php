@@ -1,8 +1,10 @@
 <?php
 
+use App\Modules\Ai\Console\Commands\WarnExpiringAiCredentialsCommand;
 use App\Modules\Billing\Console\Commands\CheckInvoiceStatusCommand;
 use App\Modules\Billing\Console\Commands\GenerateInvoicesCommand;
 use App\Modules\Billing\Console\Commands\SuspendExpiredSubscriptionsCommand;
+use App\Modules\Crm\Console\Commands\RescueSdrCommand;
 use App\Modules\Crm\Console\Commands\SendFollowUpRemindersCommand;
 use App\Modules\Crm\Console\Commands\SyncCrmWhatsAppCommand;
 use App\Modules\Finance\Console\Commands\GenerateFinanceRecurrencesCommand;
@@ -20,3 +22,5 @@ Schedule::command(SuspendExpiredSubscriptionsCommand::class)->daily();
 Schedule::command(GenerateFinanceRecurrencesCommand::class)->dailyAt('06:00');
 Schedule::command(SendFollowUpRemindersCommand::class)->everyFiveMinutes()->withoutOverlapping();
 Schedule::command(SyncCrmWhatsAppCommand::class)->everyTenMinutes()->withoutOverlapping();
+Schedule::command(RescueSdrCommand::class)->everyFiveMinutes()->withoutOverlapping();
+Schedule::command(WarnExpiringAiCredentialsCommand::class)->dailyAt('12:00');

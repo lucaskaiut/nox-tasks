@@ -14,6 +14,7 @@ use App\Modules\Billing\Models\Subscription;
 use App\Modules\Billing\Policies\InvoicePolicy;
 use App\Modules\Billing\Policies\PlanPolicy;
 use App\Modules\Billing\Policies\SubscriptionPolicy;
+use App\Modules\Crm\Console\Commands\RescueSdrCommand;
 use App\Modules\Crm\Console\Commands\SendFollowUpRemindersCommand;
 use App\Modules\Crm\Console\Commands\SyncCrmWhatsAppCommand;
 use App\Modules\Finance\Console\Commands\GenerateFinanceRecurrencesCommand;
@@ -54,6 +55,7 @@ class AppServiceProvider extends ServiceProvider
         if ($this->app->runningInConsole()) {
             $this->commands([
                 GenerateFinanceRecurrencesCommand::class,
+                RescueSdrCommand::class,
                 SendFollowUpRemindersCommand::class,
                 SyncCrmWhatsAppCommand::class,
             ]);

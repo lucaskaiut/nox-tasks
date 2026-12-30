@@ -2,6 +2,8 @@ import {
   BarChart3,
   Bell,
   Bot,
+  BotMessageSquare,
+  BrainCircuit,
   Smartphone,
   CalendarClock,
   Building2,
@@ -26,7 +28,7 @@ import {
   Webhook,
   type LucideIcon,
 } from 'lucide-react'
-import { useDueFollowUpCount } from '@/modules/crm/hooks/useCrm'
+import { useDueFollowUpCount, useSdrQueue } from '@/modules/crm/hooks/useCrm'
 import { useIsOwnerOrAdmin } from '@/modules/owner-panel/hooks/useOwnerPanel'
 import { Permission } from '@/shared/constants/permissions'
 import { useIsUmbrellaTenant } from '@/shared/hooks/useIsUmbrellaTenant'
@@ -58,6 +60,7 @@ export function useAdminNavigation(): NavGroup[] {
   const isOwnerOrAdmin = useIsOwnerOrAdmin()
   const isUmbrella = useIsUmbrellaTenant()
   const dueFollowUps = useDueFollowUpCount()
+  const sdrQueue = useSdrQueue()
 
   return visible([
     {
@@ -74,6 +77,7 @@ export function useAdminNavigation(): NavGroup[] {
       items: [
         { to: '/crm', end: true, icon: Kanban, label: 'Funil', show: can(Permission.CRM_READ) },
         { to: '/crm/follow-ups', icon: CalendarClock, label: 'Follow-ups', show: can(Permission.CRM_READ), count: dueFollowUps },
+        { to: '/crm/sdr', icon: BotMessageSquare, label: 'SDR', show: can(Permission.CRM_READ), count: sdrQueue.data?.length },
         { to: '/crm/prospects', icon: MessageCircle, label: 'Lista de WhatsApp', show: can(Permission.CRM_READ) },
         { to: '/crm/reports/funnel', icon: TrendingUp, label: 'Relatório de funil', show: can(Permission.CRM_READ) },
         { to: '/crm/tags', icon: Tag, label: 'Tags', show: can(Permission.CRM_READ) },
@@ -106,6 +110,7 @@ export function useAdminNavigation(): NavGroup[] {
         { to: '/tenants', icon: Building2, label: 'Empresas', show: isUmbrella && can(Permission.TENANT_READ) },
         { to: '/users', icon: Users, label: 'Usuários', show: can(Permission.USER_READ) },
         { to: '/roles', icon: ShieldCheck, label: 'Perfis de acesso', show: can(Permission.ROLE_READ) },
+        { to: '/ai-channels', icon: BrainCircuit, label: 'Canais de IA', show: can(Permission.AI_MANAGE) },
         { to: '/api-tokens', icon: KeyRound, label: 'Tokens de API', show: can(Permission.API_TOKEN_READ) },
         { to: '/webhooks', icon: Webhook, label: 'Webhooks', show: can(Permission.WEBHOOK_READ) },
         { to: '/audit', icon: ScrollText, label: 'Auditoria', show: can(Permission.AUDIT_VIEW) },

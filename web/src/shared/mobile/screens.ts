@@ -50,6 +50,8 @@ const SCREENS: Screen[] = [
   { match: /^\/crm$/, title: 'Funil de vendas', parent: MENU },
   { match: /^\/crm\/leads\//, title: 'Lead', parent: '/crm' },
   { match: /^\/crm\/follow-ups$/, title: 'Follow-ups', parent: MENU },
+  { match: /^\/crm\/sdr$/, title: 'SDR', parent: MENU },
+  { match: /^\/ai-channels$/, title: 'Canais de IA', parent: MENU },
   { match: /^\/crm\/whatsapp$/, title: 'WhatsApp do CRM', parent: MENU },
   { match: /^\/crm\/prospects$/, title: 'Lista de WhatsApp', parent: MENU },
   { match: /^\/crm\/tags$/, title: 'Tags do CRM', parent: MENU },

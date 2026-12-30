@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Ai\Providers\AiServiceProvider;
 use App\Modules\Billing\Providers\BillingServiceProvider;
 use App\Modules\Notification\Providers\NotificationServiceProvider;
 use App\Modules\Tenant\Providers\TenantServiceProvider;
@@ -9,6 +10,7 @@ use App\Providers\AppServiceProvider;
 
 return [
     AppServiceProvider::class,
+    AiServiceProvider::class,
     BillingServiceProvider::class,
     NotificationServiceProvider::class,
     TenantServiceProvider::class,

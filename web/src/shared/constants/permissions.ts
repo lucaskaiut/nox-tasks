@@ -67,6 +67,8 @@ export const Permission = {
   CRM_UPDATE: 'crm.update',
   CRM_DELETE: 'crm.delete',
   CRM_MANAGE: 'crm.manage',
+
+  AI_MANAGE: 'ai.manage',
 } as const
 
 export type Permission = (typeof Permission)[keyof typeof Permission]
@@ -193,6 +195,10 @@ export const PERMISSION_GROUPS: PermissionGroup[] = [
       { value: Permission.CRM_DELETE, label: 'Remover leads e follow-ups' },
       { value: Permission.CRM_MANAGE, label: 'Gerenciar etapas, tags e conversões' },
     ],
+  },
+  {
+    label: 'Canais de IA',
+    permissions: [{ value: Permission.AI_MANAGE, label: 'Gerenciar canais e credenciais de IA' }],
   },
 ]
 

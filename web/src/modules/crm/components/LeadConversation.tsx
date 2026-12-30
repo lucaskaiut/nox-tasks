@@ -4,6 +4,7 @@ import { cn } from '@/shared/utils/cn'
 import { formatDateTime } from '@/shared/utils/format'
 import { useCrmWhatsAppMessages } from '../hooks/useCrm'
 import type { CrmWhatsAppMessage } from '../types/crm.types'
+import { LeadSdr } from './LeadSdr'
 
 const AUTHOR_LABEL: Record<CrmWhatsAppMessage['author'], string> = { lead: 'Lead', team: 'Equipe', sdr: 'SDR' }
 
@@ -62,6 +63,7 @@ export function LeadConversation({ leadId }: { leadId: string }) {
             ))}
           </div>
         )}
+        {messages.length > 0 && <LeadSdr leadId={leadId} />}
       </CardContent>
     </Card>
   )

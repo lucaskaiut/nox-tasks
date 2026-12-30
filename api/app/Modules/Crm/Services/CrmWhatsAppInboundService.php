@@ -2,7 +2,6 @@
 
 namespace App\Modules\Crm\Services;
 
-use App\Modules\ACL\Enums\Permission;
 use App\Modules\Crm\Enums\CrmActivityType;
 use App\Modules\Crm\Enums\CrmMessageAuthor;
 use App\Modules\Crm\Enums\CrmMessageStatus;
@@ -13,10 +12,7 @@ use App\Modules\Crm\Models\CrmPipelineStage;
 use App\Modules\Crm\Models\CrmWhatsAppMessage;
 use App\Modules\Crm\Models\CrmWhatsAppSetting;
 use App\Modules\Crm\Support\BrazilianPhone;
-use App\Modules\Notification\DTOs\NotificationMessage;
-use App\Modules\Notification\Services\NotificationDispatcher;
 use App\Modules\Tenant\Support\Facades\TenantContext;
-use App\Modules\User\Models\User;
 use App\Modules\Workspace\Services\WhatsAppInboundTriageService as Falow;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Arr;
@@ -36,7 +32,8 @@ class CrmWhatsAppInboundService
 
     public function __construct(
         private readonly CrmProspectService $prospects,
-        private readonly NotificationDispatcher $dispatcher,
+        private readonly CrmWhatsAppNotifier $notifier,
+        private readonly CrmSdrService $sdr,
     ) {}
 
     public function handles(?string $phoneNumberId): bool
@@ -74,8 +71,14 @@ class CrmWhatsAppInboundService
         [$result, $notify] = Cache::lock('crm-whatsapp:'.TenantContext::tenantId().':'.$key, 30)
             ->block(10, fn (): array => DB::transaction(fn (): array => $this->store($event, $data, $phone)));
 
-        if ($notify) {
-            $this->notify($result['lead'], $data);
+        $sdrAnswers = match ($result['action']) {
+            'lead_message_stored' => $this->sdr->leadWrote($result['lead']),
+            // A transcrição do áudio chegou depois.
+            'message_completed' => $event !== Falow::EVENT_MESSAGE_ECHO && $this->sdr->leadWrote($result['lead']),
+            default => false,
+        };
+        if ($notify && ! $sdrAnswers) {
+            $this->notifier->send($result['lead'], 'crm_whatsapp_reply', 'WhatsApp', $this->text($data) ?? 'Enviou um arquivo ou áudio.');
         }
 
         return $result;
@@ -108,9 +111,14 @@ class CrmWhatsAppInboundService
         $alreadyReplied = $lead->whatsappMessages()
             ->where('author', CrmMessageAuthor::LEAD)->where('occurred_at', '<=', $occurredAt)->exists();
 
+        if (! $fromLead && $this->adoptSdrMessage($lead, $data)) {
+            return [$this->result('message_completed', $lead), false];
+        }
+
         CrmWhatsAppMessage::create([
             'lead_id' => $lead->id,
             'phone_number_id' => Arr::get($data, 'account.phone_number_id'),
+            'contact_phone' => $phone,
             'external_id' => Arr::get($data, 'message.id'),
             'falow_message_id' => Arr::get($data, 'message.internal_id'),
             'author' => $fromLead ? CrmMessageAuthor::LEAD : CrmMessageAuthor::TEAM,
@@ -127,11 +135,32 @@ class CrmWhatsAppInboundService
         } elseif (! $alreadyReplied) {
             // Quem escreveu primeiro foi o time: é o envio da lista de prospecção.
             $this->prospects->markSent($lead, null);
+        } else {
+            $this->sdr->teamWrote($lead);
         }
 
         $notify = $fromLead && ($previous === null || $previous->occurred_at->lt($occurredAt->subMinutes(self::NOTIFY_EVERY_MINUTES)));
 
         return [$this->result($fromLead ? 'lead_message_stored' : 'team_message_stored', $lead), $notify];
+    }
+
+    /**
+     * Mensagem do SDR que saiu, mas cuja resposta do Falow se perdeu: não é uma pessoa escrevendo.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    private function adoptSdrMessage(CrmLead $lead, array $data): bool
+    {
+        $message = $lead->whatsappMessages()->where('author', CrmMessageAuthor::SDR)->whereNull('falow_message_id')
+            ->where('created_at', '>=', now()->subDay())->where('body', $this->text($data))->first();
+        if ($message === null) {
+            return false;
+        }
+
+        $message->update(['external_id' => Arr::get($data, 'message.id'), 'falow_message_id' => Arr::get($data, 'message.internal_id')]);
+        $this->advanceStatus($message, $data);
+
+        return true;
     }
 
     private function resolveLead(string $phone, ?string $contactName, bool $fromLead): CrmLead
@@ -211,6 +240,10 @@ class CrmWhatsAppInboundService
                 ? Str::limit(is_string($error) ? $error : (string) json_encode($error), 500, '')
                 : null,
         ]);
+
+        if ($next === CrmMessageStatus::FAILED && $message->author === CrmMessageAuthor::SDR) {
+            $this->sdr->deliveryFailed($message);
+        }
     }
 
     /**
@@ -265,32 +298,6 @@ class CrmWhatsAppInboundService
     private function transcription(array $data): ?string
     {
         return trim((string) Arr::get($data, 'media.transcription')) ?: null;
-    }
-
-    /**
-     * @param  array<string, mixed>  $data
-     */
-    private function notify(CrmLead $lead, array $data): void
-    {
-        try {
-            $recipient = $lead->assignee ?? $this->setting($data)->notifyUser;
-            if (! $recipient instanceof User || $recipient->trashed() || ! $recipient->hasPermission(Permission::CRM_READ)) {
-                return;
-            }
-
-            $this->dispatcher->send(collect([$recipient]), new NotificationMessage(
-                kind: 'crm_whatsapp_reply',
-                title: 'WhatsApp: '.($lead->company_name ?: $lead->name),
-                body: Str::limit($this->text($data) ?? 'Enviou um arquivo ou áudio.', 200),
-                actionUrl: config('notifications.frontend_url')."/crm/leads/{$lead->uuid}",
-                actionLabel: 'Abrir lead',
-                data: ['lead_id' => $lead->uuid],
-                tenantId: $lead->tenant_id,
-            ));
-        } catch (Throwable $e) {
-            // A mensagem já está guardada: falha no aviso não pode recusar o evento.
-            report($e);
-        }
     }
 
     /**
