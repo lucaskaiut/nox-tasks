@@ -15,9 +15,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Passkeys\Contracts\PasskeyUser;
+use Laravel\Passkeys\PasskeyAuthenticatable;
 use Laravel\Sanctum\HasApiTokens;
 
-class User extends Authenticatable
+class User extends Authenticatable implements PasskeyUser
 {
     use BelongsToTenant;
     use HasApiTokens;
@@ -28,6 +30,7 @@ class User extends Authenticatable
     use HasRoles;
     use HasUuid;
     use Notifiable;
+    use PasskeyAuthenticatable;
     use SoftDeletes;
 
     protected $fillable = [

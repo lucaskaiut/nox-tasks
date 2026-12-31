@@ -13,7 +13,7 @@ describe('modo aplicativo', () => {
   it('toda rota autenticada tem título próprio', () => {
     const router = read('src/app/router/index.tsx')
     const absolute = [...router.matchAll(/path: '(\/[^']+)'/g)].map((match) => match[1])
-    const workspace = [...router.matchAll(/path: '((?:projects|tasks|board|clients|team|menu|notifications|connections)[^'*]*)'/g)].map((match) => `/w/${match[1]}`)
+    const workspace = [...router.matchAll(/path: '((?:projects|tasks|board|clients|team|menu|notifications|connections|passkeys)[^'*]*)'/g)].map((match) => `/w/${match[1]}`)
     const skip = ['/auth/login', '/pagamento', '/w', '/', '/assistant/:id?']
     const routes = [...absolute, ...workspace].filter((route) => !skip.includes(route) && !route.startsWith('/auth'))
 

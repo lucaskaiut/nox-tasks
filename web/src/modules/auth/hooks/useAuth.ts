@@ -6,6 +6,8 @@ import { isApiError } from '@/shared/api/errors'
 import { toast } from '@/shared/stores/toast.store'
 import { useSessionStore } from '@/shared/stores/session.store'
 import { useTenantContextStore } from '@/shared/stores/tenant.store'
+import { passkeyService } from '../services/passkey.service'
+import { offerPasskey, rememberPasskey } from './usePasskeys'
 import { authService, sessionQueryOptions } from '../services/auth.service'
 
 function useAuthenticate() {
@@ -29,6 +31,19 @@ export function useLogin() {
     onSuccess: async () => {
       await authenticate()
       toast.success('Login realizado', 'Bem-vindo de volta!')
+      void offerPasskey()
+    },
+  })
+}
+
+export function usePasskeyLogin() {
+  const authenticate = useAuthenticate()
+
+  return useMutation({
+    mutationFn: passkeyService.login,
+    onSuccess: async (credentialId) => {
+      rememberPasskey(credentialId)
+      await authenticate()
     },
   })
 }

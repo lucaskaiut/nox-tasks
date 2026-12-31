@@ -12,6 +12,7 @@ import { WorkspaceLayout } from '@/modules/workspace/layout/WorkspaceLayout'
 import { WsGuard } from '@/modules/workspace/layout/WsGuard'
 
 const LoginPage = lazy(() => import('@/modules/auth/pages/LoginPage'))
+const PasskeysPage = lazy(() => import('@/modules/auth/pages/PasskeysPage'))
 const PaymentPendingPage = lazy(() => import('@/modules/auth/pages/PaymentPendingPage'))
 const DashboardPage = lazy(() => import('@/modules/dashboard/pages/DashboardPage'))
 const UsersListPage = lazy(() => import('@/modules/users/pages/UsersListPage'))
@@ -121,6 +122,7 @@ export const router = createBrowserRouter([
               { path: 'team', element: <WsGuard permission={Permission.TASK_ASSIGN} professional><WsTeamPage /></WsGuard> },
               { path: 'menu', element: <MobileMenuPage /> },
               { path: 'notifications', element: <WsNotificationsPage /> },
+              { path: 'passkeys', element: <PasskeysPage /> },
               { path: 'connections', element: <WsGuard permission={Permission.MCP_USE}><WsConnectionsPage /></WsGuard> },
             ],
           },

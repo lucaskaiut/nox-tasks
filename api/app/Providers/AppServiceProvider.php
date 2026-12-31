@@ -8,6 +8,7 @@ use App\Modules\ApiToken\Models\ApiToken;
 use App\Modules\ApiToken\Policies\ApiTokenPolicy;
 use App\Modules\Assistant\Models\Conversation;
 use App\Modules\Assistant\Policies\ConversationPolicy;
+use App\Modules\Auth\Models\Passkey;
 use App\Modules\Billing\Models\Invoice;
 use App\Modules\Billing\Models\Plan;
 use App\Modules\Billing\Models\Subscription;
@@ -31,6 +32,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Passkeys\Passkeys;
 use Laravel\Passport\Passport;
 
 class AppServiceProvider extends ServiceProvider
@@ -40,7 +42,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // As rotas da entrada com digital são as nossas, em routes/api.php.
+        Passkeys::ignoreRoutes();
+        Passkeys::useUserModel(User::class);
+        Passkeys::usePasskeyModel(Passkey::class);
     }
 
     /**
@@ -93,6 +98,11 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('auth', function (Request $request) {
             return Limit::perMinute(10)->by($request->ip());
+        });
+
+        // Cada entrada com digital são dois pedidos; não há senha a adivinhar.
+        RateLimiter::for('passkeys', function (Request $request) {
+            return Limit::perMinute(30)->by($request->ip());
         });
 
         // Conexões MCP: limite por usuário (agentes podem encadear muitas chamadas).

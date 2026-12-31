@@ -61,12 +61,18 @@ class UserService
         $user->fill($data);
         $user->save();
 
+        // Trocar a senha corta todo acesso anterior, inclusive de aparelho perdido.
+        if ($user->wasChanged('password')) {
+            $user->passkeys()->delete();
+        }
+
         return $user->refresh()->load('roles.permissions');
     }
 
     public function delete(User $user): void
     {
         $user->tokens()->delete();
+        $user->passkeys()->delete();
         $user->delete();
     }
 }

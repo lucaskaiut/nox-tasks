@@ -21,6 +21,7 @@ const SCREENS: Screen[] = [
   { match: /^\/w\/team$/, title: 'Equipe', parent: MENU },
   { match: /^\/w\/notifications$/, title: 'Notificações', parent: MENU },
   { match: /^\/w\/connections$/, title: 'Conexões de IA', parent: MENU },
+  { match: /^\/w\/passkeys$/, title: 'Entrada com digital', parent: MENU },
   { match: /^\/painel$/, title: 'Painel do dono', parent: MENU },
   { match: /^\/dashboard$/, title: 'Dashboard', parent: MENU },
   { match: /^\/users$/, title: 'Usuários', parent: MENU },

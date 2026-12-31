@@ -7,6 +7,7 @@ use App\Modules\Assistant\Http\Controllers\ChatController;
 use App\Modules\Assistant\Http\Controllers\ConversationController;
 use App\Modules\Audit\Http\Controllers\AuditLogController;
 use App\Modules\Auth\Http\Controllers\AuthController;
+use App\Modules\Auth\Http\Controllers\PasskeyController;
 use App\Modules\Billing\Http\Controllers\InvoiceController;
 use App\Modules\Billing\Http\Controllers\PaymentMethodController;
 use App\Modules\Billing\Http\Controllers\PlanController;
@@ -52,11 +53,18 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('auth')->group(function (): void {
     Route::post('register', [AuthController::class, 'register'])->middleware('throttle:auth');
     Route::post('login', [AuthController::class, 'login'])->middleware('throttle:auth');
+    Route::post('passkeys/login/options', [PasskeyController::class, 'loginOptions'])->middleware('throttle:passkeys');
+    Route::post('passkeys/login', [PasskeyController::class, 'login'])->middleware('throttle:passkeys');
 
     Route::middleware(['auth:sanctum', 'tenant'])->group(function (): void {
         Route::post('logout', [AuthController::class, 'logout']);
         Route::get('me', [AuthController::class, 'me']);
         Route::post('select-tenant', [AuthController::class, 'selectTenant']);
+
+        Route::get('passkeys', [PasskeyController::class, 'index']);
+        Route::post('passkeys/options', [PasskeyController::class, 'registrationOptions'])->middleware('throttle:auth');
+        Route::post('passkeys', [PasskeyController::class, 'store'])->middleware('throttle:passkeys');
+        Route::delete('passkeys/{id}', [PasskeyController::class, 'destroy'])->whereNumber('id');
     });
 });
 

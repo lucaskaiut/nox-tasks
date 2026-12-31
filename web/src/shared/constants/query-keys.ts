@@ -2,6 +2,7 @@ import type { ListParams } from '@/shared/types/api'
 
 export const queryKeys = {
   session: ['session'] as const,
+  passkeys: ['passkeys'] as const,
 
   users: {
     all: ['users'] as const,

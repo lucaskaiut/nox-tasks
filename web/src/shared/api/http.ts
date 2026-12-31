@@ -6,7 +6,7 @@ import { useTenantContextStore } from '@/shared/stores/tenant.store'
 import { toast, useToastStore } from '@/shared/stores/toast.store'
 
 const OFFLINE_TITLE = 'Sem conexão'
-const GUEST_ENDPOINTS = ['/auth/login', '/auth/register', '/auth/me']
+const GUEST_ENDPOINTS = ['/auth/login', '/auth/passkeys/login', '/auth/register', '/auth/me']
 
 /**
  * Instância central de HTTP.

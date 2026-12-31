@@ -51,3 +51,10 @@ Exemplos inválidos:
 - PWA: `public/manifest.webmanifest`, `src/shared/pwa/` e o plugin `pwa()` em `vite.config.ts`, que gera `/sw.js` no build. O service worker guarda **somente** a casca (HTML, assets, fontes); **nunca** cachear respostas da API. Atualização só quando a pessoa toca em "Atualizar".
 - Falha de rede não encerra a sessão (`SessionProvider`).
 - Teste: `npm run test:mobile` em `web/`.
+
+## Entrada com digital (passkeys)
+
+- `laravel/passkeys` só valida a criptografia; rotas próprias em `/api/auth/passkeys*` (`PasskeyController`/`PasskeyService`). O login conclui em `AuthService::signIn`, o mesmo da senha.
+- A passkey é presa ao domínio de `FRONTEND_URL` (ou `PASSKEYS_RELYING_PARTY_ID`): trocar o domínio obriga todos a ativar de novo.
+- Trocar a senha ou excluir o usuário apaga as passkeys dele. Ativar em sessão antiga pede a senha (423).
+- Testes: `PasskeyTest` na API e `npm run test:passkeys` em `web/`.

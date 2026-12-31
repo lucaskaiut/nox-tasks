@@ -9,6 +9,7 @@ import { Permission } from '@/shared/constants/permissions'
 import { usePermissions } from '@/shared/hooks/usePermissions'
 import { useSurfaceStore } from '@/shared/stores/surface.store'
 import { cn } from '@/shared/utils/cn'
+import { PasskeyOffer } from '@/modules/auth/components/PasskeyOffer'
 import { WsToaster } from '@/modules/workspace/ui'
 import { useUnreadCount } from '@/modules/workspace/hooks/useWorkspace'
 import { useOnline } from '@/shared/pwa/useOnline'
@@ -169,6 +170,7 @@ export function MobileShell({ children }: { children: ReactNode }) {
       </main>
       <div ref={setFab} className="app-fab fixed right-4 bottom-[calc(var(--tabbar-h)+16px)] z-20 empty:hidden" />
       <TabBar />
+      <PasskeyOffer />
       <WsToaster />
     </div>
   )

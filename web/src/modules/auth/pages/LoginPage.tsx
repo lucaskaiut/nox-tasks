@@ -1,15 +1,18 @@
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { AlertCircle, ArrowRight, Eye, EyeOff } from 'lucide-react'
+import { AlertCircle, ArrowRight, Eye, EyeOff, Fingerprint } from 'lucide-react'
 import { isApiError } from '@/shared/api/errors'
 import { applyApiErrorsToForm } from '@/shared/utils/forms'
 import { Button, Field, TextInput } from '@/modules/workspace/ui'
 import { loginSchema, type LoginFormValues } from '../schemas/auth.schema'
-import { useLogin } from '../hooks/useAuth'
+import { useLogin, usePasskeyLogin } from '../hooks/useAuth'
+import { passkeyLoginError, usePasskeySupport } from '../hooks/usePasskeys'
 
 export default function LoginPage() {
   const login = useLogin()
+  const passkey = usePasskeyLogin()
+  const passkeySupported = usePasskeySupport()
   const [showPassword, setShowPassword] = useState(false)
   const busy = login.isPending
 
@@ -20,6 +23,7 @@ export default function LoginPage() {
   const { errors } = form.formState
 
   const onSubmit = async (values: LoginFormValues) => {
+    passkey.reset()
     try {
       await login.mutateAsync(values)
     } catch (error) {
@@ -29,7 +33,8 @@ export default function LoginPage() {
     }
   }
 
-  const generalError = login.isError && isApiError(login.error) && login.error.status !== 422 ? login.error.message : null
+  const passwordError = login.isError && isApiError(login.error) && login.error.status !== 422 ? login.error.message : null
+  const generalError = passkey.isError ? passkeyLoginError(passkey.error) : passwordError
 
   return (
     <div className="ws-rise w-full max-w-[360px]">
@@ -89,10 +94,25 @@ export default function LoginPage() {
           </div>
         </Field>
 
-        <Button type="submit" variant="primary" className="mt-2 h-10 w-full" loading={busy}>
+        <Button type="submit" variant="primary" className="mt-2 h-10 w-full" loading={busy} disabled={passkey.isPending}>
           Entrar
           {!busy && <ArrowRight className="size-4" aria-hidden="true" />}
         </Button>
+
+        {passkeySupported && (
+          <Button
+            className="h-10 w-full"
+            loading={passkey.isPending}
+            disabled={busy}
+            icon={<Fingerprint className="size-4" aria-hidden="true" />}
+            onClick={() => {
+              login.reset()
+              passkey.mutate()
+            }}
+          >
+            Entrar com digital ou rosto
+          </Button>
+        )}
       </form>
 
       <p className="mt-8 text-[12.5px] text-ws-ink-3">

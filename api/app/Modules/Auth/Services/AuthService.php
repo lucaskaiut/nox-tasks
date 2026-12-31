@@ -16,6 +16,7 @@ use App\Modules\Billing\Services\BillingService;
 use App\Modules\Billing\Services\PlanService;
 use App\Modules\Billing\Services\SubscriptionService;
 use App\Modules\Billing\Support\PaymentGatewayResolver;
+use App\Modules\Tenant\Models\Tenant;
 use App\Modules\Tenant\Services\MasterTenantAccessService;
 use App\Modules\Tenant\Services\TenantService;
 use App\Modules\Tenant\Support\CurrentTenant;
@@ -129,6 +130,14 @@ class AuthService
             ]);
         }
 
+        return $this->signIn($user);
+    }
+
+    /**
+     * Conclui o login de quem já provou a identidade (senha ou digital).
+     */
+    public function signIn(User $user): AuthenticatedUser
+    {
         $tenant = $user->tenant;
         $availableTenants = $this->masterAccess->availableTenants($user);
 
@@ -164,7 +173,7 @@ class AuthService
     }
 
     /**
-     * @return Collection<int, \App\Modules\Tenant\Models\Tenant>
+     * @return Collection<int, Tenant>
      */
     public function availableTenantsFor(User $user): Collection
     {
@@ -214,6 +223,7 @@ class AuthService
         if ($request->hasSession()) {
             Auth::guard('web')->login($user);
             $request->session()->regenerate();
+            $request->session()->put('auth.password_confirmed_at', now()->getTimestamp());
 
             return null;
         }

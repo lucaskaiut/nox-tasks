@@ -5,6 +5,7 @@ import {
   Bot,
   Building2,
   Columns3,
+  Fingerprint,
   FolderKanban,
   Gauge,
   LayoutGrid,
@@ -135,6 +136,9 @@ function UserMenu() {
               Conexões de IA
             </MenuItem>
           )}
+          <MenuItem icon={<Fingerprint className="size-3.5" />} onSelect={() => { close(); navigate('/w/passkeys') }}>
+            Entrada com digital
+          </MenuItem>
           {!isClient && (
             <MenuItem icon={<Settings2 className="size-3.5" />} onSelect={() => { close(); navigate('/dashboard') }}>
               Administração da plataforma

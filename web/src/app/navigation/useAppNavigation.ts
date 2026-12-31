@@ -9,6 +9,7 @@ import {
   Building2,
   Columns3,
   CreditCard,
+  Fingerprint,
   FolderKanban,
   Gauge,
   Kanban,
@@ -133,6 +134,7 @@ export function useMobileMenu(): NavGroup[] {
       { to: '/w/team', icon: Users, label: 'Equipe', show: professional(Permission.TASK_ASSIGN) },
       { to: '/w/notifications', icon: Bell, label: 'Notificações', show: true },
       { to: '/w/connections', icon: Bot, label: 'Conexões de IA', show: can(Permission.MCP_USE) },
+      { to: '/w/passkeys', icon: Fingerprint, label: 'Entrada com digital', show: true },
     ],
   }
 

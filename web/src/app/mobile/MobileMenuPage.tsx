@@ -98,7 +98,7 @@ export default function MobileMenuPage() {
       <Confirm
         open={leaving}
         title="Sair da conta?"
-        description="Você precisará informar e-mail e senha para entrar de novo."
+        description="Você precisará entrar de novo para usar o aplicativo."
         confirmLabel="Sair"
         loading={logout.isPending}
         onClose={() => setLeaving(false)}
