@@ -1,4 +1,4 @@
-import { memo, useEffect, useMemo, useRef, useState } from 'react'
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
   closestCorners,
   DndContext,
@@ -9,6 +9,7 @@ import {
   useDroppable,
   useSensor,
   useSensors,
+  type CollisionDetection,
   type DragEndEvent,
   type DragOverEvent,
   type DragStartEvent,
@@ -44,6 +45,40 @@ function laneOf(lanes: Lanes, id: string): string | undefined {
 
   return Object.keys(lanes).find((lane) => lanes[lane].includes(id))
 }
+
+/**
+ * Só compara com os cards da coluna sob o cursor. Comparar com o quadro inteiro
+ * a cada movimento pesa: ler cada retângulo do dnd-kit consulta a rolagem de
+ * todos os ancestrais. No teclado não há cursor, então vale o quadro todo.
+ */
+const laneCollision: CollisionDetection = (args) => {
+  const pointer = args.pointerCoordinates
+  if (!pointer) return closestCorners(args)
+
+  let lane: string | null = null
+  let nearest = Infinity
+  for (const { id, data } of args.droppableContainers) {
+    if (data.current?.type !== 'lane') continue
+    const rect = args.droppableRects.get(id)
+    if (!rect) continue
+    const left = rect.left
+    // Zero dentro da coluna; no vão entre colunas, vale a mais próxima.
+    const distance = Math.max(left - pointer.x, pointer.x - (left + rect.width), 0)
+    if (distance < nearest) {
+      nearest = distance
+      lane = String(id)
+    }
+  }
+  if (!lane) return closestCorners(args)
+
+  return closestCorners({
+    ...args,
+    droppableContainers: args.droppableContainers.filter(({ id, data }) => id === lane || data.current?.sortable?.containerId === lane),
+  })
+}
+
+const NO_IDS: string[] = []
+const LANE_DATA = { type: 'lane' }
 
 /**
  * Kanban configurável. A movimentação é otimista: o card fica onde foi solto
@@ -172,7 +207,7 @@ export function KanbanBoard({
   return (
     <DndContext
       sensors={sensors}
-      collisionDetection={closestCorners}
+      collisionDetection={laneCollision}
       onDragStart={canMove ? onDragStart : undefined}
       onDragOver={canMove ? onDragOver : undefined}
       onDragEnd={canMove ? onDragEnd : undefined}
@@ -203,11 +238,12 @@ export function KanbanBoard({
             <Lane
               key={column.id}
               column={column}
-              ids={lanes[column.id] ?? []}
+              ids={lanes[column.id] ?? NO_IDS}
               byId={byId}
               canMove={canMove}
               onAdd={allowAdd ? onAdd : undefined}
               showProject={showProject}
+              activeId={activeId}
               onMoveRequest={isMobile && canMove ? setMoving : undefined}
             />
           ))}
@@ -228,13 +264,15 @@ export function KanbanBoard({
   )
 }
 
-function Lane({
+/** Memoizada: ao trocar de coluna, só origem e destino mudam de `ids`. */
+const Lane = memo(function Lane({
   column,
   ids,
   byId,
   canMove,
   onAdd,
   showProject,
+  activeId,
   onMoveRequest,
 }: {
   column: BoardColumn
@@ -243,9 +281,10 @@ function Lane({
   canMove: boolean
   onAdd?: (columnId: string) => void
   showProject: boolean
+  activeId: string | null
   onMoveRequest?: (task: Task) => void
 }) {
-  const { setNodeRef, isOver } = useDroppable({ id: column.id })
+  const { setNodeRef, isOver } = useDroppable({ id: column.id, data: LANE_DATA })
   const closed = column.kind === 'done' || column.kind === 'cancelled'
   const empty = columnEmptyCopy(canMove)
 
@@ -277,10 +316,20 @@ function Lane({
       </header>
       <SortableContext id={column.id} items={ids} strategy={verticalListSortingStrategy}>
         <div ref={setNodeRef} className="ws-scroll-y flex min-h-24 flex-1 flex-col gap-2 overflow-y-auto p-2 pl-2.5 max-md:overscroll-y-contain max-md:p-3 max-md:pb-24">
-          {ids.map((id) => {
+          {ids.map((id, index) => {
             const task = byId.get(id)
 
-            return task ? <SortableCard key={id} task={task} disabled={!canMove} showProject={showProject} onMoveRequest={onMoveRequest} /> : null
+            return task ? (
+              <CardSlot
+                key={id}
+                task={task}
+                disabled={!canMove}
+                showProject={showProject}
+                onMoveRequest={onMoveRequest}
+                pinned={id === activeId}
+                initiallyNear={index < 8}
+              />
+            ) : null
           })}
           {ids.length === 0 && (
             <div className="px-1 py-6 text-center">
@@ -292,19 +341,71 @@ function Lane({
       </SortableContext>
     </section>
   )
-}
+})
 
-function SortableCard({
-  task,
-  disabled,
-  showProject,
-  onMoveRequest,
-}: {
+interface SortableCardProps {
   task: Task
   disabled: boolean
   showProject: boolean
   onMoveRequest?: (task: Task) => void
+}
+
+/**
+ * Só os cards perto da área visível da coluna entram no dnd-kit. A cada troca de
+ * coluna ele mede e renderiza de novo todos os registrados, e com o quadro
+ * inteiro isso travava o arraste. Os demais seguem no DOM como cards comuns.
+ */
+const CardSlot = memo(function CardSlot({
+  pinned,
+  initiallyNear,
+  ...props
+}: SortableCardProps & {
+  /** Em arraste: não pode sair do dnd-kit, mesmo rolando para fora da vista. */
+  pinned: boolean
+  initiallyNear: boolean
 }) {
+  const slotRef = useRef<HTMLDivElement>(null)
+  const refocus = useRef(false)
+  const [near, setNear] = useState(pinned || initiallyNear)
+  const sortable = near || pinned
+
+  useEffect(() => {
+    const slot = slotRef.current
+    if (!slot) return
+    const observer = new IntersectionObserver(
+      (entries) => {
+        // A troca remonta o card; quem navega por Tab não pode perder o foco.
+        refocus.current = slot.contains(document.activeElement)
+        setNear(entries[entries.length - 1].isIntersecting)
+      },
+      { root: slot.parentElement, rootMargin: '300px 0px' },
+    )
+    observer.observe(slot)
+
+    return () => observer.disconnect()
+  }, [])
+
+  useLayoutEffect(() => {
+    if (refocus.current && !slotRef.current?.contains(document.activeElement)) {
+      slotRef.current?.querySelector<HTMLElement>('article')?.focus({ preventScroll: true })
+    }
+    refocus.current = false
+  }, [sortable])
+
+  return (
+    <div ref={slotRef}>
+      {sortable ? (
+        <SortableCard {...props} />
+      ) : (
+        <div data-card-id={props.task.id}>
+          <Card task={props.task} showProject={props.showProject} onMoveRequest={props.onMoveRequest} />
+        </div>
+      )}
+    </div>
+  )
+})
+
+function SortableCard({ task, disabled, showProject, onMoveRequest }: SortableCardProps) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: task.id,
     disabled,

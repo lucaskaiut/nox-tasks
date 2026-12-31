@@ -3,6 +3,8 @@ import { useCallback, useLayoutEffect, useRef, type RefObject } from 'react'
 const DURATION = 220
 const EASING = 'cubic-bezier(0.2, 0, 0, 1)'
 
+const onScreen = (rect: DOMRect) => rect.bottom > 0 && rect.top < window.innerHeight && rect.right > 0 && rect.left < window.innerWidth
+
 /**
  * Anima (FLIP) os cards deslocados quando a lista muda: `capture()` fotografa
  * as posições antes do setState e, após o commit, cada card desliza de onde
@@ -40,6 +42,8 @@ export function useCardFlip(container: RefObject<HTMLElement | null>, trigger: u
       const dx = from.left - rect.left
       const dy = from.top - rect.top
       if (Math.abs(dx) < 1 && Math.abs(dy) < 1) continue
+      // Fora da tela antes e depois: animar só gastaria quadros.
+      if (!onScreen(from) && !onScreen(rect)) continue
 
       // Entre colunas o trajeto seria cortado pelo overflow da coluna: o card surge no destino.
       const start = Math.abs(dx) > rect.width / 2 ? { opacity: 0, transform: 'scale(0.96)' } : { transform: `translate(${dx}px, ${dy}px)` }
